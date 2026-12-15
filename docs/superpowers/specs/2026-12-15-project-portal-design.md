@@ -20,7 +20,9 @@ Cần **một portal nội bộ** cho team. Ở đó:
 
 1. Thấy tiến độ từng app: module, feature, function nào xong, nào chưa.
 2. Để tài liệu của từng dự án: requirement, spec, trao đổi với khách hàng, biên bản.
-3. Hỏi đáp trên tài liệu của **một** dự án, ví dụ "khách XGA chốt công thức tính thời hạn thế nào?".
+3. Hỏi đáp trong phạm vi **một** dự án, trên ba nguồn: tiến độ (function nào xong), tài liệu sẵn có trong repo (spec,
+   roadmap, quyết định) và tài liệu upload. Ví dụ "khách XGA chốt công thức tính thời hạn thế nào?", "module đơn từ của
+   HRM còn function nào chưa làm?", "function bàn giao khi nghỉ phép làm gì?".
 
 Tiến độ phải **tự cập nhật nhờ dev**: mọi dev đều code bằng Claude với cùng SDK, nên Claude là người ghi trạng thái.
 
@@ -87,10 +89,12 @@ Dùng JSON chứ không dùng YAML để GitHub Action và workflow AgentFlow đ
 {
   "schema": 1,
   "project": "hrm",
+  "docs": ["docs/spec.md", "docs/roadmap.md", "docs/review/2026-11-27-quyet-dinh.md"],
   "modules": [
     {
       "id": "M02.2",
       "name": "Đơn từ & phê duyệt",
+      "description": "Nhân viên gửi đơn nghỉ, OT, công tác; quản lý và HR duyệt nhiều bước.",
       "status": "in_progress",
       "links": ["docs/spec.md#m022"],
       "features": [
@@ -113,6 +117,17 @@ Dùng JSON chứ không dùng YAML để GitHub Action và workflow AgentFlow đ
   `dropped` (Bỏ: không tính vào %).
 - `id` ổn định, duy nhất trong file và không đổi khi đổi tên. Portal dùng nó để nhận ra cùng một mục giữa các lần
   đồng bộ.
+- `description` (không bắt buộc, ở mọi cấp): một hai câu nói mục này làm gì, viết cho người không đọc code. Hiện trên
+  cây và được dùng khi hỏi đáp.
+- `docs` (không bắt buộc): danh sách file **markdown** trong repo chứa thông tin chức năng, dùng cho hỏi đáp. Portal
+  tự lấy nội dung các file này mỗi lần đồng bộ. Tài liệu chính hiện có:
+  - HRM: `docs/spec.md`, `docs/roadmap.md`, `docs/review/2026-11-27-quyet-dinh.md`.
+  - PL: `docs/superpowers/specs/2026-11-11-pl-v2.1-design.md`, `PRODUCT.md`, `README.md`.
+  - XGA: `docs/spec_xga.md` cùng các spec trong `docs/superpowers/specs/`.
+  - Procurement: không có spec tổng; dùng các spec trong `docs/superpowers/specs/`, `docs/cau-hoi-LOF-huong-dan-thao-tac.md`
+    và `docs/classification.md`.
+
+  File `.docx`, `.pdf` hay `.html` trong repo không vào `docs`; muốn hỏi trên chúng thì upload ở tab Tài liệu.
 - `functions` không bắt buộc. Feature nào không có function thì tự nó là đơn vị đếm.
 - `links` là đường dẫn tương đối trong repo, hoặc URL đầy đủ. Portal biến đường dẫn tương đối thành link GitHub trên
   `main`.
@@ -128,7 +143,8 @@ và của dự án tính từ các đơn vị đó.
   plugin `agentflow` đang dùng. Skill dạy Claude:
   - Khi nào cập nhật: xong một task, một plan, một feature; trước khi commit hoặc mở PR có thay đổi tính năng.
   - Cách chọn đúng mục và đổi trạng thái.
-  - Cách thêm mục mới khi spec hoặc plan mới xuất hiện.
+  - Cách thêm mục mới khi spec hoặc plan mới xuất hiện, kèm `description`.
+  - Thêm file spec mới vào `docs` khi file đó mô tả chức năng.
   - Chạy kiểm tra schema trước khi commit.
   - Commit `status.json` cùng commit với code.
 - **Một đoạn trong `CLAUDE.md`** của mỗi repo, nói rằng repo dùng `docs/status.json` và phải dùng skill
@@ -149,6 +165,8 @@ các file này nằm trong repo portal.
    (sha, tiêu đề, tác giả, thời gian) và tag mới nhất. Gửi bằng cách mở workflow đồng bộ của app qua API AgentFlow
    (`POST /workflows/{id}/instances`), giống cách XGA gateway đang gọi AgentFlow. Secret cần có: `AGENTFLOW_URL`
    và `AGENTFLOW_TOKEN` (key của service principal dành riêng cho việc đồng bộ).
+   Sau đó, với mỗi file trong `docs`, gửi `{ project, path, sha, content }` bằng workflow nạp tài liệu repo (mỗi file
+   một lần gọi để không có lần gửi nào quá lớn; file có `sha` trùng bản đã nạp thì portal bỏ qua).
    **Khi repo chưa có hai secret này, bước đồng bộ tự bỏ qua và báo xanh**, không fail. Có secret mà đồng bộ bị từ
    chối thì báo đỏ.
 
@@ -170,6 +188,8 @@ Vì sandbox không có key cho service principal (mục 3):
   2. Gọi workflow đồng bộ của app dưới danh nghĩa người máy, dùng token của người mẫu trong sandbox
      (`POST <url>/api/v1/auth/sandbox-session`, theo `sandbox-testing.md` của SDK).
 
+  3. Gửi từng file trong `docs` như GitHub Action (mục 5.3).
+
   Dữ liệu gửi đi giống hệt dữ liệu GitHub Action sẽ gửi, nên workflow đồng bộ được test bằng dữ liệu thật của 4 repo.
 - Khi app được cài vào tổ chức thật (ngoài phạm vi bản này), tạo service principal có key, thêm hai secret vào từng
   repo, và Action bắt đầu tự đồng bộ. App và workflow không phải sửa gì.
@@ -178,14 +198,18 @@ Vì sandbox không có key cho service principal (mục 3):
 
 ### 6.1 Dữ liệu (phần việc của người xây; tên entity do họ đặt)
 
-- **Dự án:** tên, repo GitHub (`owner/name`), mô tả, % hoàn thành, tag mới nhất, thời điểm đồng bộ gần nhất, và
-  `project` khớp với trường `project` trong `status.json`.
-- **Hạng mục tiến độ:** module, feature hoặc function. Có cha, cấp, `id` gốc, tên, trạng thái, links và thứ tự. Chỉ
-  service principal đồng bộ được ghi, còn người dùng chỉ đọc.
-- **Commit hoặc hoạt động:** những commit gần nhất mỗi lần đồng bộ gửi sang.
-- **Tài liệu:** dự án, file (một file mỗi bản ghi), loại (*Requirement / Spec / Trao đổi khách hàng / Biên bản /
-  Khác*), ngày của tài liệu, ghi chú, người upload, chữ đã trích ra, và trạng thái trích chữ.
-- **Câu hỏi:** dự án, người hỏi, câu hỏi, câu trả lời, nguồn đã dẫn, thời điểm. Giữ lịch sử để team xem lại câu đã hỏi.
+- **Dự án:** tên, repo GitHub (`owner/name`), mô tả, % hoàn thành, tag mới nhất, thời điểm đồng bộ gần nhất,
+  `project` khớp với trường `project` trong `status.json`. Tiến độ lưu nguyên dạng JSON trên dự án (UI dựng cây từ đó),
+  kèm một bản tóm tắt dạng chữ (mỗi dòng: id, tên, trạng thái, mô tả) để đưa vào hỏi đáp; commit gần nhất cũng lưu dạng
+  JSON trên dự án. Portal chỉ xem nên không tách hạng mục hay commit thành bản ghi riêng.
+- **Tài liệu:** dự án, tiêu đề, nguồn (*Upload* hoặc *Từ repo*), loại (*Requirement / Spec / Trao đổi khách hàng /
+  Biên bản / Khác*), ngày, ghi chú, trạng thái đọc. Tài liệu upload có file. Tài liệu từ repo có đường dẫn trong repo và
+  `sha` của bản đã nạp, không có file, và người dùng không sửa hay xoá được (đồng bộ quản lý).
+- **Đoạn tài liệu:** mỗi tài liệu được cắt theo đề mục thành các đoạn: tài liệu, dự án, tiêu đề đoạn (đường đề mục, ví
+  dụ "7. Hợp đồng lao động › Luật nghiệp vụ"), nội dung, thứ tự, còn hiệu lực hay không. Khi tài liệu đổi, đoạn cũ hết
+  hiệu lực và đoạn mới thay vào.
+- **Câu hỏi:** dự án, người hỏi, câu hỏi, câu trả lời, nguồn đã dẫn (tài liệu và đoạn, hoặc "Tiến độ dự án"), trạng
+  thái, thời điểm. Giữ lịch sử để team xem lại câu đã hỏi.
 
 ### 6.2 Các workflow
 
@@ -195,13 +219,20 @@ Vì sandbox không có key cho service principal (mục 3):
    - Upsert hạng mục theo `id`. Mục không còn trong file thì xoá hoặc đánh dấu đã gỡ, người xây chọn cách nào.
    - Tính lại %, ghi commit và tag.
    - Lần đồng bộ nào bị từ chối (sai schema, không tìm thấy dự án) thì Action phải đỏ để dev thấy.
-2. **Trích chữ tài liệu** (khi tạo hoặc đổi file): dùng bước `extractText` ra markdown, lưu chữ vào bản ghi tài liệu
-   và đánh dấu đã sẵn sàng hay lỗi.
-3. **Hỏi đáp** (người dùng hỏi trên tab Hỏi đáp):
-   - Một Agent nhận câu hỏi cùng chữ của mọi tài liệu sẵn sàng **trong dự án đó**.
-   - Trả lời bằng tiếng Việt, dẫn tên tài liệu đã dùng.
-   - Nếu tài liệu không có thông tin thì nói rõ là không có.
-   - Câu trả lời lưu vào bản ghi câu hỏi.
+2. **Nạp tài liệu từ repo** (Action hoặc script mở, mỗi file một lần): nhận `{ project, path, sha, content }`; tìm
+   hoặc tạo tài liệu nguồn *Từ repo* theo (dự án, đường dẫn); `sha` trùng thì dừng; khác thì cắt đoạn, cho đoạn cũ hết
+   hiệu lực, tạo đoạn mới, ghi `sha`.
+3. **Đọc tài liệu upload** (khi tạo hoặc đổi file): `extractText` ra markdown, cắt đoạn như trên, đánh dấu sẵn sàng
+   hay không đọc được.
+4. **Hỏi đáp** (người dùng hỏi trên tab Hỏi đáp), hai bước:
+   1. **Chọn đoạn:** một Agent nhận câu hỏi, tóm tắt tiến độ và **mục lục** các đoạn còn hiệu lực của dự án (tên tài
+      liệu cộng tiêu đề đoạn, không có nội dung), rồi chọn tối đa khoảng 15 đoạn liên quan. Câu hỏi chỉ về tiến độ thì
+      có thể không chọn đoạn nào.
+   2. **Trả lời:** một Agent nhận câu hỏi, tóm tắt tiến độ và nội dung các đoạn đã chọn; trả lời tiếng Việt, dẫn nguồn
+      (tài liệu › đoạn, hoặc "Tiến độ dự án"); không có thông tin thì nói rõ là không có.
+
+   Câu trả lời lưu vào bản ghi câu hỏi. Lý do có bước chọn đoạn: riêng spec HRM đã khoảng 389 KB, đưa hết tài liệu
+   của một dự án vào một lần hỏi sẽ vượt sức đọc của mô hình.
 
 ### 6.3 Giao diện (UI module, `@reflexify/agentflow-elements/kit`)
 
@@ -213,9 +244,10 @@ Chi tiết:   Tiến độ | Tài liệu | Hỏi đáp | Hoạt động
               ◐ Giới hạn OT theo luật
 ```
 
-- **Tiến độ:** cây thu gọn và mở rộng được; lọc theo trạng thái; mỗi mục có link GitHub. Ghi rõ "đồng bộ lúc …" để
+- **Tiến độ:** cây thu gọn và mở rộng được; lọc theo trạng thái; mỗi mục có mô tả (nếu có) và link GitHub. Ghi rõ "đồng bộ lúc …" để
   người xem biết số liệu mới tới đâu.
-- **Tài liệu:** kéo thả để upload; danh sách lọc theo loại; thấy trạng thái trích chữ; tải file về.
+- **Tài liệu:** kéo thả để upload; danh sách lọc theo loại và nguồn; thấy trạng thái đọc; tải file về. Tài liệu
+  *Từ repo* có nhãn riêng, link sang GitHub, không sửa hay xoá được.
 - **Hỏi đáp:** ô hỏi; câu trả lời kèm nguồn (bấm vào thì mở tài liệu); lịch sử câu hỏi của dự án.
 - **Hoạt động:** các commit gần nhất và tag, kèm link GitHub.
 - **Thêm dự án:** form gồm tên, repo, `project`, kèm hướng dẫn ngắn cách cài Action vào repo.
@@ -224,14 +256,17 @@ Chi tiết:   Tiến độ | Tài liệu | Hỏi đáp | Hoạt động
 
 - **Nhóm team:** đọc mọi thứ, upload và sửa tài liệu, đặt câu hỏi.
 - **Nhóm quản trị** (PM): thêm, sửa, xoá dự án.
-- **Nhóm automation:** chỉ chứa bên đồng bộ, và là bên duy nhất được ghi hạng mục, commit và các số liệu của dự án.
+- **Nhóm automation:** chỉ chứa bên đồng bộ, và là bên duy nhất được ghi tiến độ, commit, số liệu của dự án, tài
+  liệu *Từ repo* và các đoạn tài liệu.
   Ở tổ chức thật, bên đồng bộ là service principal; trên sandbox là người máy ở mục 5.5.
 
 ## 7. Bố cục repo này (`Projects-Manager`)
 
 Một repo chứa mọi thứ của portal:
 
-- `app/`: app AgentFlow (config, UI module, test, sandbox.json, script `sync:sandbox`).
+- Gốc repo: app AgentFlow (`agentflow.app.mjs`, `config/`, `package/`, `src/`, test, `sandbox.json`, script
+  `sync:sandbox`), giống mọi repo AgentFlow khác.
+- `shared/`: mã JS thuần dùng chung (kiểm tra `status.json`, cắt đoạn), sinh ra Code step và công cụ chép vào repo.
 - `plugin/`: plugin Claude Code có skill `agentflow-status`. Repo này đồng thời là marketplace để dev cài plugin.
 - `schema/status.schema.json`: schema dùng chung.
 - `templates/`: bản gốc các file chép vào repo dự án (workflow, đoạn `CLAUDE.md`).
@@ -244,8 +279,8 @@ giống cách đang cài plugin `agentflow` từ repo private của `reflexify`.
 
 - Tên app, key và tên các entity, field, workflow, group, theo đúng quy ước của SDK.
 - Cách xử lý hạng mục bị gỡ khỏi `status.json`: xoá hay đánh dấu.
-- Cách gom chữ tài liệu vào prompt hỏi đáp, và cách xử lý khi tổng chữ của một dự án quá dài (cắt bớt, hoặc để agent
-  chọn tài liệu liên quan trước). Nếu chạy thử trên sandbox thấy chất lượng kém, báo PM trước khi đổi cách.
+- Cỡ đoạn khi cắt tài liệu và số đoạn tối đa đưa vào câu trả lời. Đo trên sandbox bằng spec HRM (lớn nhất). Nếu chất
+  lượng kém, báo PM trước khi đổi cách.
 - Bố cục và thẩm mỹ chi tiết của UI, theo kit của SDK.
 - Dữ liệu mẫu trên sandbox: dùng `status.json` thật của 4 repo, và vài tài liệu mẫu PM cung cấp hoặc tài liệu đang có
   trong repo.
