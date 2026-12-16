@@ -217,7 +217,33 @@ Một plugin Claude Code (tên tạm `innomation-dev`), dev cài một lần, c�
 - **Dự án đã lỡ làm trên repo cá nhân có issue:** `/chuyen-chuan` chép từng issue sang repo chính thức (tiêu đề, nội dung, nhãn,
   trạng thái, quan hệ epic và issue con, kèm link về issue gốc), rồi comment link mới lên issue cũ. Không xoá repo cá nhân.
 
-### 8.2 Kiểm tra chuẩn
+- **Dự án AgentFlow:** `/du-an-moi` chạy `agentflow-app init` của SDK trước (SDK tự ghi `README.md`, `AGENTS.md`,
+  `CLAUDE.md`), rồi mới thêm phần chuẩn: chèn đoạn chuẩn lên đầu `CLAUDE.md`, thêm `docs/` và `media/`, gộp `.gitignore`
+  của SDK với `.gitignore` chuẩn, cài git hook. Việc chờ repo không chặn làm app: build, test, demo, `lint` và
+  `deploy --sandbox` chạy trên máy với `AGENTFLOW_URL`, không cần repo GitHub. Chỉ các GitHub Actions của mẫu SDK phải đợi có repo.
+
+### 8.2 Repo đã có (ví dụ `agentflow-hrm`) (đề xuất, PM chưa chốt)
+
+1. **Phía GitHub:** PM chạy `/tao-repo` trên repo có sẵn. Giữ nguyên tên, thêm topic `kh-<khach-hang>` và
+   `innomation-du-an`, tạo bộ nhãn. Không đụng code, nhánh hay Actions.
+2. **Trên máy:** dời thư mục về `C:\Projects\<khach-hang>\<du-an>\` (chỉ là chỗ để trên máy, git không ảnh hưởng).
+3. **`/chuyen-chuan` làm trên một nhánh riêng và mở PR:**
+   - chèn đoạn chuẩn lên đầu `CLAUDE.md`, giữ nguyên phần riêng;
+   - **không dời tài liệu đang có**, vì plan, `CLAUDE.md` và link đang trỏ vào đó; chỉ thêm các thư mục còn thiếu và `docs/media.md`;
+   - gộp `.gitignore`; file nhị phân đã nằm trong git (HRM có 1, XGA 3, PL 14, Procurement 77, không file nào trên 10 MB) được
+     giữ lại kèm ngoại lệ có lý do, vì demo và test đọc trực tiếp chúng; chỉ file thêm mới từ nay theo quy tắc SharePoint;
+   - không đụng `config/`, `package/`, `src/`, `e2e/`;
+   - cài git hook.
+4. **Media:** gom video demo và file khách gửi đang nằm rải trên máy vào `media/`, rồi `media-sync push`.
+5. **Tạo issue từ hiện trạng:**
+   - dùng lại `docs/status.json` trong PR `chore/status-json` cũ của bản portal (đã liệt kê module, feature, function và trạng thái);
+   - module chưa xong thành epic, function chưa xong thành issue con; phần đã xong không tạo issue;
+   - các điểm ghi **MỞ** trong tài liệu quyết định thành issue `y-tuong`;
+   - Claude in danh sách trước, **PM duyệt rồi mới tạo**.
+6. **Đóng các PR `chore/status-json`** còn mở (HRM #17, Procurement #3, PL #47, XGA #1), kèm comment giải thích là đã chuyển
+   sang GitHub Issues.
+
+### 8.3 Kiểm tra chuẩn
 
 - **Kiểm tra chuẩn:** `/chuyen-chuan --kiem-tra` chỉ báo, không sửa, để PM hay dev xem repo đã đủ chuẩn chưa.
 - **Sổ tay dev** (`docs/so-tay-dev.md` trong repo này): cài Claude Code và plugin, đăng nhập `gh` và `media-sync`, cách làm việc
