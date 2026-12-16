@@ -1,0 +1,250 @@
+# Chuẩn làm việc cho dev: thư mục, task trên GitHub Issues, tài liệu lên SharePoint
+
+Ngày 16/12/2026. Trạng thái: chờ duyệt. Thay cho thiết kế portal AgentFlow (`2026-12-15-project-portal-design.md`).
+
+## 1. Vì sao làm lại
+
+Bản portal AgentFlow (tiến độ trong `docs/status.json`, đồng bộ vào app, hỏi đáp trên tài liệu) đã làm xong và demo trên
+sandbox ngày 16/12. Cuộc họp daily cùng ngày không chọn hướng đó. Các anh senior góp ý như sau.
+
+- **Chuẩn hoá trước, tổng hợp sau** (anh Thịnh): "mỗi người phải chuẩn đã rồi thì cái tổng hợp mới chuẩn". Mọi dự án theo
+  cùng một cấu trúc thư mục **khách hàng → dự án**, chứa code, tài liệu, nháp và video.
+- **Task, bug, backlog nằm trên GitHub Issues** (anh Tiến):
+  - Khi Claude lập plan ra N task thì tạo N issue.
+  - Claude làm tới đâu cập nhật tới đó, phát hiện bug thì báo luôn.
+  - PM chỉ cần xem GitHub, không thêm công cụ thứ hai hay thứ ba.
+- **Backlog phải thành thói quen** (anh Thịnh): có ý tưởng thì bảo Claude ghi lên GitHub Issues, để ý tưởng không trôi mất sau
+  mỗi buổi trao đổi.
+- **Git cho code và chữ, SharePoint cho video, hình và tài liệu nặng.** Mỗi lần push, Claude làm hai việc: push lên git và đẩy
+  các file đó lên SharePoint. Hai nơi gộp lại thì có đủ thông tin dự án.
+- **Về sau:** gom nhiều dự án theo từng khách hàng (ví dụ Sở KHCN TP.HCM có 4–5 dự án) để tóm tắt và viết đề xuất. Việc này
+  chỉ làm được khi các dự án đã theo chuẩn.
+
+## 2. Mục tiêu, ngoài phạm vi, phản mục tiêu
+
+**Mục tiêu**
+- Mọi dự án của công ty, **có code hay chưa**, đều là một repo GitHub có cùng cấu trúc thư mục, cùng quy tắc "cái gì lên git,
+  cái gì lên SharePoint", cùng bộ nhãn issue.
+- Dev gần như không phải làm thêm thao tác tay. Claude Code làm hộ qua **một plugin chung**:
+  - tạo dự án theo chuẩn, hoặc chuyển dự án cũ sang chuẩn;
+  - tạo epic và issue khi lập plan, cập nhật khi làm, đóng khi xong;
+  - ghi bug và ý tưởng;
+  - đẩy video, hình, tài liệu nặng lên SharePoint.
+- PM xem tiến độ **từng dự án** ngay trên GitHub: tab Issues lọc theo nhãn, mỗi epic có thanh tiến độ của các issue con.
+
+**Ngoài phạm vi (đợt này)**
+- Bảng chung cho mọi dự án (GitHub Projects cấp org). Bộ nhãn được chuẩn hoá ngay từ đầu nên sau này thêm bảng không phải sửa repo.
+- Tổng hợp theo khách hàng và viết đề xuất.
+- Hệ thống quản lý tri thức của công ty (anh Hiếu và anh Phát đang làm).
+- Đồng bộ hai chiều với GitHub: chỉ Claude của dev ghi, người khác không sửa issue trên web.
+- Bắt buộc một công cụ chạy Claude: Orca, terminal hay tab Code của Claude Desktop đều được.
+
+**Phản mục tiêu** (chạy được vẫn coi là thất bại)
+- Dev phải nhớ thêm bước tay (tự tạo issue, tự copy file lên SharePoint).
+- Mỗi máy cấu hình một kiểu, dẫn tới dữ liệu mỗi dự án một dạng.
+- Video hay file nặng lọt lên git, hoặc file trên SharePoint bị xoá do người khác lỡ tay.
+- Khoá bí mật nằm trên máy dev hay trong repo.
+
+## 3. Ràng buộc
+
+- Mọi dev dùng **Claude Code** (Orca, terminal, hoặc tab Code của Claude Desktop) trên Windows. Khung chat thường của Claude
+  Desktop không chạy plugin, nên không dùng cho việc này.
+- Dev có tài khoản Microsoft 365 của công ty nhưng **máy có thể không đăng nhập M365 và không dùng OneDrive**.
+- Công ty có sẵn một SharePoint site, chưa có cấu trúc lưu dự án. PM là quản trị Microsoft 365 và tự đăng ký ứng dụng.
+- Dev đã có `git` và `gh` (đăng nhập GitHub). Không bắt cài thêm công cụ ngoài Node (đã có vì các repo AgentFlow cần).
+- Chỉ dev (qua Claude) ghi lên GitHub Issues. GitHub dùng để xem.
+- **Chỉ PM (admin) tạo được repo trong org.** App AgentFlow nằm ở org `reflexify`; dự án khác nằm ở một org khác do PM chọn.
+  Hiện nay dev thường tạo repo cá nhân trước rồi đẩy code sang repo chính thức sau. Issue trên repo cá nhân **không chuyển
+  được** sang repo của org (GitHub chỉ chuyển issue giữa các repo cùng chủ), nên chuẩn mới đổi cách làm này (mục 8.1).
+- Chưa kiểm tra tenant có chặn đăng nhập bằng mã thiết bị hay không (mục 7.3).
+
+## 4. Các hướng đã cân nhắc
+
+**Task và backlog**
+
+| Hướng | Được | Mất |
+|---|---|---|
+| Beads (`bd`) làm sổ task trên máy, `bd github sync --push-only` lên Issues | Làm riêng cho agent (`bd ready`), chạy được khi không có mạng; đúng gợi ý ban đầu | Cần trình biên dịch C trên Windows; dữ liệu trong cơ sở dữ liệu Dolt phải đồng bộ riêng giữa các dev; tài liệu không nói nhãn, epic, trạng thái hiện trên GitHub ra sao; công cụ đổi nhanh (1.3.4) |
+| **Claude ghi thẳng lên GitHub Issues bằng `gh` (đã chọn)** | Không cài thêm gì; một nơi lưu duy nhất nên không lệch; PM thấy đúng cái Claude ghi | Cần mạng; "việc làm được ngay" phải tự lọc (nhãn `bi-chan` cộng ưu tiên) |
+
+PM chọn không dùng beads. Lợi thế chính của beads (chạy không cần mạng, đồng bộ hai chiều) không cần ở đây, vì chỉ đẩy một
+chiều và chỉ dev ghi.
+
+**Đẩy file lên SharePoint**
+
+| Hướng | Được | Mất |
+|---|---|---|
+| **Công cụ dòng lệnh `media-sync` trong plugin, đăng nhập từng người bằng mã thiết bị (đã chọn)** | File đi thẳng từ máy lên SharePoint, không qua Claude, nên video lớn vẫn ổn; ghi đúng người đẩy; chạy được từ Claude và từ git hook; cài giống nhau trên mọi máy | Cần đăng ký một ứng dụng Microsoft 365 một lần |
+| MCP server riêng | Claude tự nhận ra công cụ | Thêm tiến trình chạy kèm mỗi phiên, tốn ngữ cảnh, không gắn được vào git hook; phần lõi và đăng nhập vẫn như trên |
+| rclone | Không phải viết code tải lên | Mỗi máy tự cấu hình rclone với SharePoint, rối và dễ thành mỗi người một kiểu; vẫn phải tự viết phần danh mục file |
+
+Sau này muốn có MCP thì bọc một lớp mỏng lên cùng phần lõi của `media-sync`.
+
+## 5. Chuẩn thư mục và đặt tên
+
+```
+C:\Projects\<khach-hang>\<du-an>\        (macOS/Linux: ~/Projects/<khach-hang>/<du-an>/)
+  CLAUDE.md          chuẩn chung (do plugin ghi) + phần riêng của dự án
+  README.md          dự án là gì, khách hàng, người phụ trách, link SharePoint
+  docs/
+    yeu-cau/         requirement, yêu cầu khách (markdown)
+    thiet-ke/        spec, thiết kế (gồm docs/superpowers/specs nếu dùng superpowers)
+    bien-ban/        biên bản họp, trao đổi với khách (markdown)
+    de-xuat/         đề xuất, báo giá dạng chữ
+    media.md         danh mục file trên SharePoint (do media-sync ghi)
+  media/             video, hình, Word, Excel, PowerPoint, PDF, file nén, file lớn (không lên git)
+  src/ … config/ …   code, nếu có (dự án AgentFlow giữ cấu trúc SDK của nó)
+```
+
+- Tên khách hàng và tên dự án viết thường, không dấu, nối bằng `-`, ví dụ `so-khcn-hcm/cong-thong-tin`.
+- **Repo mới:** tên `<khach-hang>-<du-an>`, private, gắn topic `kh-<khach-hang>` và `innomation-du-an`. Đặt trong
+  `reflexify` nếu là app AgentFlow, còn lại ở org PM chọn (cấu hình của plugin liệt kê các org dùng được).
+- **Tên khách hàng (quyết định của người viết):** lệnh tạo dự án gợi ý từ các topic `kh-*` đã có trong các org đó. Tên mới chỉ
+  được thêm sau khi Claude cho xem các tên gần giống, để tránh `so-khcn-hcm` và `sokhcn-hcm` cùng tồn tại. Không cần ai giữ
+  danh sách riêng.
+- **Repo cũ:** giữ tên để không gãy link; chỉ thêm topic và bổ sung phần còn thiếu của mẫu.
+- **`.gitignore` chuẩn** chặn `media/` và theo đuôi file: `*.mp4 *.mov *.avi *.mkv *.png *.jpg *.jpeg *.gif *.webp *.heic
+  *.docx *.doc *.xlsx *.xls *.pptx *.ppt *.pdf *.zip *.rar *.7z`. Dự án cần commit một file thuộc loại này (ví dụ logo, ảnh
+  mẫu cho test) thì thêm ngoại lệ `!<đường dẫn>`, có ghi lý do.
+- **`media-sync` đẩy những file nào (quyết định của người viết):** mọi file trong `media/`, mọi file có đuôi thuộc danh sách
+  trên ở bất kỳ đâu trong repo (ví dụ khách gửi `.docx` và dev bỏ vào `docs/`), và mọi file trên 10 MB mà git không theo dõi.
+  Bỏ qua các thư mục sinh ra và phụ thuộc: `.git`, `node_modules`, `dist`, `build`, `package`, `.venv`, `coverage`, cùng các
+  thư mục khai trong `media-sync.ignore` của repo nếu có. Đường dẫn tương đối được giữ nguyên trên SharePoint, nên dev không
+  phải dời file.
+- **Repo cũ đã có file nặng trong git (quyết định của người viết):** không viết lại lịch sử git. `/chuyen-chuan` liệt kê các
+  file đó; video và file trên 10 MB được đề xuất gỡ khỏi git (`git rm --cached`) rồi đẩy lên SharePoint; ảnh nhỏ của giao diện
+  và file mẫu cho test giữ lại kèm ngoại lệ `!` có lý do. Chỉ làm khi dev đồng ý.
+- Một pre-commit check của plugin chặn file lớn hơn 10 MB lọt vào git (git hook do lệnh khởi tạo cài).
+
+## 6. Task, bug, backlog trên GitHub Issues
+
+### 6.1 Bộ nhãn chuẩn (plugin tạo khi khởi tạo hoặc chuyển chuẩn)
+
+| Nhóm | Nhãn |
+|---|---|
+| Loại | `epic`, `task`, `bug`, `y-tuong` |
+| Ưu tiên | `p0` (gấp), `p1`, `p2` (mặc định), `p3` |
+| Trạng thái | `dang-lam`, `bi-chan` (issue mở không có hai nhãn này là "chưa làm"; đóng là xong) |
+
+Đóng issue có hai lý do: `completed` (xong) và `not planned` (bỏ).
+
+### 6.2 Claude làm gì, và khi nào
+
+- **Lập plan** (gồm khi dùng `superpowers:writing-plans`):
+  - mỗi feature hay mỗi plan là một issue `epic`;
+  - mỗi task trong plan là một **issue con** (sub-issue) của epic, nhãn `task` và ưu tiên;
+  - file plan ghi số issue cạnh từng task, và epic dẫn link tới file plan.
+- **Bắt đầu một task:** gắn `dang-lam`, giao cho người đang làm (assignee là tài khoản GitHub của dev).
+- **Xong task, đã test:** đóng issue `completed`, kèm comment ngắn nêu đã làm gì và commit hoặc PR. Commit hoặc PR ghi
+  `Closes #<số>` khi phù hợp.
+- **Bị chặn:** gắn `bi-chan`, comment nêu issue hoặc lý do chặn.
+- **Phát hiện bug, hoặc việc phát sinh khi đang làm:** tạo issue `bug` (hoặc `task`), comment dẫn tới issue đang làm. Không
+  tự sửa ngoài phạm vi nếu chưa hỏi dev.
+- **Dev nói "ghi lại ý tưởng / để sau":** tạo issue `y-tuong`, không gắn vào epic nào, ghi đủ bối cảnh để người khác hiểu.
+- **Hỏi "làm gì tiếp":** Claude lọc issue mở của repo, không `bi-chan`, theo ưu tiên, ưu tiên issue con của epic đang dở.
+- Mọi chữ trên issue viết tiếng Việt, tiêu đề ngắn, mô tả đủ để người không có mặt hiểu được.
+
+### 6.3 PM xem
+
+- Tab Issues của repo: lọc theo `epic`, `bug`, `y-tuong`, `dang-lam`.
+- Mỗi epic hiện thanh tiến độ của các issue con.
+- Milestone dùng khi dự án có mốc phát hành (không bắt buộc).
+
+## 7. Tài liệu và media lên SharePoint (`media-sync`)
+
+### 7.1 Cấu trúc trên SharePoint
+
+- Một thư viện tài liệu **"Du-an"** trên site có sẵn. Thư mục `<khach-hang>/<du-an>/` khớp với đường dẫn trên máy, rồi bên
+  trong giữ nguyên đường dẫn tương đối của file trong repo (ví dụ `media/demo/buoi-1.mp4`, `docs/yeu-cau/hop-dong.docx`).
+- `media-sync` tự tạo thư mục khi chưa có.
+
+### 7.2 Hành vi
+
+- **Đẩy một chiều**, máy lên SharePoint:
+  - file mới thì tải lên;
+  - file đổi (khác kích thước hoặc nội dung) thì tải bản mới, SharePoint tự giữ lịch sử phiên bản;
+  - file xoá trên máy thì **không** xoá trên SharePoint.
+- Hai dev cùng đẩy một file khác nội dung thì bản sau ghi đè; SharePoint vẫn giữ phiên bản cũ.
+- File lớn tải theo từng phần (upload session của Microsoft Graph); mạng rớt thì chạy lại là tiếp tục được.
+- Sau mỗi lần chạy, cập nhật `docs/media.md`: mỗi file một dòng gồm đường dẫn, kích thước, ngày, người đẩy, link SharePoint.
+  File này lên git, nên đọc repo là biết dự án có những tài liệu gì và mở ở đâu.
+- Lệnh: `media-sync push` (đẩy), `media-sync status` (liệt kê file chưa đẩy hay đã đổi, không tải gì), `media-sync login`.
+- Chạy ở hai chỗ:
+  - Skill dặn Claude chạy `media-sync push` trước mỗi lần push.
+  - Git hook `pre-push` (do lệnh khởi tạo cài) chạy `media-sync status` và nhắc khi còn file chưa đẩy. Hook **không chặn
+    push**, vì mạng chậm không được làm kẹt git.
+
+### 7.3 Đăng nhập và quyền
+
+- PM đăng ký một ứng dụng trên Microsoft Entra:
+  - loại **public client** (không có khoá bí mật);
+  - bật cả luồng **mã thiết bị** (device code) lẫn **đăng nhập qua trình duyệt** (redirect về `http://localhost`);
+  - quyền *delegated* để ghi vào SharePoint site đó.
+- `media-sync login` mặc định dùng mã thiết bị; `media-sync login --browser` mở trình duyệt. Tenant chặn mã thiết bị thì lệnh
+  báo rõ và gợi ý `--browser`. Hướng dẫn cài đặt có bước để PM kiểm tra Conditional Access trong Entra và ghi lại cách nào
+  dùng được, rồi đặt cách đó làm mặc định trong cấu hình của plugin.
+- **Quyền trên thư viện (PM chọn):** mọi dev có quyền ghi (Contribute) trên **cả thư viện "Du-an"**. Quyền này gồm cả xoá;
+  lưới an toàn là thùng rác của SharePoint (93 ngày) và lịch sử phiên bản. `media-sync` không bao giờ gọi lệnh xoá.
+- Thông tin cấu hình (tenant id, client id, địa chỉ site, tên thư viện) **không phải bí mật**, nằm trong cấu hình của plugin.
+- Lần đầu dev chạy, `media-sync` in một mã ngắn. Dev mở trình duyệt, đăng nhập tài khoản công ty, rồi token được lưu ở thư
+  mục người dùng (ngoài repo) và tự làm mới.
+- Ai đẩy file nào ghi đúng tên người đó. Ai không có quyền trên site thì lệnh báo rõ cần nhờ PM cấp.
+- Thiết kế phải kèm hướng dẫn từng bước để PM đăng ký ứng dụng và tạo thư viện "Du-an".
+
+## 8. Plugin chung
+
+Một plugin Claude Code (tên tạm `innomation-dev`), dev cài một lần, cập nhật tự động. Gồm:
+
+| Thành phần | Việc |
+|---|---|
+| Lệnh `/du-an-moi` (dev) | Hỏi tên khách hàng, dự án và loại (AgentFlow hay khác), rồi: tạo thư mục theo mẫu; `git init`; ghi `CLAUDE.md`, `README.md`, `.gitignore`; cài git hook; tạo thư mục SharePoint. Không tạo repo. In sẵn một tin nhắn để dev gửi PM xin tạo repo (tên repo, org, topic) |
+| Lệnh `/tao-repo` (PM) | PM chạy với tên dự án: tạo repo private đúng org và tên, gắn topic, tạo bộ nhãn, thêm dev làm collaborator. Chạy lại trên repo đã có thì chỉ bổ sung phần thiếu |
+| Lệnh `/noi-repo` (dev) | Khi repo chính thức đã có: thêm remote, push code, rồi tạo epic và issue con cho các plan đang dở (đọc từ file plan) |
+| Lệnh `/chuyen-chuan` | Với repo có sẵn: kiểm tra từng phần của chuẩn, liệt kê chỗ thiếu, bổ sung sau khi dev đồng ý. Không dời code, không đổi tên repo; tài liệu nằm sai chỗ thì đề xuất dời và chỉ dời khi dev đồng ý |
+| Skill `theo-doi-viec` | Quy tắc ở mục 6.2: plan thành epic và issue con, cập nhật trạng thái, bug, ý tưởng, chọn việc tiếp theo |
+| Skill `tai-lieu-du-an` | Quy tắc ở mục 5 và 7: file nào để đâu, khi nào chạy `media-sync`, cập nhật `docs/media.md` |
+| Công cụ `media-sync` | Mục 7 |
+| `CLAUDE.md` chuẩn | Đoạn ngắn đặt đầu `CLAUDE.md` mỗi repo, nhắc dùng hai skill trên. Phần riêng của dự án nằm bên dưới; `/chuyen-chuan` cập nhật phần chuẩn mà không đụng phần riêng |
+
+### 8.1 Từ lúc bắt đầu tới repo chính thức
+
+- **Không làm trên repo cá nhân nữa.** Dev chạy `/du-an-moi` và làm ngay trên máy (git cục bộ, chưa có remote). Cùng lúc gửi
+  PM tin nhắn xin tạo repo; PM chạy `/tao-repo`, mất khoảng một phút.
+- Trong lúc chờ repo, skill `theo-doi-viec` **không tạo issue ở đâu khác**. Plan vẫn ghi danh sách task như bình thường; khi
+  dev chạy `/noi-repo`, Claude tạo epic và issue con từ các plan đó (task đã xong thì tạo rồi đóng ngay), và ghi số issue vào
+  file plan. Ý tưởng và bug phát sinh trong lúc chờ được ghi tạm vào `docs/cho-tao-issue.md`, rồi `/noi-repo` chuyển thành
+  issue và xoá file.
+- **Dự án đã lỡ làm trên repo cá nhân có issue:** `/chuyen-chuan` chép từng issue sang repo chính thức (tiêu đề, nội dung, nhãn,
+  trạng thái, quan hệ epic và issue con, kèm link về issue gốc), rồi comment link mới lên issue cũ. Không xoá repo cá nhân.
+
+### 8.2 Kiểm tra chuẩn
+
+- **Kiểm tra chuẩn:** `/chuyen-chuan --kiem-tra` chỉ báo, không sửa, để PM hay dev xem repo đã đủ chuẩn chưa.
+- **Sổ tay dev** (`docs/so-tay-dev.md` trong repo này): cài Claude Code và plugin, đăng nhập `gh` và `media-sync`, cách làm việc
+  hằng ngày, kèm ví dụ câu nói với Claude. Viết cho người mới vào đọc 10 phút là làm được.
+
+## 9. Repo này và bản portal cũ
+
+- Repo `Projects-Manager` trở thành nơi chứa bộ chuẩn: plugin (cũng là marketplace để cài), mã `media-sync`, mẫu thư mục,
+  sổ tay, hướng dẫn PM đăng ký ứng dụng. Đẩy lên GitHub thành một repo private của org.
+- Bản portal AgentFlow đang ở nhánh `feat/project-portal`. Gắn tag `portal-agentflow-v1` để giữ lại, không merge. Công việc
+  mới bắt đầu từ `master` trên nhánh mới. Có thể dùng lại một phần ý tưởng (skill nhắc Claude cập nhật khi xong việc), nhưng
+  không dùng lại code.
+
+## 10. Triển khai
+
+1. Làm xong plugin, `media-sync`, mẫu và sổ tay. PM đăng ký ứng dụng, tạo thư viện SharePoint "Du-an", cấp quyền Contribute
+   cho nhóm dev, và kiểm tra Conditional Access theo hướng dẫn.
+2. **Thí điểm** trên một repo AgentFlow do PM chọn: chạy `/chuyen-chuan`, làm một plan thật (epic, issue con), đẩy vài video
+   demo. PM xem trên GitHub và SharePoint rồi góp ý.
+3. Chuyển 3 repo AgentFlow còn lại. Khách hàng: HRM và PL là `terabox`, Procurement là `lof`, XGA là `toa-an` (PM xác nhận).
+4. Phổ biến cho cả team: các dự án mới tạo bằng `/du-an-moi`, dự án khác chuyển dần.
+
+## 11. Để người xây quyết
+
+- Tên plugin, tên lệnh và skill cuối cùng (giữ tiếng Việt không dấu cho lệnh dev gõ).
+- Cách tạo issue con: lệnh `gh` nếu bản đang dùng có hỗ trợ, nếu không thì GraphQL `addSubIssue` qua `gh api`.
+- Plugin được cài từ repo private của org như plugin `agentflow` hiện nay, dùng đăng nhập `gh` sẵn có, không thêm khoá nào.
+- Cách `media-sync` nhận ra file đã đổi (kích thước và thời điểm sửa, hoặc băm nội dung) và chỗ lưu trạng thái đã đẩy.
+- Định dạng chính xác của `docs/media.md`.
+- Ngôn ngữ viết `media-sync` (Node, cùng hệ với các repo hiện có) và thư viện đăng nhập Microsoft.
