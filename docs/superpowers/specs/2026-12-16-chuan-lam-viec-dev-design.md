@@ -1,6 +1,6 @@
 # Chuẩn làm việc cho dev: thư mục, task trên GitHub Issues, tài liệu lên SharePoint
 
-Ngày 16/12/2026, cập nhật 18/12/2026 theo buổi làm việc với anh Thịnh (senior) và anh Nha. Trạng thái: chờ duyệt. Thay
+Ngày 16/12/2026, cập nhật 18/12/2026 theo buổi làm việc với anh Thịnh (senior) và anh Nha, và quyết định dùng beads. Trạng thái: chờ duyệt. Thay
 cho thiết kế portal AgentFlow (`2026-12-15-project-portal-design.md`).
 
 ## 1. Vì sao làm lại
@@ -39,16 +39,17 @@ Buổi làm việc tiếp theo với anh Thịnh và anh Nha chốt thêm:
   cái gì lên SharePoint", cùng bộ nhãn issue.
 - Dev gần như không phải làm thêm thao tác tay. Claude Code làm hộ qua **một plugin chung**:
   - tạo dự án theo chuẩn, hoặc chuyển dự án cũ sang chuẩn;
-  - tạo epic và issue khi lập plan, cập nhật khi làm, đóng khi xong;
+  - ghi epic và task vào beads khi lập plan, cập nhật khi làm, đóng khi xong, rồi đẩy lên GitHub Issues;
   - ghi bug và ý tưởng;
   - đẩy video, hình, tài liệu nặng lên SharePoint.
-- PM xem tiến độ **từng dự án** ngay trên GitHub: tab Issues lọc theo nhãn, mỗi epic có thanh tiến độ của các issue con.
+- PM xem tiến độ **từng dự án** ngay trên GitHub: tab Issues lọc theo nhãn, mỗi epic có tiến độ các việc con. Dev ghi task
+  bằng beads trên máy; beads đẩy lên GitHub Issues.
 
 **Ngoài phạm vi (đợt này)**
 - Bảng chung cho mọi dự án (GitHub Projects cấp org). Bộ nhãn được chuẩn hoá ngay từ đầu nên sau này thêm bảng không phải sửa repo.
 - Tổng hợp theo khách hàng và viết đề xuất.
 - Hệ thống quản lý tri thức của công ty (anh Hiếu và anh Phát đang làm).
-- Đồng bộ hai chiều với GitHub: chỉ Claude của dev ghi, người khác không sửa issue trên web.
+- Đồng bộ hai chiều với GitHub: beads chỉ đẩy một chiều lên GitHub, người khác không sửa issue trên web.
 - Bắt buộc một công cụ chạy Claude: Orca, terminal hay tab Code của Claude Desktop đều được.
 - Các việc hạ tầng bàn trong cùng buổi, do anh Nha và anh Thịnh làm riêng: chuẩn prompt vẽ sơ đồ hạ tầng và vẽ lại định kỳ;
   giám sát dịch vụ (Uptime Kuma, thống kê lượt gọi và thời gian phản hồi qua API gateway hoặc Grafana); bố trí ít nhất hai
@@ -58,7 +59,7 @@ Buổi làm việc tiếp theo với anh Thịnh và anh Nha chốt thêm:
 - Kết nối dữ liệu sử dụng dịch vụ của khách hàng để xem hành trình khách hàng (để giai đoạn sau).
 
 **Phản mục tiêu** (chạy được vẫn coi là thất bại)
-- Dev phải nhớ thêm bước tay (tự tạo issue, tự copy file lên SharePoint).
+- Dev phải nhớ thêm bước tay (tự tạo issue, tự đồng bộ beads, tự copy file lên SharePoint).
 - Mỗi máy cấu hình một kiểu, dẫn tới dữ liệu mỗi dự án một dạng.
 - Video hay file nặng lọt lên git, hoặc file trên SharePoint bị xoá do người khác lỡ tay.
 - Khoá bí mật nằm trên máy dev hay trong repo.
@@ -69,8 +70,9 @@ Buổi làm việc tiếp theo với anh Thịnh và anh Nha chốt thêm:
   Desktop không chạy plugin, nên không dùng cho việc này.
 - Dev có tài khoản Microsoft 365 của công ty nhưng **máy có thể không đăng nhập M365 và không dùng OneDrive**.
 - Công ty có sẵn một SharePoint site, chưa có cấu trúc lưu dự án. PM là quản trị Microsoft 365 và tự đăng ký ứng dụng.
-- Dev đã có `git` và `gh` (đăng nhập GitHub). Không bắt cài thêm công cụ ngoài Node (đã có vì các repo AgentFlow cần).
-- Chỉ dev (qua Claude) ghi lên GitHub Issues. GitHub dùng để xem.
+- Dev đã có `git`, `gh` (đăng nhập GitHub) và Node (các repo AgentFlow cần). Công cụ cài thêm duy nhất là beads
+  (`npm install -g @beads/bd`, bản 1.4.0, có sẵn bản dựng cho Windows, không cần trình biên dịch C).
+- Chỉ dev (qua Claude và beads) ghi task. GitHub Issues dùng để xem.
 - **Chỉ PM (admin) tạo được repo trong org.** App AgentFlow nằm ở org `reflexify`; dự án khác nằm ở một org khác do PM chọn.
   Hiện nay dev thường tạo repo cá nhân trước rồi đẩy code sang repo chính thức sau. Issue trên repo cá nhân **không chuyển
   được** sang repo của org (GitHub chỉ chuyển issue giữa các repo cùng chủ), nên chuẩn mới đổi cách làm này (mục 8.1).
@@ -82,11 +84,12 @@ Buổi làm việc tiếp theo với anh Thịnh và anh Nha chốt thêm:
 
 | Hướng | Được | Mất |
 |---|---|---|
-| Beads (`bd`) làm sổ task trên máy, `bd github sync --push-only` lên Issues | Làm riêng cho agent (`bd ready`), chạy được khi không có mạng; đúng gợi ý ban đầu | Cần trình biên dịch C trên Windows; dữ liệu trong cơ sở dữ liệu Dolt phải đồng bộ riêng giữa các dev; tài liệu không nói nhãn, epic, trạng thái hiện trên GitHub ra sao; công cụ đổi nhanh (1.3.4) |
-| **Claude ghi thẳng lên GitHub Issues bằng `gh` (đã chọn)** | Không cài thêm gì; một nơi lưu duy nhất nên không lệch; PM thấy đúng cái Claude ghi | Cần mạng; "việc làm được ngay" phải tự lọc (nhãn `bi-chan` cộng ưu tiên) |
+| **Beads (`bd`) làm sổ task, `bd github sync --push-only` lên Issues (PM chọn ngày 18/12)** | Làm riêng cho agent: `bd ready` ra việc làm được ngay, `bd prime` nạp bối cảnh đầu phiên; chạy được khi không có mạng và **trước khi có repo chính thức**; epic và việc con có sẵn (`--parent`), phụ thuộc giữa các việc (`blocks`, `discovered-from`) | Thêm một công cụ phải cài; dữ liệu nằm trong cơ sở dữ liệu Dolt, các dev phải `bd dolt pull/push` để dùng chung; tài liệu không nói nhãn, epic, trạng thái hiện trên GitHub ra sao (phải kiểm khi thí điểm); hai người có thể nhận cùng một việc nếu chưa đồng bộ; công cụ đổi nhanh (bản 1.4.0 đổi định dạng dữ liệu một chiều) |
+| Claude ghi thẳng lên GitHub Issues bằng `gh` | Không cài thêm gì; một nơi lưu duy nhất nên không lệch | Cần mạng; trước khi có repo chính thức thì không có chỗ ghi task; "việc làm được ngay" phải tự lọc |
 
-PM chọn không dùng beads. Lợi thế chính của beads (chạy không cần mạng, đồng bộ hai chiều) không cần ở đây, vì chỉ đẩy một
-chiều và chỉ dev ghi.
+Bản thiết kế trước chọn `gh`. PM đổi sang beads sau buổi làm việc với anh Thịnh: dev ghi task ngay trên máy kể cả khi chưa có
+repo hay mất mạng, GitHub Issues vẫn là nơi PM xem. Điểm yếu khi 2–3 người cùng làm một dự án (anh Thịnh đã nêu) được xử lý
+bằng quy tắc đồng bộ ở mục 6.3.
 
 **Đẩy file lên SharePoint**
 
@@ -119,7 +122,7 @@ C:\Projects\<khach-hang>\<du-an>\        (macOS/Linux: ~/Projects/<khach-hang>/<
   `docs/phien-ban.md` (mục 7.4) và `docs/media.md` (danh mục file trên SharePoint, mục 7.2).
 - **Git chỉ chứa code, thiết kế và spec** (anh Thịnh). `trao-doi/` và `media/` bị `.gitignore` chặn và chỉ nằm trên
   SharePoint.
-- **Plan giữ lại sau khi xong** (PM chọn): khi mọi issue con của epic đã đóng, Claude ghi dòng "Đã xong ngày …, epic #…" lên đầu
+- **Plan giữ lại sau khi xong** (PM chọn): khi mọi việc con của epic đã đóng, Claude ghi dòng "Đã xong ngày …, epic #…" lên đầu
   file plan. Không xoá plan.
 - **`infra/`** (anh Thịnh và anh Nha): người phụ trách hạ tầng chép các thư mục triển khai hiện có vào đây, đặt tự do bên trong.
   Bắt buộc có `infra/dich-vu.md`: mỗi service một mục gồm tên nói rõ service đó là gì (không dùng tên chung chung), mô tả
@@ -145,40 +148,60 @@ C:\Projects\<khach-hang>\<du-an>\        (macOS/Linux: ~/Projects/<khach-hang>/<
   kèm ngoại lệ `!` có lý do. Chỉ làm khi dev đồng ý.
 - Một pre-commit check của plugin chặn file lớn hơn 10 MB lọt vào git (git hook do lệnh khởi tạo cài).
 
-## 6. Task, bug, backlog trên GitHub Issues
+## 6. Task, bug, backlog: beads trên máy, GitHub Issues để xem
 
-### 6.1 Bộ nhãn chuẩn (plugin tạo khi khởi tạo hoặc chuyển chuẩn)
+Sổ task của mỗi dự án là beads (`bd`) trong thư mục `.beads/` của repo. Claude ghi task vào beads; beads đẩy một chiều lên
+GitHub Issues của repo để PM và người khác xem. Dev không mở GitHub để sửa issue.
 
-| Nhóm | Nhãn |
-|---|---|
-| Loại | `epic`, `task`, `bug`, `y-tuong` |
-| Ưu tiên | `p0` (gấp), `p1`, `p2` (mặc định), `p3` |
-| Trạng thái | `dang-lam`, `bi-chan` (issue mở không có hai nhãn này là "chưa làm"; đóng là xong) |
-| Mảng | `ha-tang` (việc đụng tới hạ tầng; người phụ trách hạ tầng được giao kèm) |
+### 6.1 Quy ước trường
 
-Đóng issue có hai lý do: `completed` (xong) và `not planned` (bỏ).
+| Thông tin | Trong beads | Trên GitHub (cần kiểm khi thí điểm, mục 10) |
+|---|---|---|
+| Loại | `-t epic`, `task`, `bug`, `feature`; ý tưởng là `task` có nhãn `y-tuong` và trạng thái `deferred` | nhãn `epic`, `task`, `bug`, `y-tuong` |
+| Ưu tiên | `-p 0` (gấp) … `-p 3`, mặc định `2` (không dùng `4`) | nhãn `p0` … `p3` |
+| Trạng thái | `open`, `in_progress`, `blocked`, `deferred`, `closed` | mở hay đóng, cộng nhãn `dang-lam`, `bi-chan` |
+| Epic và việc con | `bd create ... --parent <epic>` (mã dạng `bd-a3f8.1`) | sub-issue của epic, hoặc ít nhất dòng "thuộc #…" |
+| Mảng | nhãn `ha-tang` | nhãn `ha-tang` |
+| Người làm | `bd update --claim` | assignee |
+
+Tài liệu beads không nói `bd github sync` đổi loại, ưu tiên, trạng thái và quan hệ cha con sang GitHub thế nào. Việc đầu tiên
+khi thí điểm là chạy `bd github sync --push-only --dry-run` trên một repo thử và ghi lại kết quả. Phần nào beads không tự đổi
+thì một bước nhỏ của plugin chạy sau sync, dùng `gh` gắn nhãn và nối sub-issue theo bảng trên. `/tao-repo` vẫn tạo sẵn bộ
+nhãn trên GitHub.
 
 ### 6.2 Claude làm gì, và khi nào
 
-- **Lập plan** (gồm khi dùng `superpowers:writing-plans`):
-  - mỗi feature hay mỗi plan là một issue `epic`;
-  - mỗi task trong plan là một **issue con** (sub-issue) của epic, nhãn `task` và ưu tiên;
-  - file plan ghi số issue cạnh từng task, và epic dẫn link tới file plan.
-- **Bắt đầu một task:** gắn `dang-lam`, giao cho người đang làm (assignee là tài khoản GitHub của dev).
-- **Xong task, đã test:** đóng issue `completed`, kèm comment ngắn nêu đã làm gì và commit hoặc PR. Commit hoặc PR ghi
-  `Closes #<số>` khi phù hợp.
-- **Bị chặn:** gắn `bi-chan`, comment nêu issue hoặc lý do chặn.
-- **Phát hiện bug, hoặc việc phát sinh khi đang làm:** tạo issue `bug` (hoặc `task`), comment dẫn tới issue đang làm. Không
-  tự sửa ngoài phạm vi nếu chưa hỏi dev.
-- **Dev nói "ghi lại ý tưởng / để sau":** tạo issue `y-tuong`, không gắn vào epic nào, ghi đủ bối cảnh để người khác hiểu.
-- **Hỏi "làm gì tiếp":** Claude lọc issue mở của repo, không `bi-chan`, theo ưu tiên, ưu tiên issue con của epic đang dở.
-- Mọi chữ trên issue viết tiếng Việt, tiêu đề ngắn, mô tả đủ để người không có mặt hiểu được.
+- **Lập plan** (gồm khi dùng `superpowers:writing-plans`): mỗi feature hay plan là một epic trong beads; mỗi task là một việc
+  con (`--parent`), có ưu tiên. File plan ghi mã beads (và số issue GitHub sau khi sync) cạnh từng task.
+- **Bắt đầu một task:** `bd update <mã> --claim` (nhận việc, chuyển `in_progress`).
+- **Xong task, đã test:** `bd close <mã>` kèm lý do ngắn nêu đã làm gì và commit hoặc PR.
+- **Bị chặn:** chuyển `blocked`, thêm phụ thuộc `blocks` tới việc đang chặn nếu có.
+- **Phát hiện bug, hoặc việc phát sinh:** tạo việc mới với phụ thuộc `discovered-from` việc đang làm. Không tự sửa ngoài phạm vi
+  nếu chưa hỏi dev.
+- **Dev nói "ghi lại ý tưởng / để sau":** tạo việc nhãn `y-tuong`, trạng thái `deferred`, ghi đủ bối cảnh.
+- **Hỏi "làm gì tiếp":** `bd ready` (việc mở, không bị chặn), ưu tiên việc con của epic đang dở.
+- Mọi chữ viết tiếng Việt, tiêu đề ngắn, mô tả đủ để người không có mặt hiểu được.
 
-### 6.3 PM xem
+### 6.3 Đồng bộ giữa các dev và lên GitHub
 
-- Tab Issues của repo: lọc theo `epic`, `bug`, `y-tuong`, `dang-lam`.
-- Mỗi epic hiện thanh tiến độ của các issue con.
-- Milestone dùng khi dự án có mốc phát hành (không bắt buộc).
+- **Giữa các dev:** dữ liệu beads đi qua chính repo GitHub của dự án (`bd dolt push` / `bd dolt pull`, nằm ở một nhánh dữ
+  liệu riêng, không lẫn với code). Người mới clone repo chạy `bd bootstrap`; `/noi-repo` và `/chuyen-chuan` làm việc này.
+- **Quy tắc:**
+  - đầu phiên làm việc: `bd dolt pull` (hook đầu phiên của plugin chạy cùng `bd prime`);
+  - trước mỗi lần git push: `bd dolt push`, rồi `bd github sync --push-only`, rồi `media-sync push`;
+  - không bật tự động push của beads, vì tài liệu beads cảnh báo nhiều người push cùng lúc có thể hỏng lịch sử dữ liệu.
+- **Hai người nhận cùng một việc** khi chưa đồng bộ: người push sau thấy lỗi gộp, Claude dừng lại, báo dev, và không bao giờ
+  push đè (`force`).
+- **Lên GitHub:** luôn dùng `--push-only`, không dùng sync hai chiều, vì GitHub chỉ để xem. Mã thông báo GitHub lấy từ đăng nhập
+  `gh` có sẵn (`GITHUB_TOKEN` đặt tạm cho từng lệnh bằng `gh auth token`), không lưu vào cấu hình beads hay vào repo.
+- **Phiên bản beads** được ghim trong cấu hình plugin. Nâng phiên bản là việc của repo bộ chuẩn, có thử trước, vì bản mới có thể
+  đổi định dạng dữ liệu một chiều.
+
+### 6.4 PM xem
+
+- Tab Issues của repo: lọc theo `epic`, `bug`, `y-tuong`, `dang-lam`, `bi-chan`.
+- Mỗi epic hiện tiến độ các việc con (sub-issue, nếu thí điểm cho thấy nối được).
+- PM không cần cài beads. Muốn xem nhanh trên máy thì clone repo và chạy `bd ready` hay `bd list`.
 
 ## 7. Tài liệu và media lên SharePoint (`media-sync`)
 
@@ -209,8 +232,8 @@ Du-an/
 - **Chỉ SharePoint có hai nhánh này (PM chọn).** Trên máy vẫn là `C:\Projects\<khach-hang>\<du-an>\`. Mỗi repo ghi đường dẫn
   đích trong một file cấu hình nhỏ ở gốc repo (ví dụ `Customer/TATC/XGA`), do `/du-an-moi` hoặc `/chuyen-chuan` hỏi và ghi một
   lần.
-- **Dự án nội bộ không thuộc khách hàng nào (đề xuất của người viết, PM chưa chốt):** để ở `Customer/INNOMATION/<du-an>/`.
-  Chỉ những thứ công ty bán như một sản phẩm mới nằm ở `Product/`.
+- **Dự án nội bộ (PM chốt):** để ở `Customer/INNOMATION/<du-an>/` hoặc `Customer/TERABOX/<du-an>/`, theo công ty nội bộ sở hữu
+  dự án. Chỉ những thứ công ty bán như một sản phẩm mới nằm ở `Product/`.
 - **Thư mục phiên bản của sản phẩm:** khi phát hành, lệnh `media-sync snapshot <phien-ban>` chép bản hiện tại sang
   `Product/<san-pham>/<phien-ban>/`. Code vẫn đánh phiên bản bằng git tag.
 - `media-sync` tự tạo thư mục khi chưa có.
@@ -285,11 +308,12 @@ Một plugin Claude Code (tên tạm `innomation-dev`), dev cài một lần, c�
 
 | Thành phần | Việc |
 |---|---|
-| Lệnh `/du-an-moi` (dev) | Hỏi tên khách hàng, dự án và loại (AgentFlow hay khác), rồi: tạo thư mục theo mẫu; `git init`; ghi `CLAUDE.md`, `README.md`, `.gitignore`, file cấu hình đích SharePoint (Customer hay Product); cài git hook. Không tạo repo; thư mục SharePoint do `/tao-repo` tạo. In sẵn một tin nhắn để dev gửi PM xin tạo repo (tên repo, org, topic) |
+| Lệnh `/du-an-moi` (dev) | Hỏi tên khách hàng, dự án và loại (AgentFlow hay khác), rồi: tạo thư mục theo mẫu; `git init`; `bd init`; ghi `CLAUDE.md`, `README.md`, `.gitignore`, file cấu hình đích SharePoint (Customer hay Product); cài git hook. Không tạo repo; thư mục SharePoint do `/tao-repo` tạo. In sẵn một tin nhắn để dev gửi PM xin tạo repo (tên repo, org, topic) |
 | Lệnh `/tao-repo` (PM) | PM chạy với tên dự án: tạo repo private đúng org và tên, gắn topic, tạo bộ nhãn, thêm dev làm collaborator, thêm `CODEOWNERS` cho `infra/`; tạo thư mục dự án trên SharePoint (đúng nhánh Customer hay Product) và tách quyền `infra/`. Chạy lại trên repo đã có thì chỉ bổ sung phần thiếu |
-| Lệnh `/noi-repo` (dev) | Khi repo chính thức đã có: thêm remote, push code, rồi tạo epic và issue con cho các plan đang dở (đọc từ file plan) |
+| Lệnh `/noi-repo` (dev) | Khi repo chính thức đã có: thêm remote, push code, rồi `bd bootstrap` và đặt nơi đồng bộ beads, rồi đẩy toàn bộ việc đã ghi trong beads lên GitHub Issues lần đầu |
 | Lệnh `/chuyen-chuan` | Với repo có sẵn: kiểm tra từng phần của chuẩn, liệt kê chỗ thiếu, bổ sung sau khi dev đồng ý. Không dời code, không đổi tên repo; tài liệu nằm sai chỗ thì đề xuất dời và chỉ dời khi dev đồng ý |
-| Skill `theo-doi-viec` | Quy tắc ở mục 6.2: plan thành epic và issue con, cập nhật trạng thái, bug, ý tưởng, chọn việc tiếp theo |
+| Skill `theo-doi-viec` | Quy tắc ở mục 6.2 và 6.3: plan thành epic và việc con trong beads, cập nhật trạng thái, bug, ý tưởng, chọn việc tiếp theo, đồng bộ beads và đẩy lên GitHub |
+| Hook đầu phiên | Chạy `bd dolt pull` và `bd prime` để Claude có bối cảnh task ngay khi mở phiên (thay cho `bd setup claude`, để mọi máy cài giống nhau) |
 | Skill `tai-lieu-du-an` | Quy tắc ở mục 5 và 7: file nào để đâu, cái gì lên git và cái gì chỉ lên SharePoint, khi nào chạy `media-sync`, cập nhật `docs/media.md`, tăng phiên bản tài liệu |
 | `core.md` | Quy tắc cấu trúc (anh Thịnh đề xuất): cây thư mục, cái gì để đâu, đặt tên, nhãn. Mọi lệnh và skill đọc file này thay vì mỗi nơi tự ghi một bản, nên đổi chuẩn chỉ phải sửa một chỗ |
 | Công cụ `media-sync` | Mục 7 |
@@ -299,12 +323,11 @@ Một plugin Claude Code (tên tạm `innomation-dev`), dev cài một lần, c�
 
 - **Không làm trên repo cá nhân nữa.** Dev chạy `/du-an-moi` và làm ngay trên máy (git cục bộ, chưa có remote). Cùng lúc gửi
   PM tin nhắn xin tạo repo; PM chạy `/tao-repo`, mất khoảng một phút.
-- Trong lúc chờ repo, skill `theo-doi-viec` **không tạo issue ở đâu khác**. Plan vẫn ghi danh sách task như bình thường; khi
-  dev chạy `/noi-repo`, Claude tạo epic và issue con từ các plan đó (task đã xong thì tạo rồi đóng ngay), và ghi số issue vào
-  file plan. Ý tưởng và bug phát sinh trong lúc chờ được ghi tạm vào `docs/cho-tao-issue.md`, rồi `/noi-repo` chuyển thành
-  issue và xoá file.
-- **Dự án đã lỡ làm trên repo cá nhân có issue:** `/chuyen-chuan` chép từng issue sang repo chính thức (tiêu đề, nội dung, nhãn,
-  trạng thái, quan hệ epic và issue con, kèm link về issue gốc), rồi comment link mới lên issue cũ. Không xoá repo cá nhân.
+- Trong lúc chờ repo, Claude vẫn ghi epic, task, bug và ý tưởng vào beads như bình thường (beads chạy được khi chưa có remote).
+  Khi dev chạy `/noi-repo`, toàn bộ sổ beads được đẩy lên repo chính thức và GitHub Issues; số issue được ghi vào file plan.
+- **Dự án đã lỡ làm trên repo cá nhân có issue GitHub:** `/chuyen-chuan` nhập các issue đó vào beads (tiêu đề, nội dung, loại,
+  trạng thái, quan hệ epic, kèm link về issue gốc), rồi đẩy lên repo chính thức và comment link mới lên issue cũ. Không xoá
+  repo cá nhân.
 
 - **Dự án AgentFlow:** `/du-an-moi` chạy `agentflow-app init` của SDK trước (SDK tự ghi `README.md`, `AGENTS.md`,
   `CLAUDE.md`), rồi mới thêm phần chuẩn: chèn đoạn chuẩn lên đầu `CLAUDE.md`, thêm `docs/` và `media/`, gộp `.gitignore`
@@ -314,7 +337,7 @@ Một plugin Claude Code (tên tạm `innomation-dev`), dev cài một lần, c�
 ### 8.2 Repo đã có (ví dụ `agentflow-hrm`) (đề xuất, PM chưa chốt)
 
 1. **Phía GitHub:** PM chạy `/tao-repo` trên repo có sẵn. Giữ nguyên tên, thêm topic `kh-<khach-hang>` và
-   `innomation-du-an`, tạo bộ nhãn. Không đụng code, nhánh hay Actions.
+   `innomation-du-an`, tạo bộ nhãn. Không đụng code, nhánh hay Actions (nhánh dữ liệu của beads được thêm ở bước 5).
 2. **Trên máy:** dời thư mục về `C:\Projects\<khach-hang>\<du-an>\` (chỉ là chỗ để trên máy, git không ảnh hưởng).
 3. **`/chuyen-chuan` làm trên một nhánh riêng và mở PR:**
    - chèn đoạn chuẩn lên đầu `CLAUDE.md`, giữ nguyên phần riêng;
@@ -330,16 +353,16 @@ Một plugin Claude Code (tên tạm `innomation-dev`), dev cài một lần, c�
    các thư mục triển khai hiện có vào `infra/` và viết `infra/dich-vu.md`; rồi `media-sync push`.
 5. **Tạo issue từ hiện trạng:**
    - dùng lại `docs/status.json` trong PR `chore/status-json` cũ của bản portal (đã liệt kê module, feature, function và trạng thái);
-   - module chưa xong thành epic, function chưa xong thành issue con; phần đã xong không tạo issue;
+   - `bd init`, rồi module chưa xong thành epic, function chưa xong thành việc con trong beads; phần đã xong không tạo;
    - các điểm ghi **MỞ** trong tài liệu quyết định thành issue `y-tuong`;
-   - Claude in danh sách trước, **PM duyệt rồi mới tạo**.
+   - Claude in danh sách trước, **PM duyệt rồi mới tạo**; sau đó `bd dolt push` và `bd github sync --push-only`.
 6. **Đóng các PR `chore/status-json`** còn mở (HRM #17, Procurement #3, PL #47, XGA #1), kèm comment giải thích là đã chuyển
    sang GitHub Issues.
 
 ### 8.3 Kiểm tra chuẩn
 
 - **Kiểm tra chuẩn:** `/chuyen-chuan --kiem-tra` chỉ báo, không sửa, để PM hay dev xem repo đã đủ chuẩn chưa.
-- **Sổ tay dev** (`docs/so-tay-dev.md` trong repo này): cài Claude Code và plugin, đăng nhập `gh` và `media-sync`, cách làm việc
+- **Sổ tay dev** (`docs/so-tay-dev.md` trong repo này): cài Claude Code, plugin và beads, đăng nhập `gh` và `media-sync`, cách làm việc
   hằng ngày, kèm ví dụ câu nói với Claude. Viết cho người mới vào đọc 10 phút là làm được.
 
 ## 9. Repo này và bản portal cũ
@@ -355,7 +378,9 @@ Một plugin Claude Code (tên tạm `innomation-dev`), dev cài một lần, c�
 1. Làm xong plugin, `core.md`, `media-sync`, mẫu và sổ tay. PM đăng ký ứng dụng, tạo thư viện SharePoint "Du-an" với hai
    nhánh Customer và Product, cấp quyền Contribute cho nhóm dev, tạo nhóm hạ tầng, và kiểm tra Conditional Access theo
    hướng dẫn.
-2. **Thí điểm** trên một repo AgentFlow do PM chọn: chạy `/chuyen-chuan`, làm một plan thật (epic, issue con), đẩy vài video
+2. **Thí điểm** trên một repo AgentFlow do PM chọn. Việc đầu tiên là kiểm `bd github sync --push-only --dry-run` trên một repo
+   thử: loại, ưu tiên, trạng thái, epic và việc con hiện trên GitHub ra sao (mục 6.1), và hai dev đồng bộ beads có trơn tru
+   không. Sau đó chạy `/chuyen-chuan`, làm một plan thật (epic, việc con), đẩy vài video
    demo. PM xem trên GitHub và SharePoint rồi góp ý.
 3. Chuyển 3 repo AgentFlow còn lại. Đích SharePoint (PM đã chốt): HRM và PL ở `Customer/TERABOX/`, Procurement ở `Customer/LOF/`, XGA ở `Customer/TATC/XGA/`.
 4. Phổ biến cho cả team: các dự án mới tạo bằng `/du-an-moi`, dự án khác chuyển dần.
@@ -363,7 +388,8 @@ Một plugin Claude Code (tên tạm `innomation-dev`), dev cài một lần, c�
 ## 11. Để người xây quyết
 
 - Tên plugin, tên lệnh và skill cuối cùng (giữ tiếng Việt không dấu cho lệnh dev gõ).
-- Cách tạo issue con: lệnh `gh` nếu bản đang dùng có hỗ trợ, nếu không thì GraphQL `addSubIssue` qua `gh api`.
+- Phần bổ sung sau `bd github sync` (gắn nhãn, nối sub-issue bằng `gh` hoặc GraphQL `addSubIssue`) tuỳ kết quả kiểm khi thí điểm.
+- Cài beads qua npm hay qua script PowerShell của beads, và phiên bản ghim ban đầu.
 - Plugin được cài từ repo private của org như plugin `agentflow` hiện nay, dùng đăng nhập `gh` sẵn có, không thêm khoá nào.
 - Cách `media-sync` nhận ra file đã đổi (kích thước và thời điểm sửa, hoặc băm nội dung) và chỗ lưu trạng thái đã đẩy.
 - Định dạng chính xác của `docs/media.md`, `docs/phien-ban.md` và file cấu hình đích SharePoint của repo.
