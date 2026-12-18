@@ -1,6 +1,7 @@
 # Chuẩn làm việc cho dev: thư mục, task trên GitHub Issues, tài liệu lên SharePoint
 
-Ngày 16/12/2026. Trạng thái: chờ duyệt. Thay cho thiết kế portal AgentFlow (`2026-12-15-project-portal-design.md`).
+Ngày 16/12/2026, cập nhật 18/12/2026 theo buổi làm việc với anh Thịnh (senior) và anh Nha. Trạng thái: chờ duyệt. Thay
+cho thiết kế portal AgentFlow (`2026-12-15-project-portal-design.md`).
 
 ## 1. Vì sao làm lại
 
@@ -20,6 +21,17 @@ sandbox ngày 16/12. Cuộc họp daily cùng ngày không chọn hướng đó.
 - **Về sau:** gom nhiều dự án theo từng khách hàng (ví dụ Sở KHCN TP.HCM có 4–5 dự án) để tóm tắt và viết đề xuất. Việc này
   chỉ làm được khi các dự án đã theo chuẩn.
 
+Buổi làm việc tiếp theo với anh Thịnh và anh Nha chốt thêm:
+
+- **Giai đoạn 1** là quản lý dự án và lưu thông tin quan trọng, để người có quyền tự xem tiến độ, trạng thái và lịch sử mà
+  không phải hỏi ai. Khách hàng, proposal và thị trường để giai đoạn sau.
+- Mỗi dự án có thêm thư mục **`infra/`** chứa sơ đồ và file triển khai hạ tầng.
+- Git chỉ chứa code, thiết kế và spec. Tài liệu không mang tính kỹ thuật chỉ nằm trên SharePoint.
+- Trên SharePoint gom theo hai nhánh **Customer** và **Product**, để dùng lại thông tin của một khách hàng khi làm proposal.
+- Tài liệu có **số phiên bản**, đồng bộ giữa các file, để biết bộ nào đang chạy production.
+- Quy tắc cấu trúc ghi trong một file **`core.md`** để skill làm đúng.
+- Anh Nha cần được báo khi hạ tầng hoặc cấu trúc thư mục thay đổi.
+
 ## 2. Mục tiêu, ngoài phạm vi, phản mục tiêu
 
 **Mục tiêu**
@@ -38,6 +50,12 @@ sandbox ngày 16/12. Cuộc họp daily cùng ngày không chọn hướng đó.
 - Hệ thống quản lý tri thức của công ty (anh Hiếu và anh Phát đang làm).
 - Đồng bộ hai chiều với GitHub: chỉ Claude của dev ghi, người khác không sửa issue trên web.
 - Bắt buộc một công cụ chạy Claude: Orca, terminal hay tab Code của Claude Desktop đều được.
+- Các việc hạ tầng bàn trong cùng buổi, do anh Nha và anh Thịnh làm riêng: chuẩn prompt vẽ sơ đồ hạ tầng và vẽ lại định kỳ;
+  giám sát dịch vụ (Uptime Kuma, thống kê lượt gọi và thời gian phản hồi qua API gateway hoặc Grafana); bố trí ít nhất hai
+  người xử lý hạ tầng cho mỗi dự án. Chuẩn này chỉ chừa chỗ cho kết quả của các việc đó (thư mục `infra/`, mục 5).
+- Lưu và chia sẻ tài khoản staging và production của khách hàng. Chưa chốt cách làm; trong lúc chờ, tài khoản và mật khẩu
+  **không bao giờ** nằm trong git, trong `infra/` hay trên SharePoint dạng chữ thường.
+- Kết nối dữ liệu sử dụng dịch vụ của khách hàng để xem hành trình khách hàng (để giai đoạn sau).
 
 **Phản mục tiêu** (chạy được vẫn coi là thất bại)
 - Dev phải nhớ thêm bước tay (tự tạo issue, tự copy file lên SharePoint).
@@ -85,18 +103,31 @@ Sau này muốn có MCP thì bọc một lớp mỏng lên cùng phần lõi c�
 ```
 C:\Projects\<khach-hang>\<du-an>\        (macOS/Linux: ~/Projects/<khach-hang>/<du-an>/)
   CLAUDE.md          chuẩn chung (do plugin ghi) + phần riêng của dự án
-  README.md          dự án là gì, khách hàng, người phụ trách, link SharePoint
+  README.md          dự án là gì, khách hàng, người phụ trách, ít nhất 2 người xử lý hạ tầng, link SharePoint
   docs/
-    yeu-cau/         requirement, yêu cầu khách (markdown)
-    thiet-ke/        spec, thiết kế (gồm docs/superpowers/specs nếu dùng superpowers)
-    bien-ban/        biên bản họp, trao đổi với khách (markdown)
-    de-xuat/         đề xuất, báo giá dạng chữ
-    media.md         danh mục file trên SharePoint (do media-sync ghi)
-  media/             video, hình, Word, Excel, PowerPoint, PDF, file nén, file lớn (không lên git)
-  src/ … config/ …   code, nếu có (dự án AgentFlow giữ cấu trúc SDK của nó)
+    yeu-cau/         requirement, yêu cầu khách (markdown)                        git + SharePoint
+    thiet-ke/        spec, plan, thiết kế (gồm docs/superpowers/ nếu dùng)         git + SharePoint
+    bien-ban/        biên bản họp, trao đổi với khách                              chỉ SharePoint
+    de-xuat/         đề xuất, báo giá, file gửi khách                              chỉ SharePoint
+    phien-ban.md     sổ phiên bản tài liệu (mục 7.4)                               git + SharePoint
+    media.md         danh mục file trên SharePoint (do media-sync ghi)             git
+  infra/
+    so-do/           sơ đồ kiến trúc hạ tầng (ảnh và file nguồn của sơ đồ)          SharePoint (nguồn dạng chữ thì cả git)
+    trien-khai/      docker compose, script, cấu hình triển khai, không chứa mật khẩu   git + SharePoint
+    dich-vu.md       danh sách service: tên rõ nghĩa, mô tả, protocol, port, domain,
+                     gọi vào từ đâu, gọi ra đâu, phụ thuộc                          git + SharePoint
+  media/             video, hình, Word, Excel, PowerPoint, PDF, file nén, file lớn  chỉ SharePoint
+  src/ … config/ …   code, nếu có (dự án AgentFlow giữ cấu trúc SDK của nó)       git
 ```
 
-- Tên khách hàng và tên dự án viết thường, không dấu, nối bằng `-`, ví dụ `so-khcn-hcm/cong-thong-tin`.
+- **Git chỉ chứa code, thiết kế và spec** (anh Thịnh). Biên bản, đề xuất, báo giá và file gửi khách không lên git; `.gitignore`
+  chuẩn chặn `docs/bien-ban/` và `docs/de-xuat/`, và các file đó chỉ nằm trên SharePoint.
+- **Plan giữ lại sau khi xong** (PM chọn): khi mọi issue con của epic đã đóng, Claude ghi dòng "Đã xong ngày …, epic #…" lên đầu
+  file plan. Không xoá plan.
+- **`infra/`** (anh Thịnh và anh Nha): anh Nha chép các thư mục triển khai hiện có vào đây. Tên service trong `dich-vu.md` phải
+  nói rõ service đó là gì, không dùng tên chung chung; phần giải thích dài để ở mục chi tiết bên dưới.
+- Tên khách hàng và tên dự án viết thường, không dấu, nối bằng `-`, ví dụ `so-khcn-hcm/cong-thong-tin`. Trên máy giữ hai cấp
+  này; nhánh Customer và Product chỉ có trên SharePoint (PM chọn, mục 7.1).
 - **Repo mới:** tên `<khach-hang>-<du-an>`, private, gắn topic `kh-<khach-hang>` và `innomation-du-an`. Đặt trong
   `reflexify` nếu là app AgentFlow, còn lại ở org PM chọn (cấu hình của plugin liệt kê các org dùng được).
 - **Tên khách hàng (quyết định của người viết):** lệnh tạo dự án gợi ý từ các topic `kh-*` đã có trong các org đó. Tên mới chỉ
@@ -106,11 +137,11 @@ C:\Projects\<khach-hang>\<du-an>\        (macOS/Linux: ~/Projects/<khach-hang>/<
 - **`.gitignore` chuẩn** chặn `media/` và theo đuôi file: `*.mp4 *.mov *.avi *.mkv *.png *.jpg *.jpeg *.gif *.webp *.heic
   *.docx *.doc *.xlsx *.xls *.pptx *.ppt *.pdf *.zip *.rar *.7z`. Dự án cần commit một file thuộc loại này (ví dụ logo, ảnh
   mẫu cho test) thì thêm ngoại lệ `!<đường dẫn>`, có ghi lý do.
-- **`media-sync` đẩy những file nào (quyết định của người viết):** mọi file trong `media/`, mọi file có đuôi thuộc danh sách
-  trên ở bất kỳ đâu trong repo (ví dụ khách gửi `.docx` và dev bỏ vào `docs/`), và mọi file trên 10 MB mà git không theo dõi.
-  Bỏ qua các thư mục sinh ra và phụ thuộc: `.git`, `node_modules`, `dist`, `build`, `package`, `.venv`, `coverage`, cùng các
-  thư mục khai trong `media-sync.ignore` của repo nếu có. Đường dẫn tương đối được giữ nguyên trên SharePoint, nên dev không
-  phải dời file.
+- **`media-sync` đẩy những file nào (PM chọn: cả thư mục dự án, không riêng media):** toàn bộ `docs/`, `infra/` và `media/`;
+  `README.md`; mọi file có đuôi thuộc danh sách trên ở bất kỳ đâu trong repo; và mọi file trên 10 MB mà git không theo dõi.
+  Không đẩy code. Bỏ qua các thư mục sinh ra và phụ thuộc: `.git`, `node_modules`, `dist`, `build`, `package`, `.venv`,
+  `coverage`, cùng các thư mục khai trong `media-sync.ignore` của repo nếu có. Đường dẫn tương đối được giữ nguyên trên
+  SharePoint, nên dev không phải dời file. Nhờ vậy SharePoint có đủ thông tin của dự án ở một chỗ, gồm cả phần không lên git.
 - **Repo cũ đã có file nặng trong git (quyết định của người viết):** không viết lại lịch sử git. `/chuyen-chuan` liệt kê các
   file đó; video và file trên 10 MB được đề xuất gỡ khỏi git (`git rm --cached`) rồi đẩy lên SharePoint; ảnh nhỏ của giao diện
   và file mẫu cho test giữ lại kèm ngoại lệ `!` có lý do. Chỉ làm khi dev đồng ý.
@@ -125,6 +156,7 @@ C:\Projects\<khach-hang>\<du-an>\        (macOS/Linux: ~/Projects/<khach-hang>/<
 | Loại | `epic`, `task`, `bug`, `y-tuong` |
 | Ưu tiên | `p0` (gấp), `p1`, `p2` (mặc định), `p3` |
 | Trạng thái | `dang-lam`, `bi-chan` (issue mở không có hai nhãn này là "chưa làm"; đóng là xong) |
+| Mảng | `ha-tang` (việc đụng tới hạ tầng; người phụ trách hạ tầng được giao kèm) |
 
 Đóng issue có hai lý do: `completed` (xong) và `not planned` (bỏ).
 
@@ -154,8 +186,24 @@ C:\Projects\<khach-hang>\<du-an>\        (macOS/Linux: ~/Projects/<khach-hang>/<
 
 ### 7.1 Cấu trúc trên SharePoint
 
-- Một thư viện tài liệu **"Du-an"** trên site có sẵn. Thư mục `<khach-hang>/<du-an>/` khớp với đường dẫn trên máy, rồi bên
-  trong giữ nguyên đường dẫn tương đối của file trong repo (ví dụ `media/demo/buoi-1.mp4`, `docs/yeu-cau/hop-dong.docx`).
+- Một thư viện tài liệu **"Du-an"** trên site có sẵn, chia hai nhánh (anh Thịnh; trước mắt chỉ hai nhánh này):
+
+```
+Du-an/
+  Customer/<khach-hang>/<du-an>/       dự án làm cho khách hàng; một khách hàng có nhiều dự án
+  Product/<san-pham>/                  sản phẩm của công ty, bản mới nhất
+  Product/<san-pham>/<phien-ban>/      bản chụp tài liệu khi phát hành, ví dụ v3.0/
+```
+
+- Bên trong thư mục dự án giữ nguyên đường dẫn tương đối của file trong repo (ví dụ `media/demo/buoi-1.mp4`,
+  `docs/de-xuat/bao-gia.docx`).
+- **Chỉ SharePoint có hai nhánh này (PM chọn).** Trên máy vẫn là `C:\Projects\<khach-hang>\<du-an>\`. Mỗi repo ghi đích đến
+  trong một file cấu hình nhỏ ở gốc repo (ví dụ `Customer/terabox/agentflow-hrm`), do `/du-an-moi` hoặc `/chuyen-chuan` hỏi
+  và ghi một lần.
+- **Dự án nội bộ không thuộc khách hàng nào (đề xuất của người viết, PM chưa chốt):** để ở `Customer/innomation/<du-an>/`.
+  Chỉ những thứ công ty bán như một sản phẩm mới nằm ở `Product/`.
+- **Thư mục phiên bản của sản phẩm:** khi phát hành, lệnh `media-sync snapshot <phien-ban>` chép bản hiện tại sang
+  `Product/<san-pham>/<phien-ban>/`. Code vẫn đánh phiên bản bằng git tag.
 - `media-sync` tự tạo thư mục khi chưa có.
 
 ### 7.2 Hành vi
@@ -169,6 +217,9 @@ C:\Projects\<khach-hang>\<du-an>\        (macOS/Linux: ~/Projects/<khach-hang>/<
 - Sau mỗi lần chạy, cập nhật `docs/media.md`: mỗi file một dòng gồm đường dẫn, kích thước, ngày, người đẩy, link SharePoint.
   File này lên git, nên đọc repo là biết dự án có những tài liệu gì và mở ở đâu.
 - Lệnh: `media-sync push` (đẩy), `media-sync status` (liệt kê file chưa đẩy hay đã đổi, không tải gì), `media-sync login`.
+- **Khi nào đẩy (PM chọn: chỉ khi push).** Anh Thịnh đề nghị đồng bộ ít nhất 2 lần mỗi ngày (giữa ngày và cuối ngày). PM chọn
+  đẩy khi push để không phải cài lịch chạy trên từng máy. Ngày nào dev không push thì SharePoint chưa có thay đổi của ngày đó.
+  Cần báo lại anh Thịnh điểm này. Nếu sau này cần lịch cố định, chỉ việc thêm một tác vụ Windows Task Scheduler gọi cùng lệnh.
 - Chạy ở hai chỗ:
   - Skill dặn Claude chạy `media-sync push` trước mỗi lần push.
   - Git hook `pre-push` (do lệnh khởi tạo cài) chạy `media-sync status` và nhắc khi còn file chưa đẩy. Hook **không chặn
@@ -183,13 +234,41 @@ C:\Projects\<khach-hang>\<du-an>\        (macOS/Linux: ~/Projects/<khach-hang>/<
 - `media-sync login` mặc định dùng mã thiết bị; `media-sync login --browser` mở trình duyệt. Tenant chặn mã thiết bị thì lệnh
   báo rõ và gợi ý `--browser`. Hướng dẫn cài đặt có bước để PM kiểm tra Conditional Access trong Entra và ghi lại cách nào
   dùng được, rồi đặt cách đó làm mặc định trong cấu hình của plugin.
-- **Quyền trên thư viện (PM chọn):** mọi dev có quyền ghi (Contribute) trên **cả thư viện "Du-an"**. Quyền này gồm cả xoá;
-  lưới an toàn là thùng rác của SharePoint (93 ngày) và lịch sử phiên bản. `media-sync` không bao giờ gọi lệnh xoá.
+- **Quyền trên thư viện (PM chọn):**
+  - Mọi dev có quyền ghi (Contribute) trên **cả thư viện "Du-an"**. Quyền này gồm cả xoá; lưới an toàn là thùng rác của
+    SharePoint (93 ngày) và lịch sử phiên bản. `media-sync` không bao giờ gọi lệnh xoá.
+  - Riêng thư mục **`infra/`** của mỗi dự án bị tách quyền: chỉ nhóm dự án đó và nhóm hạ tầng mở được. Dev chỉ có quyền
+    Contribute nên không tách quyền được; việc này do `/tao-repo` làm bằng tài khoản PM (tạo sẵn thư mục dự án và `infra/`
+    trên SharePoint, rồi tách quyền).
+  - **Người chỉ được tải lên** (ví dụ Tuấn và Linh): PM tạo link "Request files" của SharePoint trên thư mục cần nhận file.
+    Người có link chỉ tải lên được, không xem hay tải file xuống. Việc này PM làm tay, mỗi thư mục một lần; hướng dẫn cài đặt
+    có các bước.
 - Thông tin cấu hình (tenant id, client id, địa chỉ site, tên thư viện) **không phải bí mật**, nằm trong cấu hình của plugin.
 - Lần đầu dev chạy, `media-sync` in một mã ngắn. Dev mở trình duyệt, đăng nhập tài khoản công ty, rồi token được lưu ở thư
   mục người dùng (ngoài repo) và tự làm mới.
 - Ai đẩy file nào ghi đúng tên người đó. Ai không có quyền trên site thì lệnh báo rõ cần nhờ PM cấp.
 - Thiết kế phải kèm hướng dẫn từng bước để PM đăng ký ứng dụng và tạo thư viện "Du-an".
+
+### 7.4 Phiên bản tài liệu
+
+Anh Thịnh muốn biết bộ tài liệu, sơ đồ và nội dung gửi khách nào khớp với production. Anh đề nghị tối đa hai cấp số, hoặc đơn
+giản hơn là tăng một số. Thiết kế chọn **một số tăng dần cho cả dự án** (quyết định của người viết):
+
+- `docs/phien-ban.md` là sổ phiên bản: mỗi phiên bản một dòng gồm số, ngày, các file đổi, mô tả ngắn, và đánh dấu phiên bản
+  nào đang chạy production.
+- Khi một lần push có đổi tài liệu trong `docs/` hay `infra/`, skill `tai-lieu-du-an` tăng số lên 1, ghi dòng mới, và cập nhật
+  dòng `Phiên bản: N` ở đầu các file markdown vừa đổi. File không sửa được đầu (ảnh, Word) thì chỉ ghi trong sổ.
+- File gửi khách ghi số phiên bản trong tên, ví dụ `de-xuat/bao-gia-v7.docx`, để khớp với sổ.
+- Khi triển khai lên production, dev bảo Claude "đánh dấu production", Claude chuyển dấu production sang phiên bản hiện tại.
+  Nếu có git tag phát hành thì ghi kèm.
+
+### 7.5 Báo cho người phụ trách hạ tầng
+
+- `/tao-repo` thêm file `CODEOWNERS` với dòng `infra/ <người phụ trách hạ tầng>`. Mọi PR đụng tới `infra/` tự yêu cầu người đó
+  duyệt, nên anh Nha được báo khi hạ tầng đổi mà không cần ai nhớ.
+- Issue về hạ tầng gắn nhãn `ha-tang` và giao cho người phụ trách hạ tầng.
+- Khi bộ chuẩn đổi (thêm thư mục, đổi quy tắc), repo bộ chuẩn ghi thay đổi vào `CHANGELOG.md` và đăng một bản phát hành trên
+  GitHub; người theo dõi repo đó nhận được thông báo.
 
 ## 8. Plugin chung
 
@@ -197,12 +276,13 @@ Một plugin Claude Code (tên tạm `innomation-dev`), dev cài một lần, c�
 
 | Thành phần | Việc |
 |---|---|
-| Lệnh `/du-an-moi` (dev) | Hỏi tên khách hàng, dự án và loại (AgentFlow hay khác), rồi: tạo thư mục theo mẫu; `git init`; ghi `CLAUDE.md`, `README.md`, `.gitignore`; cài git hook; tạo thư mục SharePoint. Không tạo repo. In sẵn một tin nhắn để dev gửi PM xin tạo repo (tên repo, org, topic) |
-| Lệnh `/tao-repo` (PM) | PM chạy với tên dự án: tạo repo private đúng org và tên, gắn topic, tạo bộ nhãn, thêm dev làm collaborator. Chạy lại trên repo đã có thì chỉ bổ sung phần thiếu |
+| Lệnh `/du-an-moi` (dev) | Hỏi tên khách hàng, dự án và loại (AgentFlow hay khác), rồi: tạo thư mục theo mẫu; `git init`; ghi `CLAUDE.md`, `README.md`, `.gitignore`, file cấu hình đích SharePoint (Customer hay Product); cài git hook. Không tạo repo; thư mục SharePoint do `/tao-repo` tạo. In sẵn một tin nhắn để dev gửi PM xin tạo repo (tên repo, org, topic) |
+| Lệnh `/tao-repo` (PM) | PM chạy với tên dự án: tạo repo private đúng org và tên, gắn topic, tạo bộ nhãn, thêm dev làm collaborator, thêm `CODEOWNERS` cho `infra/`; tạo thư mục dự án trên SharePoint (đúng nhánh Customer hay Product) và tách quyền `infra/`. Chạy lại trên repo đã có thì chỉ bổ sung phần thiếu |
 | Lệnh `/noi-repo` (dev) | Khi repo chính thức đã có: thêm remote, push code, rồi tạo epic và issue con cho các plan đang dở (đọc từ file plan) |
 | Lệnh `/chuyen-chuan` | Với repo có sẵn: kiểm tra từng phần của chuẩn, liệt kê chỗ thiếu, bổ sung sau khi dev đồng ý. Không dời code, không đổi tên repo; tài liệu nằm sai chỗ thì đề xuất dời và chỉ dời khi dev đồng ý |
 | Skill `theo-doi-viec` | Quy tắc ở mục 6.2: plan thành epic và issue con, cập nhật trạng thái, bug, ý tưởng, chọn việc tiếp theo |
-| Skill `tai-lieu-du-an` | Quy tắc ở mục 5 và 7: file nào để đâu, khi nào chạy `media-sync`, cập nhật `docs/media.md` |
+| Skill `tai-lieu-du-an` | Quy tắc ở mục 5 và 7: file nào để đâu, cái gì lên git và cái gì chỉ lên SharePoint, khi nào chạy `media-sync`, cập nhật `docs/media.md`, tăng phiên bản tài liệu |
+| `core.md` | Quy tắc cấu trúc (anh Thịnh đề xuất): cây thư mục, cái gì để đâu, đặt tên, nhãn. Mọi lệnh và skill đọc file này thay vì mỗi nơi tự ghi một bản, nên đổi chuẩn chỉ phải sửa một chỗ |
 | Công cụ `media-sync` | Mục 7 |
 | `CLAUDE.md` chuẩn | Đoạn ngắn đặt đầu `CLAUDE.md` mỗi repo, nhắc dùng hai skill trên. Phần riêng của dự án nằm bên dưới; `/chuyen-chuan` cập nhật phần chuẩn mà không đụng phần riêng |
 
@@ -229,12 +309,16 @@ Một plugin Claude Code (tên tạm `innomation-dev`), dev cài một lần, c�
 2. **Trên máy:** dời thư mục về `C:\Projects\<khach-hang>\<du-an>\` (chỉ là chỗ để trên máy, git không ảnh hưởng).
 3. **`/chuyen-chuan` làm trên một nhánh riêng và mở PR:**
    - chèn đoạn chuẩn lên đầu `CLAUDE.md`, giữ nguyên phần riêng;
-   - **không dời tài liệu đang có**, vì plan, `CLAUDE.md` và link đang trỏ vào đó; chỉ thêm các thư mục còn thiếu và `docs/media.md`;
+   - **không dời tài liệu đang có**, vì plan, `CLAUDE.md` và link đang trỏ vào đó; chỉ thêm các thư mục còn thiếu
+     (gồm `infra/`), `docs/media.md` và `docs/phien-ban.md` (bắt đầu từ phiên bản 1);
+   - plan cũ giữ lại; plan đã làm xong thì ghi dòng "Đã xong" lên đầu (PM chọn);
+   - biên bản hay đề xuất đã lỡ nằm trong git thì để nguyên, không viết lại lịch sử; file mới loại này theo quy tắc chỉ lên SharePoint;
    - gộp `.gitignore`; file nhị phân đã nằm trong git (HRM có 1, XGA 3, PL 14, Procurement 77, không file nào trên 10 MB) được
      giữ lại kèm ngoại lệ có lý do, vì demo và test đọc trực tiếp chúng; chỉ file thêm mới từ nay theo quy tắc SharePoint;
    - không đụng `config/`, `package/`, `src/`, `e2e/`;
    - cài git hook.
-4. **Media:** gom video demo và file khách gửi đang nằm rải trên máy vào `media/`, rồi `media-sync push`.
+4. **Media và hạ tầng:** gom video demo và file khách gửi đang nằm rải trên máy vào `media/`; người phụ trách hạ tầng chép
+   các thư mục triển khai hiện có vào `infra/trien-khai/` và viết `infra/dich-vu.md`; rồi `media-sync push`.
 5. **Tạo issue từ hiện trạng:**
    - dùng lại `docs/status.json` trong PR `chore/status-json` cũ của bản portal (đã liệt kê module, feature, function và trạng thái);
    - module chưa xong thành epic, function chưa xong thành issue con; phần đã xong không tạo issue;
@@ -259,8 +343,9 @@ Một plugin Claude Code (tên tạm `innomation-dev`), dev cài một lần, c�
 
 ## 10. Triển khai
 
-1. Làm xong plugin, `media-sync`, mẫu và sổ tay. PM đăng ký ứng dụng, tạo thư viện SharePoint "Du-an", cấp quyền Contribute
-   cho nhóm dev, và kiểm tra Conditional Access theo hướng dẫn.
+1. Làm xong plugin, `core.md`, `media-sync`, mẫu và sổ tay. PM đăng ký ứng dụng, tạo thư viện SharePoint "Du-an" với hai
+   nhánh Customer và Product, cấp quyền Contribute cho nhóm dev, tạo nhóm hạ tầng, và kiểm tra Conditional Access theo
+   hướng dẫn.
 2. **Thí điểm** trên một repo AgentFlow do PM chọn: chạy `/chuyen-chuan`, làm một plan thật (epic, issue con), đẩy vài video
    demo. PM xem trên GitHub và SharePoint rồi góp ý.
 3. Chuyển 3 repo AgentFlow còn lại. Khách hàng: HRM và PL là `terabox`, Procurement là `lof`, XGA là `toa-an` (PM xác nhận).
@@ -272,5 +357,6 @@ Một plugin Claude Code (tên tạm `innomation-dev`), dev cài một lần, c�
 - Cách tạo issue con: lệnh `gh` nếu bản đang dùng có hỗ trợ, nếu không thì GraphQL `addSubIssue` qua `gh api`.
 - Plugin được cài từ repo private của org như plugin `agentflow` hiện nay, dùng đăng nhập `gh` sẵn có, không thêm khoá nào.
 - Cách `media-sync` nhận ra file đã đổi (kích thước và thời điểm sửa, hoặc băm nội dung) và chỗ lưu trạng thái đã đẩy.
-- Định dạng chính xác của `docs/media.md`.
+- Định dạng chính xác của `docs/media.md`, `docs/phien-ban.md` và file cấu hình đích SharePoint của repo.
+- Cách tách quyền thư mục `infra/` qua Microsoft Graph (hoặc hướng dẫn PM làm tay nếu Graph không đủ).
 - Ngôn ngữ viết `media-sync` (Node, cùng hệ với các repo hiện có) và thư viện đăng nhập Microsoft.
