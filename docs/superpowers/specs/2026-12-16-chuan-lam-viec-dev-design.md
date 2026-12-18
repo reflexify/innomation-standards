@@ -330,8 +330,8 @@ Một plugin Claude Code (tên tạm `innomation-dev`), dev cài một lần, c�
   repo cá nhân.
 
 - **Dự án AgentFlow:** `/du-an-moi` chạy `agentflow-app init` của SDK trước (SDK tự ghi `README.md`, `AGENTS.md`,
-  `CLAUDE.md`), rồi mới thêm phần chuẩn: chèn đoạn chuẩn lên đầu `CLAUDE.md`, thêm `docs/` và `media/`, gộp `.gitignore`
-  của SDK với `.gitignore` chuẩn, cài git hook. Việc chờ repo không chặn làm app: build, test, demo, `lint` và
+  `CLAUDE.md`), rồi mới thêm phần chuẩn: chèn đoạn chuẩn lên đầu `CLAUDE.md`, thêm `docs/`, `trao-doi/`, `infra/`, `media/`, gộp
+  `.gitignore` của SDK với `.gitignore` chuẩn, `bd init`, cài git hook. Việc chờ repo không chặn làm app: build, test, demo, `lint` và
   `deploy --sandbox` chạy trên máy với `AGENTFLOW_URL`, không cần repo GitHub. Chỉ các GitHub Actions của mẫu SDK phải đợi có repo.
 
 ### 8.2 Repo đã có (ví dụ `agentflow-hrm`) (đề xuất, PM chưa chốt)
@@ -351,10 +351,10 @@ Một plugin Claude Code (tên tạm `innomation-dev`), dev cài một lần, c�
    - cài git hook.
 4. **Media và hạ tầng:** gom video demo vào `media/`, file khách gửi và biên bản vào `trao-doi/`; người phụ trách hạ tầng chép
    các thư mục triển khai hiện có vào `infra/` và viết `infra/dich-vu.md`; rồi `media-sync push`.
-5. **Tạo issue từ hiện trạng:**
-   - dùng lại `docs/status.json` trong PR `chore/status-json` cũ của bản portal (đã liệt kê module, feature, function và trạng thái);
-   - `bd init`, rồi module chưa xong thành epic, function chưa xong thành việc con trong beads; phần đã xong không tạo;
-   - các điểm ghi **MỞ** trong tài liệu quyết định thành issue `y-tuong`;
+5. **Tạo task từ hiện trạng:**
+   - Claude đọc code và tài liệu hiện có để lập danh sách module, chức năng và trạng thái;
+   - `bd init`, rồi module chưa xong thành epic, chức năng chưa xong thành việc con trong beads; phần đã xong không tạo;
+   - các điểm ghi **MỞ** trong tài liệu quyết định thành việc có nhãn `y-tuong`;
    - Claude in danh sách trước, **PM duyệt rồi mới tạo**; sau đó `bd dolt push` và `bd github sync --push-only`.
 6. **Các PR `chore/status-json` của bản portal** (HRM #17, Procurement #3, PL #47, XGA #1) đã được đóng kèm comment và xoá
    nhánh ngày 18/12/2026.
