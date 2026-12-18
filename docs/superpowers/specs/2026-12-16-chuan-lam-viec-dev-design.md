@@ -356,8 +356,8 @@ Một plugin Claude Code (tên tạm `innomation-dev`), dev cài một lần, c�
    - `bd init`, rồi module chưa xong thành epic, function chưa xong thành việc con trong beads; phần đã xong không tạo;
    - các điểm ghi **MỞ** trong tài liệu quyết định thành issue `y-tuong`;
    - Claude in danh sách trước, **PM duyệt rồi mới tạo**; sau đó `bd dolt push` và `bd github sync --push-only`.
-6. **Đóng các PR `chore/status-json`** còn mở (HRM #17, Procurement #3, PL #47, XGA #1), kèm comment giải thích là đã chuyển
-   sang GitHub Issues.
+6. **Các PR `chore/status-json` của bản portal** (HRM #17, Procurement #3, PL #47, XGA #1) đã được đóng kèm comment và xoá
+   nhánh ngày 18/12/2026.
 
 ### 8.3 Kiểm tra chuẩn
 
