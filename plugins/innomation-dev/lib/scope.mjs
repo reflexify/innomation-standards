@@ -1,0 +1,57 @@
+import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+const SHAREPOINT_DIRS = new Set(['docs', 'trao-doi', 'infra', 'media']);
+
+// media-sync.ignore: one entry per line; blank lines and lines starting with '#'
+// are ignored. An entry names a directory to skip, either a bare name (matches
+// at any depth) or a relative path from the repo root (e.g. "src/assets").
+function readIgnore(root) {
+  const file = join(root, 'media-sync.ignore');
+  if (!existsSync(file)) return { names: new Set(), paths: new Set() };
+  const names = new Set();
+  const paths = new Set();
+  for (const raw of readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#')) continue;
+    const entry = line.replace(/\\/g, '/').replace(/^\.\//, '').replace(/\/+$/, '');
+    if (!entry) continue;
+    if (entry.includes('/')) paths.add(entry);
+    else names.add(entry);
+  }
+  return { names, paths };
+}
+
+export function selectFiles(root, { tracked, standard }) {
+  const skipDirs = new Set(standard.boQua);
+  const ignore = readIgnore(root);
+  const exts = new Set(standard.duoiFile.map((e) => e.toLowerCase()));
+  const limit = standard.gioiHanMB * 1024 * 1024;
+  const trackedNorm = new Set([...tracked].map((p) => p.replace(/\\/g, '/')));
+  const out = [];
+
+  function walk(dirAbs, dirRel) {
+    for (const entry of readdirSync(dirAbs, { withFileTypes: true })) {
+      const rel = dirRel ? `${dirRel}/${entry.name}` : entry.name;
+      const abs = join(dirAbs, entry.name);
+      if (entry.isDirectory()) {
+        if (skipDirs.has(entry.name) || ignore.names.has(entry.name) || ignore.paths.has(rel)) continue;
+        walk(abs, rel);
+      } else if (entry.isFile()) {
+        if (entry.name.startsWith('~$') || entry.name.toLowerCase().endsWith('.tmp')) continue;
+        if (wanted(abs, rel, entry.name)) out.push(rel);
+      }
+    }
+  }
+
+  function wanted(abs, rel, name) {
+    if (rel === 'README.md') return true;
+    if (SHAREPOINT_DIRS.has(rel.split('/')[0])) return true;
+    const dot = name.lastIndexOf('.');
+    if (dot > 0 && exts.has(name.slice(dot + 1).toLowerCase())) return true;
+    return !trackedNorm.has(rel) && statSync(abs).size > limit;
+  }
+
+  walk(root, '');
+  return out.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+}
