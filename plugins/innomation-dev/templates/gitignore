@@ -1,0 +1,23 @@
+# Chặn khỏi git, file này chỉ nằm trên SharePoint (xem core.md của plugin innomation-dev)
+trao-doi/
+media/
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.heic
+*.docx
+*.doc
+*.xlsx
+*.xls
+*.pptx
+*.ppt
+*.pdf
+*.zip
+*.rar
+*.7z
