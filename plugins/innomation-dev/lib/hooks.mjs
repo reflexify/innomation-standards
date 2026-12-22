@@ -32,7 +32,8 @@ export function installGitHooks(root) {
   for (const name of ['pre-commit', 'pre-push']) {
     const file = path.join(dir, name);
     if (fs.existsSync(file) && !fs.readFileSync(file, 'utf8').includes(MARKER)) {
-      fs.renameSync(file, `${file}.truoc-innomation`);
+      const bak = `${file}.truoc-innomation`;
+      fs.renameSync(file, fs.existsSync(bak) ? `${bak}.${Date.now()}` : bak);
     }
     fs.writeFileSync(file, hookBody(name));
     fs.chmodSync(file, 0o755);
@@ -41,9 +42,9 @@ export function installGitHooks(root) {
 
 export function preCommitCheck(root, { runner = run, limitBytes } = {}) {
   const limit = limitBytes ?? loadStandard().gioiHanMB * 1024 * 1024;
-  const r = runner('git', ['diff', '--cached', '--name-only', '--diff-filter=AM'], { cwd: root });
+  const r = runner('git', ['diff', '--cached', '--name-only', '-z', '--diff-filter=AM'], { cwd: root });
   const tooBig = [];
-  for (const p of (r.stdout || '').split('\n').map((s) => s.trim()).filter(Boolean)) {
+  for (const p of (r.stdout || '').split('\0').filter(Boolean)) {
     let size;
     try { size = fs.statSync(path.join(root, p)).size; } catch { continue; }
     if (size > limit) tooBig.push({ path: p, size });
