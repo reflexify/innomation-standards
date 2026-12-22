@@ -143,7 +143,7 @@ C:\Projects\<khach-hang>\<du-an>\        (macOS/Linux: ~/Projects/<khach-hang>/<
   git không theo dõi. Không đẩy code. Bỏ qua `.git`, `node_modules`, `dist`, `build`, `package`, `.venv`, `coverage` và các thư
   mục khai trong `media-sync.ignore` của repo nếu có. Đường dẫn tương đối được giữ nguyên trên SharePoint. Nhờ vậy SharePoint có
   đủ thông tin của dự án ở một chỗ, gồm cả phần không lên git.
-- **Repo cũ đã có file nặng trong git:** không viết lại lịch sử git. `/chuyen-chuan` liệt kê các file đó; video và file trên
+- **Repo cũ đã có file nặng trong git:** không viết lại lịch sử git. `/adopt-standard` liệt kê các file đó; video và file trên
   10 MB được đề xuất gỡ khỏi git (`git rm --cached`) rồi đẩy lên SharePoint; ảnh nhỏ của giao diện và file mẫu cho test giữ lại
   kèm ngoại lệ `!` có lý do. Chỉ làm khi dev đồng ý.
 - Một pre-commit check của plugin chặn file lớn hơn 10 MB lọt vào git (git hook do lệnh khởi tạo cài).
@@ -166,7 +166,7 @@ GitHub Issues của repo để PM và người khác xem. Dev không mở GitHub
 
 Tài liệu beads không nói `bd github sync` đổi loại, ưu tiên, trạng thái và quan hệ cha con sang GitHub thế nào. Việc đầu tiên
 khi thí điểm là chạy `bd github sync --push-only --dry-run` trên một repo thử và ghi lại kết quả. Phần nào beads không tự đổi
-thì một bước nhỏ của plugin chạy sau sync, dùng `gh` gắn nhãn và nối sub-issue theo bảng trên. `/tao-repo` vẫn tạo sẵn bộ
+thì một bước nhỏ của plugin chạy sau sync, dùng `gh` gắn nhãn và nối sub-issue theo bảng trên. `/create-repo` vẫn tạo sẵn bộ
 nhãn trên GitHub.
 
 ### 6.2 Claude làm gì, và khi nào
@@ -185,7 +185,7 @@ nhãn trên GitHub.
 ### 6.3 Đồng bộ giữa các dev và lên GitHub
 
 - **Giữa các dev:** dữ liệu beads đi qua chính repo GitHub của dự án (`bd dolt push` / `bd dolt pull`, nằm ở một nhánh dữ
-  liệu riêng, không lẫn với code). Người mới clone repo chạy `bd bootstrap`; `/noi-repo` và `/chuyen-chuan` làm việc này.
+  liệu riêng, không lẫn với code). Người mới clone repo chạy `bd bootstrap`; `/connect-repo` và `/adopt-standard` làm việc này.
 - **Quy tắc:**
   - đầu phiên làm việc: `bd dolt pull` (hook đầu phiên của plugin chạy cùng `bd prime`);
   - trước mỗi lần git push: `bd dolt push`, rồi `bd github sync --push-only`, rồi `media-sync push`;
@@ -230,7 +230,7 @@ Du-an/
 - Bên trong thư mục dự án giữ nguyên đường dẫn tương đối của file trong repo (ví dụ `media/demo/buoi-1.mp4`,
   `trao-doi/bao-gia-v7.docx`).
 - **Chỉ SharePoint có hai nhánh này (PM chọn).** Trên máy vẫn là `C:\Projects\<khach-hang>\<du-an>\`. Mỗi repo ghi đường dẫn
-  đích trong một file cấu hình nhỏ ở gốc repo (ví dụ `Customer/TATC/XGA`), do `/du-an-moi` hoặc `/chuyen-chuan` hỏi và ghi một
+  đích trong một file cấu hình nhỏ ở gốc repo (ví dụ `Customer/TATC/XGA`), do `/new-project` hoặc `/adopt-standard` hỏi và ghi một
   lần.
 - **Dự án nội bộ (PM chốt):** để ở `Customer/INNOMATION/<du-an>/` hoặc `Customer/TERABOX/<du-an>/`, theo công ty nội bộ sở hữu
   dự án. Chỉ những thứ công ty bán như một sản phẩm mới nằm ở `Product/`.
@@ -270,7 +270,7 @@ Du-an/
   - Mọi dev có quyền ghi (Contribute) trên **cả thư viện "Du-an"**. Quyền này gồm cả xoá; lưới an toàn là thùng rác của
     SharePoint (93 ngày) và lịch sử phiên bản. `media-sync` không bao giờ gọi lệnh xoá.
   - Riêng thư mục **`infra/`** của mỗi dự án bị tách quyền: chỉ nhóm dự án đó và nhóm hạ tầng mở được. Dev chỉ có quyền
-    Contribute nên không tách quyền được; việc này do `/tao-repo` làm bằng tài khoản PM (tạo sẵn thư mục dự án và `infra/`
+    Contribute nên không tách quyền được; việc này do `/create-repo` làm bằng tài khoản PM (tạo sẵn thư mục dự án và `infra/`
     trên SharePoint, rồi tách quyền).
   - **Người ngoài nhóm dev** (ví dụ Tuấn và Linh trên `Customer/LOF`, PM chọn): quyền **chỉ đọc** (Read) trên thư mục khách
     hàng đó, cộng một link "Request files" của SharePoint để gửi file vào mà không sửa được file có sẵn. PM làm tay, mỗi thư mục
@@ -296,7 +296,7 @@ giản hơn là tăng một số. Thiết kế chọn **một số tăng dần c
 
 ### 7.5 Báo cho người phụ trách hạ tầng
 
-- `/tao-repo` thêm file `CODEOWNERS` với dòng `infra/ <người phụ trách hạ tầng>`. Mọi PR đụng tới `infra/` tự yêu cầu người đó
+- `/create-repo` thêm file `CODEOWNERS` với dòng `infra/ <người phụ trách hạ tầng>`. Mọi PR đụng tới `infra/` tự yêu cầu người đó
   duyệt, nên anh Nha được báo khi hạ tầng đổi mà không cần ai nhớ.
 - Issue về hạ tầng gắn nhãn `ha-tang` và giao cho người phụ trách hạ tầng.
 - Khi bộ chuẩn đổi (thêm thư mục, đổi quy tắc), repo bộ chuẩn ghi thay đổi vào `CHANGELOG.md` và đăng một bản phát hành trên
@@ -308,38 +308,38 @@ Một plugin Claude Code (tên tạm `innomation-dev`), dev cài một lần, c�
 
 | Thành phần | Việc |
 |---|---|
-| Lệnh `/du-an-moi` (dev) | Hỏi tên khách hàng, dự án và loại (AgentFlow hay khác), rồi: tạo thư mục theo mẫu; `git init`; `bd init`; ghi `CLAUDE.md`, `README.md`, `.gitignore`, file cấu hình đích SharePoint (Customer hay Product); cài git hook. Không tạo repo; thư mục SharePoint do `/tao-repo` tạo. In sẵn một tin nhắn để dev gửi PM xin tạo repo (tên repo, org, topic) |
-| Lệnh `/tao-repo` (PM) | PM chạy với tên dự án: tạo repo private đúng org và tên, gắn topic, tạo bộ nhãn, thêm dev làm collaborator, thêm `CODEOWNERS` cho `infra/`; tạo thư mục dự án trên SharePoint (đúng nhánh Customer hay Product) và tách quyền `infra/`. Chạy lại trên repo đã có thì chỉ bổ sung phần thiếu |
-| Lệnh `/noi-repo` (dev) | Khi repo chính thức đã có: thêm remote, push code, rồi `bd bootstrap` và đặt nơi đồng bộ beads, rồi đẩy toàn bộ việc đã ghi trong beads lên GitHub Issues lần đầu |
-| Lệnh `/chuyen-chuan` | Với repo có sẵn: kiểm tra từng phần của chuẩn, liệt kê chỗ thiếu, bổ sung sau khi dev đồng ý. Không dời code, không đổi tên repo; tài liệu nằm sai chỗ thì đề xuất dời và chỉ dời khi dev đồng ý |
+| Lệnh `/new-project` (dev) | Hỏi tên khách hàng, dự án và loại (AgentFlow hay khác), rồi: tạo thư mục theo mẫu; `git init`; `bd init`; ghi `CLAUDE.md`, `README.md`, `.gitignore`, file cấu hình đích SharePoint (Customer hay Product); cài git hook. Không tạo repo; thư mục SharePoint do `/create-repo` tạo. In sẵn một tin nhắn để dev gửi PM xin tạo repo (tên repo, org, topic) |
+| Lệnh `/create-repo` (PM) | PM chạy với tên dự án: tạo repo private đúng org và tên, gắn topic, tạo bộ nhãn, thêm dev làm collaborator, thêm `CODEOWNERS` cho `infra/`; tạo thư mục dự án trên SharePoint (đúng nhánh Customer hay Product) và tách quyền `infra/`. Chạy lại trên repo đã có thì chỉ bổ sung phần thiếu |
+| Lệnh `/connect-repo` (dev) | Khi repo chính thức đã có: thêm remote, push code, rồi `bd bootstrap` và đặt nơi đồng bộ beads, rồi đẩy toàn bộ việc đã ghi trong beads lên GitHub Issues lần đầu |
+| Lệnh `/adopt-standard` | Với repo có sẵn: kiểm tra từng phần của chuẩn, liệt kê chỗ thiếu, bổ sung sau khi dev đồng ý. Không dời code, không đổi tên repo; tài liệu nằm sai chỗ thì đề xuất dời và chỉ dời khi dev đồng ý |
 | Skill `task-tracking` | Quy tắc ở mục 6.2 và 6.3: plan thành epic và việc con trong beads, cập nhật trạng thái, bug, ý tưởng, chọn việc tiếp theo, đồng bộ beads và đẩy lên GitHub |
 | Hook đầu phiên | Chạy `bd dolt pull` và `bd prime` để Claude có bối cảnh task ngay khi mở phiên (thay cho `bd setup claude`, để mọi máy cài giống nhau) |
 | Skill `project-docs` | Quy tắc ở mục 5 và 7: file nào để đâu, cái gì lên git và cái gì chỉ lên SharePoint, khi nào chạy `media-sync`, cập nhật `docs/media.md`, tăng phiên bản tài liệu |
 | `core.md` | Quy tắc cấu trúc (anh Thịnh đề xuất): cây thư mục, cái gì để đâu, đặt tên, nhãn. Mọi lệnh và skill đọc file này thay vì mỗi nơi tự ghi một bản, nên đổi chuẩn chỉ phải sửa một chỗ |
 | Công cụ `media-sync` | Mục 7 |
-| `CLAUDE.md` chuẩn | Đoạn ngắn đặt đầu `CLAUDE.md` mỗi repo, nhắc dùng hai skill trên. Phần riêng của dự án nằm bên dưới; `/chuyen-chuan` cập nhật phần chuẩn mà không đụng phần riêng |
+| `CLAUDE.md` chuẩn | Đoạn ngắn đặt đầu `CLAUDE.md` mỗi repo, nhắc dùng hai skill trên. Phần riêng của dự án nằm bên dưới; `/adopt-standard` cập nhật phần chuẩn mà không đụng phần riêng |
 
 ### 8.1 Từ lúc bắt đầu tới repo chính thức
 
-- **Không làm trên repo cá nhân nữa.** Dev chạy `/du-an-moi` và làm ngay trên máy (git cục bộ, chưa có remote). Cùng lúc gửi
-  PM tin nhắn xin tạo repo; PM chạy `/tao-repo`, mất khoảng một phút.
+- **Không làm trên repo cá nhân nữa.** Dev chạy `/new-project` và làm ngay trên máy (git cục bộ, chưa có remote). Cùng lúc gửi
+  PM tin nhắn xin tạo repo; PM chạy `/create-repo`, mất khoảng một phút.
 - Trong lúc chờ repo, Claude vẫn ghi epic, task, bug và ý tưởng vào beads như bình thường (beads chạy được khi chưa có remote).
-  Khi dev chạy `/noi-repo`, toàn bộ sổ beads được đẩy lên repo chính thức và GitHub Issues; số issue được ghi vào file plan.
-- **Dự án đã lỡ làm trên repo cá nhân có issue GitHub:** `/chuyen-chuan` nhập các issue đó vào beads (tiêu đề, nội dung, loại,
+  Khi dev chạy `/connect-repo`, toàn bộ sổ beads được đẩy lên repo chính thức và GitHub Issues; số issue được ghi vào file plan.
+- **Dự án đã lỡ làm trên repo cá nhân có issue GitHub:** `/adopt-standard` nhập các issue đó vào beads (tiêu đề, nội dung, loại,
   trạng thái, quan hệ epic, kèm link về issue gốc), rồi đẩy lên repo chính thức và comment link mới lên issue cũ. Không xoá
   repo cá nhân.
 
-- **Dự án AgentFlow:** `/du-an-moi` chạy `agentflow-app init` của SDK trước (SDK tự ghi `README.md`, `AGENTS.md`,
+- **Dự án AgentFlow:** `/new-project` chạy `agentflow-app init` của SDK trước (SDK tự ghi `README.md`, `AGENTS.md`,
   `CLAUDE.md`), rồi mới thêm phần chuẩn: chèn đoạn chuẩn lên đầu `CLAUDE.md`, thêm `docs/`, `trao-doi/`, `infra/`, `media/`, gộp
   `.gitignore` của SDK với `.gitignore` chuẩn, `bd init`, cài git hook. Việc chờ repo không chặn làm app: build, test, demo, `lint` và
   `deploy --sandbox` chạy trên máy với `AGENTFLOW_URL`, không cần repo GitHub. Chỉ các GitHub Actions của mẫu SDK phải đợi có repo.
 
 ### 8.2 Repo đã có (ví dụ `agentflow-hrm`) (đề xuất, PM chưa chốt)
 
-1. **Phía GitHub:** PM chạy `/tao-repo` trên repo có sẵn. Giữ nguyên tên, thêm topic `kh-<khach-hang>` và
+1. **Phía GitHub:** PM chạy `/create-repo` trên repo có sẵn. Giữ nguyên tên, thêm topic `kh-<khach-hang>` và
    `innomation-du-an`, tạo bộ nhãn. Không đụng code, nhánh hay Actions (nhánh dữ liệu của beads được thêm ở bước 5).
 2. **Trên máy:** dời thư mục về `C:\Projects\<khach-hang>\<du-an>\` (chỉ là chỗ để trên máy, git không ảnh hưởng).
-3. **`/chuyen-chuan` làm trên một nhánh riêng và mở PR:**
+3. **`/adopt-standard` làm trên một nhánh riêng và mở PR:**
    - chèn đoạn chuẩn lên đầu `CLAUDE.md`, giữ nguyên phần riêng;
    - **không dời tài liệu đang có**, vì plan, `CLAUDE.md` và link đang trỏ vào đó; chỉ thêm các thư mục còn thiếu
      (`trao-doi/`, `infra/`, `media/`), `docs/media.md` và `docs/phien-ban.md` (bắt đầu từ phiên bản 1);
@@ -361,7 +361,7 @@ Một plugin Claude Code (tên tạm `innomation-dev`), dev cài một lần, c�
 
 ### 8.3 Kiểm tra chuẩn
 
-- **Kiểm tra chuẩn:** `/chuyen-chuan --kiem-tra` chỉ báo, không sửa, để PM hay dev xem repo đã đủ chuẩn chưa.
+- **Kiểm tra chuẩn:** `/adopt-standard --check` chỉ báo, không sửa, để PM hay dev xem repo đã đủ chuẩn chưa.
 - **Sổ tay dev** (`docs/so-tay-dev.md` trong repo này): cài Claude Code, plugin và beads, đăng nhập `gh` và `media-sync`, cách làm việc
   hằng ngày, kèm ví dụ câu nói với Claude. Viết cho người mới vào đọc 10 phút là làm được.
 
@@ -380,10 +380,10 @@ Một plugin Claude Code (tên tạm `innomation-dev`), dev cài một lần, c�
    hướng dẫn.
 2. **Thí điểm** trên một repo AgentFlow do PM chọn. Việc đầu tiên là kiểm `bd github sync --push-only --dry-run` trên một repo
    thử: loại, ưu tiên, trạng thái, epic và việc con hiện trên GitHub ra sao (mục 6.1), và hai dev đồng bộ beads có trơn tru
-   không. Sau đó chạy `/chuyen-chuan`, làm một plan thật (epic, việc con), đẩy vài video
+   không. Sau đó chạy `/adopt-standard`, làm một plan thật (epic, việc con), đẩy vài video
    demo. PM xem trên GitHub và SharePoint rồi góp ý.
 3. Chuyển 3 repo AgentFlow còn lại. Đích SharePoint (PM đã chốt): HRM và PL ở `Customer/TERABOX/`, Procurement ở `Customer/LOF/`, XGA ở `Customer/TATC/XGA/`.
-4. Phổ biến cho cả team: các dự án mới tạo bằng `/du-an-moi`, dự án khác chuyển dần.
+4. Phổ biến cho cả team: các dự án mới tạo bằng `/new-project`, dự án khác chuyển dần.
 
 ## 11. Để người xây quyết
 

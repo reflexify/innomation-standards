@@ -51,7 +51,7 @@ identity platform v2.0 (device code và auth code với PKCE).
    Test ở Task 9 và Task 10.
 3. **Dev chưa có quyền trên SharePoint (403) hoặc token hết hạn mà làm mới thất bại:** báo rõ "Bạn chưa có quyền ghi vào thư
    viện, nhờ PM cấp" hay "Chạy lại `media-sync login`", `push` trả mã 1, còn pre-push hook vẫn trả 0. Test ở Task 8 và Task 10.
-4. **Repo chưa có remote (trước `/noi-repo`) hoặc chưa có `.innomation.json`:** `innomation dong-bo` bỏ qua bước beads và GitHub
+4. **Repo chưa có remote (trước `/connect-repo`) hoặc chưa có `.innomation.json`:** `innomation dong-bo` bỏ qua bước beads và GitHub
    kèm một dòng giải thích, không lỗi; `media-sync` báo thiếu cấu hình và chỉ cách sửa. Test ở Task 10 và Task 12.
 5. **File tạm của Office (`~$bao-gia.docx`) và file khoá `*.tmp`:** không đẩy lên SharePoint. Test ở Task 3.
 
@@ -68,7 +68,7 @@ plugins/innomation-dev/
   core.md                                quy tắc cấu trúc: mọi lệnh và skill đọc file này
   config/chuan.json                      org, nhãn, SharePoint, bản beads, giới hạn file
   hooks/hooks.json                       SessionStart → innomation phien-dau
-  commands/du-an-moi.md tao-repo.md noi-repo.md chuyen-chuan.md
+  commands/new-project.md create-repo.md connect-repo.md adopt-standard.md
   skills/task-tracking/SKILL.md
   skills/project-docs/SKILL.md
   templates/claude-chuan.md README.md gitignore dich-vu.md phien-ban.md media.md CODEOWNERS
@@ -256,10 +256,10 @@ git commit -m "docs: ghi ket qua thi nghiem beads voi GitHub"
   - `scaffold(root: string, answers: { khachHang, duAn, loai, sharepoint, haTang: string[] }, { runner, onlyMissing: boolean }): { created: string[], skipped: string[] }`.
     Tạo `docs/`, `trao-doi/`, `infra/dich-vu.md`, `media/`, `README.md`, `docs/phien-ban.md` (phiên bản 1), `docs/media.md`,
     `.github/CODEOWNERS` (khi `haTang` có người), `.innomation.json`; gộp `CLAUDE.md` và `.gitignore`; `git init` nếu chưa có
-    `.git`; `bd init` nếu chưa có `.beads/`; cài git hook. `onlyMissing` thì không ghi đè file đã có (dùng cho `/chuyen-chuan`).
+    `.git`; `bd init` nếu chưa có `.beads/`; cài git hook. `onlyMissing` thì không ghi đè file đã có (dùng cho `/adopt-standard`).
     Với dự án AgentFlow, nơi gọi chạy `agentflow-app init` trước; `scaffold` không gọi SDK.
   - `trackedBinaries(root, { runner, standard }): { path: string, size: number }[]`: file git đang theo dõi có đuôi trong
-    danh sách, để `/chuyen-chuan` đưa vào ngoại lệ.
+    danh sách, để `/adopt-standard` đưa vào ngoại lệ.
   - `checkProject(root: string, { runner }): { ok: boolean, items: { id: string, ok: boolean, detail: string }[] }` với các
     `id` cố định: `thu-muc`, `claude-md`, `gitignore`, `innomation-json`, `phien-ban`, `media-md`, `dich-vu`, `codeowners`,
     `git-hook`, `beads`, `file-lon-trong-git`.
@@ -418,11 +418,11 @@ Thư mục SharePoint: [Customer/TATC/XGA](<webUrl>)
     `push` gọi `ensureFolder` cho thư mục cha, lưu `session` khi tải dở, xoá `session` khi xong, rồi cập nhật `docs/media.md`.
     `push` không tự commit (việc đó của `dong-bo`, Task 12).
   - Lệnh con: `login [--browser]`, `status [--ngan]`, `push`, `ls <duong-dan>` (liệt kê thư mục con trên SharePoint để
-    `/du-an-moi` gợi ý mã khách hàng), `tao-thu-muc <duong-dan>` (tạo thư mục dự án cùng `docs`, `trao-doi`, `infra`, `media`;
-    dùng cho `/tao-repo`), `snapshot <phien-ban>` (chỉ khi `sharepoint` bắt đầu bằng `Product/`, còn lại báo lỗi; gọi
+    `/new-project` gợi ý mã khách hàng), `tao-thu-muc <duong-dan>` (tạo thư mục dự án cùng `docs`, `trao-doi`, `infra`, `media`;
+    dùng cho `/create-repo`), `snapshot <phien-ban>` (chỉ khi `sharepoint` bắt đầu bằng `Product/`, còn lại báo lỗi; gọi
     `copyFolder` sang `Product/<san-pham>/<phien-ban>`).
   - Mã thoát: 0 khi xong; 1 khi có file lỗi, chưa đăng nhập hay thiếu quyền; 2 khi sai cú pháp hoặc thiếu `.innomation.json`
-    (lời nhắc: "Repo chưa có .innomation.json. Chạy /du-an-moi hoặc /chuyen-chuan.").
+    (lời nhắc: "Repo chưa có .innomation.json. Chạy /new-project hoặc /adopt-standard.").
 
 - [ ] **Step 1: Viết test.** `isChanged` theo ba trường hợp trên. `mergeMediaIndex` giữ dòng của người khác và thay dòng trùng;
   kích thước in kiểu Việt (`120,5 MB`). `push` với graph giả: hai file mới được tải, `docs/media.md` có hai dòng, trạng thái ghi
@@ -507,7 +507,7 @@ Thư mục SharePoint: [Customer/TATC/XGA](<webUrl>)
 ### Task 13: Lệnh slash, skill và hook của plugin
 
 **Files:**
-- Create: `plugins/innomation-dev/commands/{du-an-moi,tao-repo,noi-repo,chuyen-chuan}.md`,
+- Create: `plugins/innomation-dev/commands/{new-project,create-repo,connect-repo,adopt-standard}.md`,
   `plugins/innomation-dev/skills/task-tracking/SKILL.md`, `plugins/innomation-dev/skills/project-docs/SKILL.md`,
   `plugins/innomation-dev/hooks/hooks.json`
 - Modify: `tests/plugin-structure.test.mjs`
@@ -522,17 +522,17 @@ Thư mục SharePoint: [Customer/TATC/XGA](<webUrl>)
   tương ứng; `hooks.json` gọi `phien-dau`.
 - [ ] **Step 2: Chạy test**, mong đợi FAIL.
 - [ ] **Step 3: Viết bốn lệnh và hai skill.** Mỗi file dẫn tới `core.md` thay vì chép lại quy tắc. Nội dung theo spec:
-  - `/du-an-moi`: hỏi khách hàng (gợi ý từ `media-sync ls Customer`, cho xem mã gần giống trước khi thêm mã mới), dự án, loại,
+  - `/new-project`: hỏi khách hàng (gợi ý từ `media-sync ls Customer`, cho xem mã gần giống trước khi thêm mã mới), dự án, loại,
     nhánh SharePoint (Customer, Product; dự án nội bộ ở `Customer/INNOMATION` hoặc `Customer/TERABOX`), người hạ tầng; dự án
     AgentFlow thì `agentflow-app init` trước; tạo `C:\Projects\<khach-hang>\<du-an>\`; `innomation khoi-tao`; in tin nhắn
     xin PM tạo repo (tên `<khach-hang>-<du-an>`, org theo loại, topic `kh-<khach-hang>` và `innomation-du-an`).
-  - `/tao-repo` (PM): `gh repo create <org>/<ten> --private`, `gh repo edit --add-topic`, `innomation nhan`, thêm collaborator,
+  - `/create-repo` (PM): `gh repo create <org>/<ten> --private`, `gh repo edit --add-topic`, `innomation nhan`, thêm collaborator,
     `media-sync tao-thu-muc`, nhắc PM tách quyền `infra/` theo `huong-dan-pm.md`. Repo đã có thì chỉ bổ sung phần thiếu.
     Không ghi file nào vào repo (để `CODEOWNERS` đi cùng lần push đầu của dev, tránh lệch lịch sử).
-  - `/noi-repo`: `git remote add origin`, `git push -u origin`, đặt nơi đồng bộ beads theo Task 1, `innomation dong-bo`, ghi
+  - `/connect-repo`: `git remote add origin`, `git push -u origin`, đặt nơi đồng bộ beads theo Task 1, `innomation dong-bo`, ghi
     số issue vào file plan.
-  - `/chuyen-chuan [--kiem-tra]`: `innomation kiem-tra --json`, trình bày từng mục; `--kiem-tra` thì dừng ở đây. Còn lại: tạo
-    nhánh `chore/chuyen-chuan`, `innomation khoi-tao --bo-sung`, ngoại lệ `.gitignore` cho file nhị phân đang trong git (lý do
+  - `/adopt-standard [--check]`: `innomation kiem-tra --json`, trình bày từng mục; `--check` thì dừng ở đây. Còn lại: tạo
+    nhánh `chore/adopt-standard`, `innomation khoi-tao --bo-sung`, ngoại lệ `.gitignore` cho file nhị phân đang trong git (lý do
     "đã có trong git, demo và test đọc trực tiếp"), không dời tài liệu cũ, không đụng `config/`, `package/`, `src/`, `e2e/`;
     issue trên repo cá nhân thì `innomation nhap-issue`; tạo task từ hiện trạng (đọc code và tài liệu, PM duyệt danh sách rồi
     mới tạo); commit, push, `gh pr create`. Không merge.
@@ -543,7 +543,7 @@ Thư mục SharePoint: [Customer/TATC/XGA](<webUrl>)
     `-v<N>`, "đánh dấu production" thì `innomation phien-ban production`.
 - [ ] **Step 4: Chạy `npm test`**, mong đợi PASS.
 - [ ] **Step 5: Thử trong Claude Code:** `claude --plugin-dir plugins/innomation-dev` trong một thư mục trống, chạy
-  `/du-an-moi` cho `innomation/thu-chuan`, rồi `/chuyen-chuan --kiem-tra`. Mong đợi: thư mục đủ chuẩn, báo cáo toàn `ok`, phiên
+  `/new-project` cho `innomation/thu-chuan`, rồi `/adopt-standard --check`. Mong đợi: thư mục đủ chuẩn, báo cáo toàn `ok`, phiên
   mới có ngữ cảnh từ `bd prime`.
 - [ ] **Step 6: Commit** `git commit -m "chuan: lenh slash, skill va hook dau phien"`.
 
@@ -564,8 +564,8 @@ Thư mục SharePoint: [Customer/TATC/XGA](<webUrl>)
 ### Task 15: Thí điểm trên một repo AgentFlow (làm tay, PM chọn repo)
 
 - [ ] **Step 1:** PM chọn repo thí điểm. Dev cài plugin và beads theo sổ tay, `media-sync login`.
-- [ ] **Step 2:** PM chạy `/tao-repo` trên repo đó (topic, nhãn, thư mục SharePoint), tách quyền `infra/`.
-- [ ] **Step 3:** Dev chạy `/chuyen-chuan`, xem PR, PM duyệt danh sách task tạo từ hiện trạng, merge PR (PM merge).
+- [ ] **Step 2:** PM chạy `/create-repo` trên repo đó (topic, nhãn, thư mục SharePoint), tách quyền `infra/`.
+- [ ] **Step 3:** Dev chạy `/adopt-standard`, xem PR, PM duyệt danh sách task tạo từ hiện trạng, merge PR (PM merge).
 - [ ] **Step 4:** Làm một plan thật: epic và việc con trong beads, nhận việc, đóng việc, `innomation dong-bo`. PM kiểm trên
   GitHub: nhãn, epic, tiến độ việc con đúng bảng mục 6.1.
 - [ ] **Step 5:** Đẩy vài video demo và một file vào `trao-doi/`. PM kiểm trên SharePoint và trong `docs/media.md`.
@@ -576,4 +576,4 @@ Thư mục SharePoint: [Customer/TATC/XGA](<webUrl>)
 
 - [ ] **Step 1:** Lặp Task 15 Step 2–5 cho ba repo AgentFlow còn lại. Đích SharePoint: HRM và PL ở `Customer/TERABOX/`,
   Procurement ở `Customer/LOF/`, XGA ở `Customer/TATC/XGA/`.
-- [ ] **Step 2:** Phổ biến cho cả team: dự án mới dùng `/du-an-moi`, dự án khác chuyển dần bằng `/chuyen-chuan`.
+- [ ] **Step 2:** Phổ biến cho cả team: dự án mới dùng `/new-project`, dự án khác chuyển dần bằng `/adopt-standard`.
