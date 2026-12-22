@@ -16,6 +16,7 @@ PM xem, người làm task này không xoá.** Bước "xoá repo `thu-beads` sa
    người clone sau không phải đặt lại).
 4. **Đồng bộ Dolt qua GitHub trên Windows với Git 2.39.2 KHÔNG chạy được nếu không vá** (mục 5). Đây là rủi ro lớn nhất cho thiết kế
    mục 6.3 của spec.
+   **Cập nhật 22/12/2026:** sau khi nâng Git for Windows lên 2.56.1, `bd dolt push` và `bd dolt pull` qua GitHub chạy được **không cần bọc `git.exe`** (lỗi cảnh báo `/dev/null` hết). Lỗi đường dẫn dài `'$GIT_DIR' too big` **vẫn còn** (mục 5.3).
 5. Hai người cùng nhận một việc khi chưa đồng bộ: **không có lỗi gộp**. Beads tự gộp kiểu "ghi sau thắng" và chỉ in một dòng
    Notice. Spec mục 6.3 ("người push sau thấy lỗi gộp") cần sửa (mục 4.2).
 6. `bd init` tự commit một loạt file vào git và tự cài git hook (mục 2).
@@ -358,6 +359,44 @@ Những cách đã thử mà **không** được (để khỏi thử lại):
 Chưa thử: cập nhật Git for Windows lên bản mới (có thể hết cảnh báo `/dev/null`) và chưa thử trên macOS, Linux. Cần PM quyết định
 cách xử lý cho dev Windows: (1) yêu cầu cập nhật Git for Windows (cần kiểm bản nào hết lỗi), (2) plugin cung cấp shim `git.exe`
 bọc ngoài như trên, hoặc (3) dev chạy `bd dolt push/pull` trong WSL. **Chưa có cách nào đã kiểm chứng ngoài việc bọc `git.exe`.**
+
+### 5.3 Thử lại sau khi nâng Git for Windows lên 2.56.1
+
+`git --version` in `git version 2.56.1.windows.2`. Bản bọc `git.exe` không nằm trong `PATH` khi thử (chỉ có `C:\Program Files\Git\cmd`).
+
+Cảnh báo `core.hooksPath`: **hết lỗi**. Ở bản clone A (`C:\bs\A`) tạo việc mới `thu-dox`, rồi:
+
+```
+$ bd create "Thu sau nang cap Git" -d "kiem tra dong bo" --silent
+thu-dox
+$ bd dolt push
+Pushing to Dolt remote...
+Push complete.
+```
+
+Ở bản clone B (`C:\bs\B`):
+
+```
+$ bd dolt pull
+Pulling from Dolt remote...
+Pull complete.
+$ bd list --all | grep thu-dox
+○ thu-dox P2 Thu sau nang cap Git
+```
+
+Lỗi đường dẫn dài: **vẫn còn** với Git 2.56.1. Clone repo vào thư mục dài 91 ký tự rồi bootstrap từ GitHub:
+
+```
+$ bd bootstrap --yes
+Bootstrap plan: clone from remote
+  Remote: git+https://github.com/thinh0304/thu-beads.git
+  Database: thu
+Error: Bootstrap failed: clone from remote: dolt clone git+https://github.com/thinh0304/thu-beads.git: Error 1105: fatal:  too big
+hint: dolt does not support interactive credential prompts
+...
+```
+
+Kết luận: yêu cầu dev dùng Git for Windows >= 2.56.1 (bản thấp nhất hết lỗi `/dev/null` chưa xác định; 2.39.2 lỗi, 2.56.1 chạy) và để repo ở đường dẫn ngắn; plugin nên kiểm độ dài đường dẫn gốc repo (đã thấy lỗi ở 91 ký tự, chạy ở `C:\bs\A`, chưa dò ngưỡng chính xác) và cảnh báo. Shim ở mục 5.2 không còn cần cho lỗi `/dev/null`.
 
 ## 6. Hành vi khi chưa có remote (Step 5)
 
