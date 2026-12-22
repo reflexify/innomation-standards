@@ -1,0 +1,11 @@
+{
+  "name": "innomation",
+  "owner": { "name": "Innomation" },
+  "plugins": [
+    {
+      "name": "innomation-dev",
+      "source": "./plugins/innomation-dev",
+      "description": "Bộ chuẩn làm việc cho dev: dựng dự án, tài liệu, theo dõi việc bằng beads, đồng bộ SharePoint"
+    }
+  ]
+}

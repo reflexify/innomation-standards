@@ -1,0 +1,27 @@
+{
+  "orgs": { "agentflow": "reflexify", "khac": "" },
+  "nhan": [
+    { "name": "epic", "color": "5319e7", "description": "Nhóm việc lớn, gồm nhiều task" },
+    { "name": "task", "color": "0e8a16", "description": "Một đầu việc cụ thể" },
+    { "name": "bug", "color": "d73a4a", "description": "Lỗi cần sửa" },
+    { "name": "y-tuong", "color": "fbca04", "description": "Ý tưởng, để sau" },
+    { "name": "p0", "color": "b60205", "description": "Khẩn cấp, làm ngay" },
+    { "name": "p1", "color": "d93f0b", "description": "Ưu tiên cao" },
+    { "name": "p2", "color": "f9a825", "description": "Ưu tiên trung bình" },
+    { "name": "p3", "color": "c2e0c6", "description": "Ưu tiên thấp" },
+    { "name": "dang-lam", "color": "1d76db", "description": "Đang được thực hiện" },
+    { "name": "bi-chan", "color": "6a737d", "description": "Bị chặn, đang chờ việc khác" },
+    { "name": "ha-tang", "color": "0052cc", "description": "Việc hạ tầng, cần quyền hạ tầng" }
+  ],
+  "sharepoint": {
+    "tenantId": "",
+    "clientId": "",
+    "siteUrl": "",
+    "thuVien": "Du-an",
+    "dangNhapMacDinh": "device-code"
+  },
+  "beads": { "phienBan": "1.4.0" },
+  "gioiHanMB": 10,
+  "duoiFile": ["mp4","mov","avi","mkv","png","jpg","jpeg","gif","webp","heic","docx","doc","xlsx","xls","pptx","ppt","pdf","zip","rar","7z"],
+  "boQua": [".git","node_modules","dist","build","package",".venv","coverage"]
+}
