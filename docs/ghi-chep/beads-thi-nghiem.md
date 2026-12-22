@@ -17,8 +17,9 @@ PM xem, người làm task này không xoá.** Bước "xoá repo `thu-beads` sa
 4. **Đồng bộ Dolt qua GitHub trên Windows với Git 2.39.2 KHÔNG chạy được nếu không vá** (mục 5). Đây là rủi ro lớn nhất cho thiết kế
    mục 6.3 của spec.
 5. Hai người cùng nhận một việc khi chưa đồng bộ: **không có lỗi gộp**. Beads tự gộp kiểu "ghi sau thắng" và chỉ in một dòng
-   Notice. Spec mục 6.3 ("người push sau thấy lỗi gộp") cần sửa (mục 6.2).
+   Notice. Spec mục 6.3 ("người push sau thấy lỗi gộp") cần sửa (mục 4.2).
 6. `bd init` tự commit một loạt file vào git và tự cài git hook (mục 2).
+7. Câu hỏi mở cho Task 12: `--claim` đặt hợp đồng thuê 5 phút (`lease_expires_at`, `bd heartbeat`, `bd reclaim`). Cần quyết định Claude có gọi `bd heartbeat` định kỳ không, và việc nhận quá 5 phút mà không gia hạn có bị coi là bỏ dở không (xem mục 7).
 
 ## 2. `bd init` tạo gì trong repo
 
@@ -140,7 +141,7 @@ Nhãn do beads tạo ra dùng dạng `loại::giá trị`. Nhãn tự do (như `
 | Đổi trạng thái về sau | `bd update -s open` rồi sync | nhãn `status::*` cũ được **gỡ**, nhãn mới thêm | Có | Không |
 | Epic và việc con | `--parent` | **sub-issue thật** của GitHub (`gh api repos/.../issues/2/sub_issues` trả #7, #8; `parent_issue_url` trỏ #2). Lệnh in thêm `Synced 2 relationship links` | Có, đầy đủ | Không cần "thuộc #…" |
 | Mảng `ha-tang` | nhãn `-l ha-tang` | chép nguyên nhãn (như `y-tuong`); nhãn tự tạo mới nếu chưa có | Có | Chỉ cần tạo trước nhãn có màu và mô tả (`/create-repo`), vì beads tạo nhãn màu xám `ededed`, không mô tả |
-| Người làm | `--claim` (đặt `assignee` = tên tác nhân) | **không có assignee** (đã thử cả tên không phải login và `-a thinh0304`, đều `assignees: []`) | Không | Dùng `gh issue edit <số> --add-assignee <login>` nếu cần |
+| Người làm | `--claim` (đặt `assignee` = tên tác nhân) | **không có assignee** (đã thử cả tên không phải login và `-a thinh0304`, đều `assignees: []`) | Không. Lưu ý: `assignee` của beads là tên tác nhân dạng chữ tự do (`BEADS_ACTOR`, rồi `git user.name`, rồi `$USER`), không phải login GitHub, nên plugin cần bảng ánh xạ tên tác nhân sang login | Dùng `gh issue edit <số> --add-assignee <login>` nếu cần |
 | Nội dung | `-d` | `body` = nguyên văn mô tả (`Epic thu nghiem GitHub sync`) | Có | Không có link về mã beads; plugin có thể thêm vào nội dung hoặc bình luận |
 | Link về beads | | **không có** (không ghi mã `thu-2kd` ở bất cứ đâu trên GitHub; tiêu đề giữ nguyên) | Không | Nếu muốn tra từ GitHub về beads, plugin ghi mã vào nội dung. Chiều ngược lại đã có `external_ref` |
 
@@ -277,7 +278,7 @@ quyền hay mạng (`git ls-remote` bình thường chạy được, Git Credent
 ### 5.1 Hai nguyên nhân, hai thông báo
 
 (a) Đường dẫn thư mục dài. Lần đầu repo nằm ở đường dẫn 91 ký tự
-(`C:\Users\thinh\AppData\Local\Temp\...\beads-spike\A`):
+(`%LOCALAPPDATA%\Temp\...\beads-spike\A`):
 
 ```
 $ bd dolt push
@@ -318,7 +319,7 @@ liệu và hai lệnh `push`/`pull` không hỏng; chỉ riêng đường qua `g
 ### 5.2 Cách vá đã chạy được
 
 Đặt vào đầu `PATH` một `git.exe` bọc ngoài: nhận mọi đối số, đổi `/dev/null` thành `NUL` trong `GIT_CONFIG_PARAMETERS`, rồi gọi
-`C:\Program Files\Git\mingw64\bin\git.exe` thật và chuyển nguyên byte stdout, stderr, mã thoát. Bản đã dùng (C#, biên dịch bằng
+`C:\Program Files\Git\mingw64\bin\git.exe` thật và chuyển nguyên byte stdout, stderr, mã thoát. Bản đã dùng (chỉ là mã thí nghiệm, KHÔNG dùng cho sản phẩm: đường dẫn git cố định, không chuyển stdin; C#, biên dịch bằng
 `csc.exe` có sẵn trong Windows):
 
 ```csharp
