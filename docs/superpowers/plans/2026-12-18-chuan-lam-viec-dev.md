@@ -69,8 +69,8 @@ plugins/innomation-dev/
   config/chuan.json                      org, nhãn, SharePoint, bản beads, giới hạn file
   hooks/hooks.json                       SessionStart → innomation phien-dau
   commands/du-an-moi.md tao-repo.md noi-repo.md chuyen-chuan.md
-  skills/theo-doi-viec/SKILL.md
-  skills/tai-lieu-du-an/SKILL.md
+  skills/task-tracking/SKILL.md
+  skills/project-docs/SKILL.md
   templates/claude-chuan.md README.md gitignore dich-vu.md phien-ban.md media.md CODEOWNERS
   bin/innomation.mjs                     điểm vào CLI innomation (bảng lệnh con)
   bin/media-sync.mjs                     điểm vào CLI media-sync (bảng lệnh con)
@@ -198,14 +198,14 @@ git commit -m "docs: ghi ket qua thi nghiem beads voi GitHub"
   - `mergeGitignore`: giữ `node_modules/` có sẵn và không thêm lần nữa; thêm `trao-doi/`, `media/` và đủ 21 đuôi; thêm
     `!docs/img/logo.png` kèm dòng lý do; idempotent.
   - `templates.test.mjs`: `templates/gitignore` chứa `trao-doi/`, `media/` và đủ 21 đuôi; `core.md` nhắc đủ bốn thư mục và
-    cả 11 nhãn; `templates/claude-chuan.md` nhắc `theo-doi-viec`, `tai-lieu-du-an` và `core.md`.
+    cả 11 nhãn; `templates/claude-chuan.md` nhắc `task-tracking`, `project-docs` và `core.md`.
 - [ ] **Step 2: Chạy test**, mong đợi FAIL.
 - [ ] **Step 3: Viết hai hàm và các mẫu.**
   - `core.md` chép từ spec mục 5, 6.1, 7.1, 7.4: cây thư mục với cột git/SharePoint, quy tắc đặt tên trên máy và trên
     SharePoint, bảng quy ước trường beads và GitHub, định dạng sổ phiên bản. Đây là nơi duy nhất ghi các quy tắc này; skill và
     lệnh dẫn tới nó.
-  - `claude-chuan.md`: 10–15 dòng, nằm giữa hai dấu mốc trên, dặn Claude: đọc `core.md` của plugin; dùng skill `theo-doi-viec`
-    cho mọi task; dùng `tai-lieu-du-an` trước khi thêm file và trước mỗi lần push; không đưa mật khẩu vào `infra/`.
+  - `claude-chuan.md`: 10–15 dòng, nằm giữa hai dấu mốc trên, dặn Claude: đọc `core.md` của plugin; dùng skill `task-tracking`
+    cho mọi task; dùng `project-docs` trước khi thêm file và trước mỗi lần push; không đưa mật khẩu vào `infra/`.
   - `README.md` mẫu có chỗ điền: dự án, khách hàng, người phụ trách, hai người xử lý hạ tầng, link SharePoint.
   - `dich-vu.md` mẫu: mỗi service một mục với các trường tên, mô tả, protocol, port, domain, gọi vào từ đâu, gọi ra đâu, phụ
     thuộc, chi tiết.
@@ -508,7 +508,7 @@ Thư mục SharePoint: [Customer/TATC/XGA](<webUrl>)
 
 **Files:**
 - Create: `plugins/innomation-dev/commands/{du-an-moi,tao-repo,noi-repo,chuyen-chuan}.md`,
-  `plugins/innomation-dev/skills/theo-doi-viec/SKILL.md`, `plugins/innomation-dev/skills/tai-lieu-du-an/SKILL.md`,
+  `plugins/innomation-dev/skills/task-tracking/SKILL.md`, `plugins/innomation-dev/skills/project-docs/SKILL.md`,
   `plugins/innomation-dev/hooks/hooks.json`
 - Modify: `tests/plugin-structure.test.mjs`
 
@@ -536,10 +536,10 @@ Thư mục SharePoint: [Customer/TATC/XGA](<webUrl>)
     "đã có trong git, demo và test đọc trực tiếp"), không dời tài liệu cũ, không đụng `config/`, `package/`, `src/`, `e2e/`;
     issue trên repo cá nhân thì `innomation nhap-issue`; tạo task từ hiện trạng (đọc code và tài liệu, PM duyệt danh sách rồi
     mới tạo); commit, push, `gh pr create`. Không merge.
-  - `theo-doi-viec`: bảng hành vi của spec mục 6.2 bằng lệnh `bd`; trước mỗi lần git push chạy
+  - `task-tracking`: bảng hành vi của spec mục 6.2 bằng lệnh `bd`; trước mỗi lần git push chạy
     `innomation dong-bo --mo-ta "<mô tả ngắn thay đổi tài liệu>"`; lỗi gộp beads thì dừng và báo dev; plan xong thì ghi
     "Đã xong ngày …, epic #…" lên đầu file plan.
-  - `tai-lieu-du-an`: file nào vào thư mục nào (dẫn `core.md`), file nặng và file gửi khách không lên git, tên file gửi khách có
+  - `project-docs`: file nào vào thư mục nào (dẫn `core.md`), file nặng và file gửi khách không lên git, tên file gửi khách có
     `-v<N>`, "đánh dấu production" thì `innomation phien-ban production`.
 - [ ] **Step 4: Chạy `npm test`**, mong đợi PASS.
 - [ ] **Step 5: Thử trong Claude Code:** `claude --plugin-dir plugins/innomation-dev` trong một thư mục trống, chạy

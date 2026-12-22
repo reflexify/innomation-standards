@@ -288,7 +288,7 @@ giản hơn là tăng một số. Thiết kế chọn **một số tăng dần c
 
 - `docs/phien-ban.md` là sổ phiên bản: mỗi phiên bản một dòng gồm số, ngày, các file đổi, mô tả ngắn, và đánh dấu phiên bản
   nào đang chạy production.
-- Khi một lần push có đổi tài liệu trong `docs/`, `trao-doi/` hay `infra/`, skill `tai-lieu-du-an` tăng số lên 1, ghi dòng mới, và cập nhật
+- Khi một lần push có đổi tài liệu trong `docs/`, `trao-doi/` hay `infra/`, skill `project-docs` tăng số lên 1, ghi dòng mới, và cập nhật
   dòng `Phiên bản: N` ở đầu các file markdown vừa đổi. File không sửa được đầu (ảnh, Word) thì chỉ ghi trong sổ.
 - File gửi khách ghi số phiên bản trong tên, ví dụ `trao-doi/bao-gia-v7.docx`, để khớp với sổ.
 - Khi triển khai lên production, dev bảo Claude "đánh dấu production", Claude chuyển dấu production sang phiên bản hiện tại.
@@ -312,9 +312,9 @@ Một plugin Claude Code (tên tạm `innomation-dev`), dev cài một lần, c�
 | Lệnh `/tao-repo` (PM) | PM chạy với tên dự án: tạo repo private đúng org và tên, gắn topic, tạo bộ nhãn, thêm dev làm collaborator, thêm `CODEOWNERS` cho `infra/`; tạo thư mục dự án trên SharePoint (đúng nhánh Customer hay Product) và tách quyền `infra/`. Chạy lại trên repo đã có thì chỉ bổ sung phần thiếu |
 | Lệnh `/noi-repo` (dev) | Khi repo chính thức đã có: thêm remote, push code, rồi `bd bootstrap` và đặt nơi đồng bộ beads, rồi đẩy toàn bộ việc đã ghi trong beads lên GitHub Issues lần đầu |
 | Lệnh `/chuyen-chuan` | Với repo có sẵn: kiểm tra từng phần của chuẩn, liệt kê chỗ thiếu, bổ sung sau khi dev đồng ý. Không dời code, không đổi tên repo; tài liệu nằm sai chỗ thì đề xuất dời và chỉ dời khi dev đồng ý |
-| Skill `theo-doi-viec` | Quy tắc ở mục 6.2 và 6.3: plan thành epic và việc con trong beads, cập nhật trạng thái, bug, ý tưởng, chọn việc tiếp theo, đồng bộ beads và đẩy lên GitHub |
+| Skill `task-tracking` | Quy tắc ở mục 6.2 và 6.3: plan thành epic và việc con trong beads, cập nhật trạng thái, bug, ý tưởng, chọn việc tiếp theo, đồng bộ beads và đẩy lên GitHub |
 | Hook đầu phiên | Chạy `bd dolt pull` và `bd prime` để Claude có bối cảnh task ngay khi mở phiên (thay cho `bd setup claude`, để mọi máy cài giống nhau) |
-| Skill `tai-lieu-du-an` | Quy tắc ở mục 5 và 7: file nào để đâu, cái gì lên git và cái gì chỉ lên SharePoint, khi nào chạy `media-sync`, cập nhật `docs/media.md`, tăng phiên bản tài liệu |
+| Skill `project-docs` | Quy tắc ở mục 5 và 7: file nào để đâu, cái gì lên git và cái gì chỉ lên SharePoint, khi nào chạy `media-sync`, cập nhật `docs/media.md`, tăng phiên bản tài liệu |
 | `core.md` | Quy tắc cấu trúc (anh Thịnh đề xuất): cây thư mục, cái gì để đâu, đặt tên, nhãn. Mọi lệnh và skill đọc file này thay vì mỗi nơi tự ghi một bản, nên đổi chuẩn chỉ phải sửa một chỗ |
 | Công cụ `media-sync` | Mục 7 |
 | `CLAUDE.md` chuẩn | Đoạn ngắn đặt đầu `CLAUDE.md` mỗi repo, nhắc dùng hai skill trên. Phần riêng của dự án nằm bên dưới; `/chuyen-chuan` cập nhật phần chuẩn mà không đụng phần riêng |
