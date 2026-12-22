@@ -25,8 +25,8 @@ identity platform v2.0 (device code và auth code với PKCE).
   lời gọi mạng đi qua một `fetch` truyền vào được. Test không gọi mạng thật hay `bd` thật.
 - Máy dev là Windows; git hook và shim là script POSIX `sh` (git for Windows chạy bằng sh). Đường dẫn ghi lên SharePoint, vào
   file trạng thái và `docs/media.md` luôn dùng `/`.
-- Chữ hiển thị cho người dùng viết tiếng Việt có dấu. Tên hàm và biến trong code viết tiếng Anh. Lệnh con của CLI viết tiếng
-  Việt không dấu.
+- Chữ hiển thị cho người dùng viết tiếng Việt có dấu. Tên hàm và biến trong code viết tiếng Anh. Tên lệnh slash, skill, lệnh con
+  và cờ của CLI viết tiếng Anh (`/new-project`, `task-tracking`, `innomation sync --message`).
 - Bốn thư mục chuẩn: `docs/` (git + SharePoint), `trao-doi/` (chỉ SharePoint), `infra/` (git + SharePoint), `media/` (chỉ
   SharePoint).
 - Đuôi file chặn khỏi git và luôn đẩy lên SharePoint, đúng thứ tự spec: `*.mp4 *.mov *.avi *.mkv *.png *.jpg *.jpeg *.gif *.webp
@@ -51,7 +51,7 @@ identity platform v2.0 (device code và auth code với PKCE).
    Test ở Task 9 và Task 10.
 3. **Dev chưa có quyền trên SharePoint (403) hoặc token hết hạn mà làm mới thất bại:** báo rõ "Bạn chưa có quyền ghi vào thư
    viện, nhờ PM cấp" hay "Chạy lại `media-sync login`", `push` trả mã 1, còn pre-push hook vẫn trả 0. Test ở Task 8 và Task 10.
-4. **Repo chưa có remote (trước `/connect-repo`) hoặc chưa có `.innomation.json`:** `innomation dong-bo` bỏ qua bước beads và GitHub
+4. **Repo chưa có remote (trước `/connect-repo`) hoặc chưa có `.innomation.json`:** `innomation sync` bỏ qua bước beads và GitHub
    kèm một dòng giải thích, không lỗi; `media-sync` báo thiếu cấu hình và chỉ cách sửa. Test ở Task 10 và Task 12.
 5. **File tạm của Office (`~$bao-gia.docx`) và file khoá `*.tmp`:** không đẩy lên SharePoint. Test ở Task 3.
 
@@ -67,7 +67,7 @@ plugins/innomation-dev/
   .claude-plugin/plugin.json
   core.md                                quy tắc cấu trúc: mọi lệnh và skill đọc file này
   config/chuan.json                      org, nhãn, SharePoint, bản beads, giới hạn file
-  hooks/hooks.json                       SessionStart → innomation phien-dau
+  hooks/hooks.json                       SessionStart → innomation session-start
   commands/new-project.md create-repo.md connect-repo.md adopt-standard.md
   skills/task-tracking/SKILL.md
   skills/project-docs/SKILL.md
@@ -231,7 +231,7 @@ git commit -m "docs: ghi ket qua thi nghiem beads voi GitHub"
     Hook đã có mà không phải của mình thì đổi tên thành `<ten>.truoc-innomation` và gọi lại nó trước.
   - `preCommitCheck(root: string, { runner, limitBytes }): { ok: boolean, tooBig: { path: string, size: number }[] }`, xét các
     file đang staged (`git diff --cached --name-only --diff-filter=AM`).
-  - `prePushCheck(root, { runner }): string`, chạy `media-sync status --ngan` và trả lời nhắc (chuỗi rỗng nếu không còn gì).
+  - `prePushCheck(root, { runner }): string`, chạy `media-sync status --short` và trả lời nhắc (chuỗi rỗng nếu không còn gì).
     Không bao giờ ném lỗi.
 
 - [ ] **Step 1: Viết test.** Shim chứa đúng đường dẫn và dùng `/`; gọi `writeShims` lần hai với root khác thì ghi đè.
@@ -266,17 +266,17 @@ git commit -m "docs: ghi ket qua thi nghiem beads voi GitHub"
   - `ensureLabels(repo: string, labels: Label[], { runner }): { created: string[], updated: string[] }` dùng
     `gh label create <name> --color <c> --description <d> --force -R <repo>` (`--force` của `gh label` chỉ cập nhật nhãn đã
     có, không liên quan tới push).
-  - Lệnh con CLI: `khoi-tao --khach-hang --du-an --loai --sharepoint --ha-tang <a,b> [--bo-sung]`, `kiem-tra [--json]`,
-    `nhan <owner/repo>`, cộng các lệnh con của Task 7 và Task 12. Bảng lệnh con export dưới tên `COMMANDS` để test cấu trúc ở
+  - Lệnh con CLI: `init --customer --project --type --sharepoint --infra-owners <a,b> [--fill-missing]`, `check [--json]`,
+    `labels <owner/repo>`, cộng các lệnh con của Task 7 và Task 12. Bảng lệnh con export dưới tên `COMMANDS` để test cấu trúc ở
     Task 13 đối chiếu.
 
 - [ ] **Step 1: Viết test.** `scaffold` trên thư mục tạm (runner giả ghi lại lời gọi) tạo đủ file trên, `.innomation.json` đúng
   `answers`, runner nhận `git init` và `bd init`; chạy lần hai với `onlyMissing` thì `created` rỗng và `README.md` đã sửa tay
   giữ nguyên. `checkProject` trên thư mục vừa dựng trả `ok: true`; xoá `infra/dich-vu.md` thì item `dich-vu` thành `ok: false`.
-  `ensureLabels` gọi `gh label create` 11 lần với `-R`. `cli.test.mjs`: `node bin/innomation.mjs kiem-tra --json` trên thư mục
+  `ensureLabels` gọi `gh label create` 11 lần với `-R`. `cli.test.mjs`: `node bin/innomation.mjs check --json` trên thư mục
   vừa dựng in JSON có `ok: true`; lệnh con lạ in hướng dẫn và trả mã 2.
 - [ ] **Step 2: Chạy test**, mong đợi FAIL.
-- [ ] **Step 3: Viết code.** Dispatcher là một object `{ 'khoi-tao': fn, ... }`, tự đọc cờ bằng `util.parseArgs`.
+- [ ] **Step 3: Viết code.** Dispatcher là một object `{ 'init': fn, ... }`, tự đọc cờ bằng `util.parseArgs`.
 - [ ] **Step 4: Chạy test**, mong đợi PASS.
 - [ ] **Step 5: Commit** `git commit -m "chuan: CLI innomation dung du an, kiem chuan, tao nhan"`.
 
@@ -284,7 +284,7 @@ git commit -m "docs: ghi ket qua thi nghiem beads voi GitHub"
 
 **Files:**
 - Create: `plugins/innomation-dev/lib/versions.mjs`
-- Modify: `plugins/innomation-dev/bin/innomation.mjs` (lệnh con `phien-ban`)
+- Modify: `plugins/innomation-dev/bin/innomation.mjs` (lệnh con `version`)
 - Test: `tests/versions.test.mjs`
 
 **Interfaces:**
@@ -294,7 +294,7 @@ git commit -m "docs: ghi ket qua thi nghiem beads voi GitHub"
     (thay dòng cũ nếu có; không có tiêu đề thì đặt ở dòng 1).
   - `markProduction(root: string, { tag?: string }): number` dời chữ `production` (kèm `(<tag>)` nếu có) sang dòng phiên bản mới
     nhất, xoá ở các dòng khác.
-  - Lệnh con: `phien-ban tang --mo-ta <chuoi> --file <a> --file <b>` và `phien-ban production [--tag <t>]`.
+  - Lệnh con: `version bump --message <text> --file <a> --file <b>` và `version production [--tag <t>]`.
 - Định dạng `docs/phien-ban.md`:
 
 ```markdown
@@ -416,10 +416,10 @@ Thư mục SharePoint: [Customer/TATC/XGA](<webUrl>)
 
   - `status(root, deps): { pending: string[] }` và `push(root, deps): { uploaded: string[], failed: { path, error }[] }`.
     `push` gọi `ensureFolder` cho thư mục cha, lưu `session` khi tải dở, xoá `session` khi xong, rồi cập nhật `docs/media.md`.
-    `push` không tự commit (việc đó của `dong-bo`, Task 12).
-  - Lệnh con: `login [--browser]`, `status [--ngan]`, `push`, `ls <duong-dan>` (liệt kê thư mục con trên SharePoint để
-    `/new-project` gợi ý mã khách hàng), `tao-thu-muc <duong-dan>` (tạo thư mục dự án cùng `docs`, `trao-doi`, `infra`, `media`;
-    dùng cho `/create-repo`), `snapshot <phien-ban>` (chỉ khi `sharepoint` bắt đầu bằng `Product/`, còn lại báo lỗi; gọi
+    `push` không tự commit (việc đó của `sync`, Task 12).
+  - Lệnh con: `login [--browser]`, `status [--short]`, `push`, `ls <path>` (liệt kê thư mục con trên SharePoint để
+    `/new-project` gợi ý mã khách hàng), `mkdir <path>` (tạo thư mục dự án cùng `docs`, `trao-doi`, `infra`, `media`;
+    dùng cho `/create-repo`), `snapshot <version>` (chỉ khi `sharepoint` bắt đầu bằng `Product/`, còn lại báo lỗi; gọi
     `copyFolder` sang `Product/<san-pham>/<phien-ban>`).
   - Mã thoát: 0 khi xong; 1 khi có file lỗi, chưa đăng nhập hay thiếu quyền; 2 khi sai cú pháp hoặc thiếu `.innomation.json`
     (lời nhắc: "Repo chưa có .innomation.json. Chạy /new-project hoặc /adopt-standard.").
@@ -427,13 +427,13 @@ Thư mục SharePoint: [Customer/TATC/XGA](<webUrl>)
 - [ ] **Step 1: Viết test.** `isChanged` theo ba trường hợp trên. `mergeMediaIndex` giữ dòng của người khác và thay dòng trùng;
   kích thước in kiểu Việt (`120,5 MB`). `push` với graph giả: hai file mới được tải, `docs/media.md` có hai dòng, trạng thái ghi
   `sha1`; graph giả ném lỗi mạng giữa khúc 2 thì trạng thái còn `session`, lần `push` sau truyền `resume` và xong; graph giả ném
-  `ForbiddenError` thì `failed` có lời nhờ PM cấp quyền và mã thoát 1. `status --ngan` trên repo không có `.innomation.json` in
+  `ForbiddenError` thì `failed` có lời nhờ PM cấp quyền và mã thoát 1. `status --short` trên repo không có `.innomation.json` in
   lời nhắc và trả 2. `snapshot` với `sharepoint: "Customer/TATC/XGA"` trả lỗi.
 - [ ] **Step 2: Chạy test**, mong đợi FAIL.
 - [ ] **Step 3: Viết ba module và CLI.**
 - [ ] **Step 4: Chạy test**, mong đợi PASS.
 - [ ] **Step 5: Kiểm trên SharePoint thật** (sau khi PM xong Task 8 Step 6): trong một repo thử có `.innomation.json` trỏ
-  `Customer/INNOMATION/thu-media-sync`, chạy `login`, `tao-thu-muc`, đặt một file 30 MB vào `media/`, `push`; ngắt mạng giữa
+  `Customer/INNOMATION/thu-media-sync`, chạy `login`, `mkdir`, đặt một file 30 MB vào `media/`, `push`; ngắt mạng giữa
   chừng rồi `push` lại. Mong đợi: file có trên SharePoint với tên người đẩy đúng, `docs/media.md` có link mở được, lần hai tải
   tiếp chứ không tải lại.
 - [ ] **Step 6: Commit** `git commit -m "media-sync: trang thai, danh muc media.md va cac lenh"`.
@@ -458,7 +458,7 @@ Thư mục SharePoint: [Customer/TATC/XGA](<webUrl>)
 
 **Files:**
 - Create: `plugins/innomation-dev/lib/beads.mjs`, `plugins/innomation-dev/lib/github-fixup.mjs`
-- Modify: `plugins/innomation-dev/bin/innomation.mjs` (lệnh con `dong-bo`, `phien-dau`, `nhap-issue`, `hook`)
+- Modify: `plugins/innomation-dev/bin/innomation.mjs` (lệnh con `sync`, `session-start`, `import-issues`, `hook`)
 - Test: `tests/beads.test.mjs`, `tests/github-fixup.test.mjs`
 
 **Interfaces:**
@@ -471,7 +471,7 @@ Thư mục SharePoint: [Customer/TATC/XGA](<webUrl>)
     tự:
     1. `phien-ban`: file đổi = `git diff --name-only @{upstream}..HEAD -- docs infra README.md` (chưa có upstream thì mọi file
        đang theo dõi trong đó), cộng file `trao-doi/` mà `media-sync status` báo chưa đẩy, trừ `docs/phien-ban.md` và
-       `docs/media.md`. Có file đổi mà không có `description` thì dừng với mã 2 và lời "Cần --mo-ta để ghi phiên bản tài liệu".
+       `docs/media.md`. Có file đổi mà không có `description` thì dừng với mã 2 và lời "Cần --message để ghi phiên bản tài liệu".
     2. `media-sync`: gọi `mediaPush`; lỗi thì ghi bước lỗi và đi tiếp.
     3. `commit`: nếu `docs/phien-ban.md`, `docs/media.md` hay các dòng `Phiên bản:` vừa đổi thì
        `git commit -m "docs: phien ban tai lieu <N> va danh muc media"`.
@@ -487,7 +487,7 @@ Thư mục SharePoint: [Customer/TATC/XGA](<webUrl>)
   - `importIssues(sourceRepo, root, { runner }): { created: number }`: `gh issue list -R <src> --state all --json ...`, mỗi issue
     thành một việc trong beads (giữ tiêu đề, nội dung, loại và ưu tiên suy từ nhãn, `closed` nếu đã đóng) kèm dòng
     "Chuyển từ <url>"; sau khi đẩy lên repo chính thức thì comment link mới lên issue cũ bằng `gh issue comment`.
-  - Lệnh con: `dong-bo [--mo-ta <chuoi>]`, `phien-dau`, `nhap-issue <owner/repo>`, `hook pre-commit|pre-push`.
+  - Lệnh con: `sync [--message <text>]`, `session-start`, `import-issues <owner/repo>`, `hook pre-commit|pre-push`.
 
 - [ ] **Step 1: Viết test** với runner giả ghi lại mọi lời gọi:
   - `syncAll` có remote: thứ tự lời gọi đúng 5 bước trên; mọi lời gọi `bd github sync` có `--push-only`; không lời gọi nào chứa
@@ -515,32 +515,32 @@ Thư mục SharePoint: [Customer/TATC/XGA](<webUrl>)
 **Interfaces:**
 - Consumes: lệnh con trong `COMMANDS` của hai CLI (Task 6, 7, 10, 12). Lệnh và skill gọi CLI qua
   `node "${CLAUDE_PLUGIN_ROOT}/bin/<cli>.mjs"`; skill (không có biến đó) gọi qua shim `"$HOME/.innomation/bin/<cli>"`.
-- Produces: `hooks.json` = `{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"node \"${CLAUDE_PLUGIN_ROOT}/bin/innomation.mjs\" phien-dau"}]}]}}`.
+- Produces: `hooks.json` = `{"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"node \"${CLAUDE_PLUGIN_ROOT}/bin/innomation.mjs\" session-start"}]}]}}`.
 
 - [ ] **Step 1: Mở rộng test cấu trúc:** mỗi file `commands/*.md` có frontmatter `description`; mỗi `SKILL.md` có `name` và
   `description`; mọi chuỗi dạng `innomation <lenh>` hay `media-sync <lenh>` xuất hiện trong lệnh và skill đều có trong `COMMANDS`
-  tương ứng; `hooks.json` gọi `phien-dau`.
+  tương ứng; `hooks.json` gọi `session-start`.
 - [ ] **Step 2: Chạy test**, mong đợi FAIL.
 - [ ] **Step 3: Viết bốn lệnh và hai skill.** Mỗi file dẫn tới `core.md` thay vì chép lại quy tắc. Nội dung theo spec:
   - `/new-project`: hỏi khách hàng (gợi ý từ `media-sync ls Customer`, cho xem mã gần giống trước khi thêm mã mới), dự án, loại,
     nhánh SharePoint (Customer, Product; dự án nội bộ ở `Customer/INNOMATION` hoặc `Customer/TERABOX`), người hạ tầng; dự án
-    AgentFlow thì `agentflow-app init` trước; tạo `C:\Projects\<khach-hang>\<du-an>\`; `innomation khoi-tao`; in tin nhắn
+    AgentFlow thì `agentflow-app init` trước; tạo `C:\Projects\<khach-hang>\<du-an>\`; `innomation init`; in tin nhắn
     xin PM tạo repo (tên `<khach-hang>-<du-an>`, org theo loại, topic `kh-<khach-hang>` và `innomation-du-an`).
-  - `/create-repo` (PM): `gh repo create <org>/<ten> --private`, `gh repo edit --add-topic`, `innomation nhan`, thêm collaborator,
-    `media-sync tao-thu-muc`, nhắc PM tách quyền `infra/` theo `huong-dan-pm.md`. Repo đã có thì chỉ bổ sung phần thiếu.
+  - `/create-repo` (PM): `gh repo create <org>/<ten> --private`, `gh repo edit --add-topic`, `innomation labels`, thêm collaborator,
+    `media-sync mkdir`, nhắc PM tách quyền `infra/` theo `huong-dan-pm.md`. Repo đã có thì chỉ bổ sung phần thiếu.
     Không ghi file nào vào repo (để `CODEOWNERS` đi cùng lần push đầu của dev, tránh lệch lịch sử).
-  - `/connect-repo`: `git remote add origin`, `git push -u origin`, đặt nơi đồng bộ beads theo Task 1, `innomation dong-bo`, ghi
+  - `/connect-repo`: `git remote add origin`, `git push -u origin`, đặt nơi đồng bộ beads theo Task 1, `innomation sync`, ghi
     số issue vào file plan.
-  - `/adopt-standard [--check]`: `innomation kiem-tra --json`, trình bày từng mục; `--check` thì dừng ở đây. Còn lại: tạo
-    nhánh `chore/adopt-standard`, `innomation khoi-tao --bo-sung`, ngoại lệ `.gitignore` cho file nhị phân đang trong git (lý do
+  - `/adopt-standard [--check]`: `innomation check --json`, trình bày từng mục; `--check` thì dừng ở đây. Còn lại: tạo
+    nhánh `chore/adopt-standard`, `innomation init --fill-missing`, ngoại lệ `.gitignore` cho file nhị phân đang trong git (lý do
     "đã có trong git, demo và test đọc trực tiếp"), không dời tài liệu cũ, không đụng `config/`, `package/`, `src/`, `e2e/`;
-    issue trên repo cá nhân thì `innomation nhap-issue`; tạo task từ hiện trạng (đọc code và tài liệu, PM duyệt danh sách rồi
+    issue trên repo cá nhân thì `innomation import-issues`; tạo task từ hiện trạng (đọc code và tài liệu, PM duyệt danh sách rồi
     mới tạo); commit, push, `gh pr create`. Không merge.
   - `task-tracking`: bảng hành vi của spec mục 6.2 bằng lệnh `bd`; trước mỗi lần git push chạy
-    `innomation dong-bo --mo-ta "<mô tả ngắn thay đổi tài liệu>"`; lỗi gộp beads thì dừng và báo dev; plan xong thì ghi
+    `innomation sync --message "<mô tả ngắn thay đổi tài liệu>"`; lỗi gộp beads thì dừng và báo dev; plan xong thì ghi
     "Đã xong ngày …, epic #…" lên đầu file plan.
   - `project-docs`: file nào vào thư mục nào (dẫn `core.md`), file nặng và file gửi khách không lên git, tên file gửi khách có
-    `-v<N>`, "đánh dấu production" thì `innomation phien-ban production`.
+    `-v<N>`, "đánh dấu production" thì `innomation version production`.
 - [ ] **Step 4: Chạy `npm test`**, mong đợi PASS.
 - [ ] **Step 5: Thử trong Claude Code:** `claude --plugin-dir plugins/innomation-dev` trong một thư mục trống, chạy
   `/new-project` cho `innomation/thu-chuan`, rồi `/adopt-standard --check`. Mong đợi: thư mục đủ chuẩn, báo cáo toàn `ok`, phiên
@@ -566,7 +566,7 @@ Thư mục SharePoint: [Customer/TATC/XGA](<webUrl>)
 - [ ] **Step 1:** PM chọn repo thí điểm. Dev cài plugin và beads theo sổ tay, `media-sync login`.
 - [ ] **Step 2:** PM chạy `/create-repo` trên repo đó (topic, nhãn, thư mục SharePoint), tách quyền `infra/`.
 - [ ] **Step 3:** Dev chạy `/adopt-standard`, xem PR, PM duyệt danh sách task tạo từ hiện trạng, merge PR (PM merge).
-- [ ] **Step 4:** Làm một plan thật: epic và việc con trong beads, nhận việc, đóng việc, `innomation dong-bo`. PM kiểm trên
+- [ ] **Step 4:** Làm một plan thật: epic và việc con trong beads, nhận việc, đóng việc, `innomation sync`. PM kiểm trên
   GitHub: nhãn, epic, tiến độ việc con đúng bảng mục 6.1.
 - [ ] **Step 5:** Đẩy vài video demo và một file vào `trao-doi/`. PM kiểm trên SharePoint và trong `docs/media.md`.
 - [ ] **Step 6:** Dev thứ hai clone repo, mở Claude (hook chạy `bd dolt pull`), cùng làm một ngày. Ghi mọi trục trặc thành việc

@@ -234,7 +234,7 @@ Du-an/
   lần.
 - **Dự án nội bộ (PM chốt):** để ở `Customer/INNOMATION/<du-an>/` hoặc `Customer/TERABOX/<du-an>/`, theo công ty nội bộ sở hữu
   dự án. Chỉ những thứ công ty bán như một sản phẩm mới nằm ở `Product/`.
-- **Thư mục phiên bản của sản phẩm:** khi phát hành, lệnh `media-sync snapshot <phien-ban>` chép bản hiện tại sang
+- **Thư mục phiên bản của sản phẩm:** khi phát hành, lệnh `media-sync snapshot <version>` chép bản hiện tại sang
   `Product/<san-pham>/<phien-ban>/`. Code vẫn đánh phiên bản bằng git tag.
 - `media-sync` tự tạo thư mục khi chưa có.
 
