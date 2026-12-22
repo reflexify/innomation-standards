@@ -1,0 +1,90 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { installGitHooks, preCommitCheck, prePushCheck } from '../plugins/innomation-dev/lib/hooks.mjs';
+
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'hook-'));
+const MB = 1024 * 1024;
+
+function fakeRepo() {
+  const root = tmp();
+  fs.mkdirSync(path.join(root, '.git', 'hooks'), { recursive: true });
+  return root;
+}
+
+test('installGitHooks ghi pre-commit va pre-push goi shim', () => {
+  const root = fakeRepo();
+  installGitHooks(root);
+  const pc = fs.readFileSync(path.join(root, '.git/hooks/pre-commit'), 'utf8');
+  const pp = fs.readFileSync(path.join(root, '.git/hooks/pre-push'), 'utf8');
+  assert.ok(pc.startsWith('#!/bin/sh\n'));
+  assert.ok(pc.includes('# innomation-hook'));
+  assert.ok(pc.includes('"$HOME/.innomation/bin/innomation" hook pre-commit'));
+  assert.ok(pp.includes('"$HOME/.innomation/bin/innomation" hook pre-push'));
+  assert.ok(!pc.includes('set -e') && !pc.includes('\r'));
+  assert.ok(pp.trimEnd().endsWith('exit 0'));
+});
+
+test('installGitHooks giu hook cu duoi ten .truoc-innomation va goi lai no', () => {
+  const root = fakeRepo();
+  const p = path.join(root, '.git/hooks/pre-commit');
+  fs.writeFileSync(p, '#!/bin/sh\necho cu\n');
+  installGitHooks(root);
+  assert.equal(fs.readFileSync(p + '.truoc-innomation', 'utf8'), '#!/bin/sh\necho cu\n');
+  assert.ok(fs.readFileSync(p, 'utf8').includes('"$(dirname "$0")/pre-commit.truoc-innomation" "$@"'));
+});
+
+test('installGitHooks chay lai khong doi ten hook cua minh', () => {
+  const root = fakeRepo();
+  installGitHooks(root);
+  installGitHooks(root);
+  assert.ok(!fs.existsSync(path.join(root, '.git/hooks/pre-commit.truoc-innomation')));
+  assert.ok(!fs.existsSync(path.join(root, '.git/hooks/pre-push.truoc-innomation')));
+});
+
+test('preCommitCheck liet ke file lon hon gioi han', () => {
+  const root = tmp();
+  fs.writeFileSync(path.join(root, 'nho.txt'), 'x'.repeat(1024));
+  const big = path.join(root, 'lon.bin');
+  fs.writeFileSync(big, '');
+  fs.truncateSync(big, 11 * MB);
+  const runner = () => ({ code: 0, stdout: 'nho.txt\nlon.bin\nmat.txt\n', stderr: '' });
+  const r = preCommitCheck(root, { runner });
+  assert.equal(r.ok, false);
+  assert.deepEqual(r.tooBig, [{ path: 'lon.bin', size: 11 * MB }]);
+});
+
+test('preCommitCheck ok khi khong co file lon va tham so git dung', () => {
+  const root = tmp();
+  fs.writeFileSync(path.join(root, 'a.txt'), 'a');
+  let seen;
+  const runner = (cmd, args, o) => { seen = { cmd, args, o }; return { code: 0, stdout: 'a.txt\n', stderr: '' }; };
+  const r = preCommitCheck(root, { runner });
+  assert.deepEqual(r, { ok: true, tooBig: [] });
+  assert.equal(seen.cmd, 'git');
+  assert.deepEqual(seen.args, ['diff', '--cached', '--name-only', '--diff-filter=AM']);
+  assert.equal(seen.o.cwd, root);
+});
+
+test('preCommitCheck ton trong limitBytes', () => {
+  const root = tmp();
+  fs.writeFileSync(path.join(root, 'a.txt'), 'abcdef');
+  const runner = () => ({ code: 0, stdout: 'a.txt\n', stderr: '' });
+  assert.equal(preCommitCheck(root, { runner, limitBytes: 5 }).ok, false);
+});
+
+test('prePushCheck tra chuoi nhac, khong nem loi khi runner loi', () => {
+  assert.equal(prePushCheck('/r', { runner: () => ({ code: 0, stdout: 'Con 2 file\n', stderr: '' }) }), 'Con 2 file');
+  assert.equal(prePushCheck('/r', { runner: () => ({ code: 1, stdout: '', stderr: 'loi' }) }), '');
+  assert.equal(prePushCheck('/r', { runner: () => { throw new Error('boom'); } }), '');
+});
+
+test('prePushCheck chay media-sync qua sh', () => {
+  let seen;
+  prePushCheck('/r', { home: '/h', runner: (cmd, args, o) => { seen = { cmd, args, o }; return { code: 0, stdout: '', stderr: '' }; } });
+  assert.equal(seen.cmd, 'sh');
+  assert.deepEqual(seen.args, ['/h/.innomation/bin/media-sync', 'status', '--short']);
+  assert.equal(seen.o.cwd, '/r');
+});
