@@ -1,5 +1,5 @@
 {
-  "orgs": { "agentflow": "reflexify", "khac": "" },
+  "orgs": { "agentflow": "reflexify", "khac": "reflexify" },
   "nhan": [
     { "name": "epic", "color": "5319e7", "description": "Nhóm việc lớn, gồm nhiều task" },
     { "name": "task", "color": "0e8a16", "description": "Một đầu việc cụ thể" },
