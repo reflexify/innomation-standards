@@ -6,7 +6,7 @@ import { loadProject } from './config.mjs';
 import { writeShims } from './shims.mjs';
 import { bumpVersion } from './versions.mjs';
 import { gitVersionOk, MIN_GIT } from './check.mjs';
-import { fixupGithub, resolveRepo } from './github-fixup.mjs';
+import { fixupGithub, resolveRepo, ensureGithubRepo } from './github-fixup.mjs';
 
 const MEDIA_INDEX = 'docs/media.md';
 const VERSION_LOG = 'docs/phien-ban.md';
@@ -61,8 +61,10 @@ export async function syncAll(root, { runner = run, mediaPush, mediaStatus, desc
       add('phien-ban', false, 'Cần --message để ghi phiên bản tài liệu');
       return result(2);
     } else {
-      version = bumpVersion(root, { files, description, date: today });
-      bumped = files.filter((f) => /\.md$/i.test(f));
+      // trao-doi/ và media/ không lên git: vẫn ghi vào dòng bảng phiên bản nhưng không sửa dòng "Phiên bản:" và không stage.
+      const local = (f) => /^(trao-doi|media)\//.test(f);
+      version = bumpVersion(root, { files: files.filter((f) => !local(f)), listOnly: files.filter(local), description, date: today });
+      bumped = files.filter((f) => !local(f) && /\.md$/i.test(f));
       add('phien-ban', true, `Phiên bản ${version}: ${files.join(', ')}`);
     }
   } catch (e) {
@@ -95,7 +97,7 @@ export async function syncAll(root, { runner = run, mediaPush, mediaStatus, desc
       }
     }
   } catch (e) {
-    add('commit', false, e.message);
+    add('commit', false, version ? `${e.message}\nĐã ghi phiên bản ${version} vào docs/phien-ban.md nhưng chưa commit: commit tay hoặc chạy lại sync.` : e.message);
   }
 
   // 4. beads
@@ -122,11 +124,7 @@ export async function syncAll(root, { runner = run, mediaPush, mediaStatus, desc
       const repo = resolveRepo(root, { runner });
       if (!repo) add('github', true, 'Chưa biết repo GitHub (thiếu repo trong .innomation.json), bỏ qua');
       else {
-        const projRepo = loadProject(root)?.repo;
-        if (projRepo) {
-          const cur = (runner('bd', ['config', 'get', 'github.repository'], { cwd: root }).stdout || '').trim();
-          if (cur !== projRepo) runner('bd', ['config', 'set', 'github.repository', projRepo], { cwd: root });
-        }
+        ensureGithubRepo(root, { runner });
         const s = runner('bd', ['github', 'sync', '--push-only'], { cwd: root, env });
         if (s.code !== 0) throw new Error(clean(out(s)));
         const f = fixupGithub(root, { runner, env });
@@ -190,11 +188,11 @@ export function importIssues(sourceRepo, root, { runner = run, comment = false }
   for (const issue of list) {
     const m = mapIssue(issue);
     const desc = `${(issue.body || '').trim()}\n\nChuyển từ ${issue.url}`.trim();
-    const args = ['create', issue.title, '-t', m.type, '-p', String(m.priority), '-d', desc, '--silent'];
+    const args = ['create', '--title', issue.title, '--body-file', '-', '-t', m.type, '-p', String(m.priority), '--silent'];
     const labels = [m.ideas && 'y-tuong', m.haTang && 'ha-tang'].filter(Boolean);
     if (labels.length) args.push('-l', labels.join(','));
     if (m.ideas && !m.closed) args.push('-s', 'deferred');
-    const r = runner('bd', args, { cwd: root });
+    const r = runner('bd', args, { cwd: root, input: desc });
     const id = (r.stdout || '').trim().split(/\r?\n/).pop();
     if (r.code !== 0 || !id) throw new Error(`Không tạo được việc "${issue.title}" trong beads: ${out(r)}`);
     if (m.closed) {
@@ -209,6 +207,7 @@ export function importIssues(sourceRepo, root, { runner = run, comment = false }
   // Số issue mới chỉ có sau `bd github sync`: đẩy trước, rồi việc nào chưa có external_ref thì để lại trong pendingComments.
   let note = '';
   try {
+    ensureGithubRepo(root, { runner });
     const env = githubEnv({ runner });
     const s = runner('bd', ['github', 'sync', '--push-only'], { cwd: root, env });
     if (s.code !== 0) note = `bd github sync lỗi: ${out(s).split(env.GITHUB_TOKEN).join('***')}`;

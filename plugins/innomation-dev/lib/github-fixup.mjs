@@ -70,3 +70,14 @@ export function fixupGithub(root, { runner = run, env } = {}) {
   }
   return { changed, warnings };
 }
+
+// Bảo đảm beads biết repo GitHub: ưu tiên repo trong .innomation.json, đặt vào github.repository nếu khác.
+export function ensureGithubRepo(root, { runner = run } = {}) {
+  const repo = resolveRepo(root, { runner });
+  const projRepo = loadProject(root)?.repo;
+  if (repo && projRepo && REPO.test(projRepo)) {
+    const cur = (runner('bd', ['config', 'get', 'github.repository'], { cwd: root }).stdout || '').trim();
+    if (cur !== projRepo) runner('bd', ['config', 'set', 'github.repository', projRepo], { cwd: root });
+  }
+  return repo;
+}

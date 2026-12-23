@@ -196,14 +196,16 @@ const ISSUES = [
 ];
 
 test('importIssues: tao 2 viec dung loai, uu tien, trang thai; closed thi bd close', () => {
-  const { runner, calls } = mk({ 'gh issue list': ok(JSON.stringify(ISSUES)), 'bd create': (a) => ok(a[1] === 'Loi dang nhap' ? 'x-aaa\n' : 'x-bbb\n') });
+  const { runner, calls } = mk({ 'gh issue list': ok(JSON.stringify(ISSUES)), 'bd create': (a) => ok(a[2] === 'Loi dang nhap' ? 'x-aaa\n' : 'x-bbb\n') });
   const r = importIssues('o/old', '/root', { runner });
   assert.equal(r.created, 2);
   const creates = calls.filter((c) => c.args[0] === 'create');
-  assert.deepEqual(creates[0].args.slice(0, 6), ['create', 'Loi dang nhap', '-t', 'bug', '-p', '0']);
-  assert.match(creates[0].args[7], /Chuyển từ https:\/\/github\.com\/o\/old\/issues\/1/);
+  assert.deepEqual(creates[0].args.slice(0, 8), ['create', '--title', 'Loi dang nhap', '--body-file', '-', '-t', 'bug', '-p']);
+  assert.ok(!creates[0].args.includes('-d'));
+  assert.match(creates[0].opts.input, /Chuyển từ https:\/\/github\.com\/o\/old\/issues\/1/);
+  assert.match(creates[0].opts.input, /^mo ta/);
   assert.ok(creates[1].args.includes('-s') && creates[1].args.includes('deferred'));
-  assert.deepEqual(creates[1].args.slice(0, 6), ['create', 'Y tuong hay', '-t', 'task', '-p', '2']);
+  assert.deepEqual(creates[1].args.slice(0, 10), ['create', '--title', 'Y tuong hay', '--body-file', '-', '-t', 'task', '-p', '2', '--silent']);
   assert.ok(creates[1].args.includes('y-tuong'));
   const closes = calls.filter((c) => c.args[0] === 'close');
   assert.equal(closes.length, 1);
@@ -214,7 +216,7 @@ test('importIssues: tao 2 viec dung loai, uu tien, trang thai; closed thi bd clo
 test('importIssues --comment: sync roi comment link moi len issue cu khi da co external_ref', () => {
   const { runner, calls } = mk({
     'gh issue list': ok(JSON.stringify(ISSUES)),
-    'bd create': (a) => ok(a[1] === 'Loi dang nhap' ? 'x-aaa\n' : 'x-bbb\n'),
+    'bd create': (a) => ok(a[2] === 'Loi dang nhap' ? 'x-aaa\n' : 'x-bbb\n'),
     'bd show x-aaa': ok(JSON.stringify([{ external_ref: 'https://github.com/o/new/issues/9' }])),
     'bd show x-bbb': ok(JSON.stringify([{}])),
   });
@@ -226,4 +228,46 @@ test('importIssues --comment: sync roi comment link moi len issue cu khi da co e
   assert.match(cm.args.at(-1), /issues\/9/);
   const sync = calls.find((c) => c.args[0] === 'github');
   assert.ok(sync.args.includes('--push-only'));
+});
+
+test('importIssues: tieu de bat dau bang - va noi dung nhieu dong an toan (--title, stdin)', () => {
+  const evil = [{ number: 3, title: '--rf "x" & calc', body: 'a\nb %PATH% ^', state: 'OPEN', url: 'https://github.com/o/old/issues/3', labels: [] }];
+  const { runner, calls } = mk({ 'gh issue list': ok(JSON.stringify(evil)), 'bd create': ok('x-ccc\n') });
+  importIssues('o/old', '/root', { runner });
+  const c = calls.find((x) => x.args[0] === 'create');
+  assert.equal(c.args[1], '--title');
+  assert.equal(c.args[2], '--rf "x" & calc');
+  assert.match(c.opts.input, /a\nb %PATH% \^/);
+});
+
+test('syncAll: file trao-doi vao bang phien ban nhung khong sua dong Phien ban va khong git add', async () => {
+  const root = repo();
+  fs.mkdirSync(path.join(root, 'trao-doi'));
+  fs.writeFileSync(path.join(root, 'trao-doi', 'x.md'), '# X\n');
+  const { runner, calls } = mk({ 'git diff --name-only': ok('docs/dich-vu.md\0') });
+  const r = await syncAll(root, deps(runner, { description: 'd', mediaStatus: async () => ({ pending: ['trao-doi/x.md'] }) }));
+  assert.equal(r.exitCode, 0, JSON.stringify(r.steps));
+  assert.equal(fs.readFileSync(path.join(root, 'trao-doi', 'x.md'), 'utf8'), '# X\n');
+  assert.match(fs.readFileSync(path.join(root, 'docs', 'phien-ban.md'), 'utf8'), /docs\/dich-vu\.md, trao-doi\/x\.md/);
+  assert.match(fs.readFileSync(path.join(root, 'docs', 'dich-vu.md'), 'utf8'), /Phiên bản: 1/);
+  const add = calls.find((c) => c.cmd === 'git' && c.args[0] === 'add');
+  assert.ok(!add.args.some((a) => a.startsWith('trao-doi')));
+});
+
+test('syncAll: commit loi sau khi len phien ban -> goi y commit tay', async () => {
+  const root = repo();
+  const { runner } = mk({ 'git diff --name-only': ok('docs/dich-vu.md\0'), 'git commit': bad('hook fail') });
+  const r = await syncAll(root, deps(runner, { description: 'd' }));
+  const c = r.steps.find((s) => s.name === 'commit');
+  assert.equal(c.ok, false);
+  assert.match(c.detail, /commit tay hoặc chạy lại sync/);
+});
+
+test('importIssues --comment: dat github.repository tu .innomation.json truoc khi sync', () => {
+  const root = repo();
+  const { runner, calls } = mk({ 'gh issue list': ok('[]') });
+  importIssues('o/old', root, { runner, comment: true });
+  const n = names(calls);
+  const set = n.findIndex((x) => x.startsWith('bd config set github.repository org/r'));
+  assert.ok(set > -1 && set < n.findIndex((x) => x.startsWith('bd github sync')));
 });

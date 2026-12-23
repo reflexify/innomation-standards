@@ -44,15 +44,15 @@ function setVersionLine(text, n) {
   return lines.join(eol);
 }
 
-export function bumpVersion(root, { files, description, date }) {
+export function bumpVersion(root, { files, description, date, listOnly = [] }) {
   const { file, text } = readLog(root);
   const lines = splitLines(text);
   const rows = tableRows(lines);
   const sep = lines.findIndex((l) => /^\|\s*:?-{3,}/.test(l));
   if (!rows.length && sep < 0) throw new Error(`${LOG} không có bảng phiên bản. Chạy \`innomation init --fill-missing\` hoặc sửa file.`);
-  const rels = files.map(posix);
+  const rels = [...files, ...listOnly].map(posix);
   const updates = [];
-  for (const rel of rels) {
+  for (const rel of files.map(posix)) {
     if (!/\.md$/i.test(rel)) continue;
     const abs = path.resolve(root, rel);
     if (!fs.existsSync(abs)) throw new Error(`Không thấy file ${rel} (tính từ thư mục dự án).`);
