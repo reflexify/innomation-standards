@@ -10,7 +10,7 @@ Dùng khi PM đã tạo repo (xem `/create-repo`). Quy ước task và đồng b
 ## Các bước
 
 1. Hỏi `owner/ten-repo` nếu chưa có. Kiểm tra `git status` sạch (commit hết việc đang làm dở, hỏi dev nếu có thay đổi lạ).
-2. **Ghi repo vào cấu hình dự án:** sửa `.innomation.json`, đặt `"repo": "<owner>/<ten-repo>"` (giữ nguyên các khoá khác).
+2. **Ghi repo vào cấu hình dự án:** sửa `.innomation.json`, đặt `"repo": "<owner>/<ten-repo>"` (giữ nguyên các khoá khác), rồi commit riêng file này (`git commit -m "chuan: noi repo <owner>/<ten-repo>" -- .innomation.json`) để lần push đầu đã có khoá `repo`.
 3. **Trình bày kế hoạch và chờ dev xác nhận rõ ràng** trước khi đẩy lên mạng: remote là gì, nhánh nào sẽ push, dữ liệu beads sẽ lên nhánh dữ liệu riêng của repo.
 4. Thêm remote và push lần đầu (không bao giờ `--force`):
 
@@ -28,6 +28,6 @@ Dùng khi PM đã tạo repo (xem `/create-repo`). Quy ước task và đồng b
 
    Lệnh này tự đặt `github.repository` cho beads theo `repo` trong `.innomation.json` (tương đương `bd config set github.repository <owner>/<ten-repo>`), đẩy beads bằng `bd dolt push`, đẩy lên GitHub Issues bằng `bd github sync --push-only` và đẩy tài liệu lên SharePoint. Nếu `bd dolt push` báo lỗi vì có thay đổi của người khác, dừng lại, bảo dev chạy `bd dolt pull` rồi thử lại.
 6. **Ghi số issue vào file plan:** với mỗi file plan trong `docs/superpowers/plans/` có mã beads, chạy `bd list` để lấy số issue GitHub của epic và từng việc con, ghi cạnh mã beads (dạng `bd-a3f8.1 (#12)`).
-7. Commit thay đổi ở file plan và `.innomation.json`, rồi hỏi dev có muốn push không. Trước khi push, chạy lại `innomation sync --message "..."` như skill `task-tracking` dặn.
+7. Commit thay đổi ở file plan, rồi hỏi dev có muốn push commit này không (lần push đầu ở bước 4 đã xong). Trước khi push, chạy lại `innomation sync --message "..."` như skill `task-tracking` dặn.
 
 Không in token hay nội dung `.env`. Mã GitHub do `innomation sync` tự lấy từ `gh auth token` cho đúng lệnh đó.

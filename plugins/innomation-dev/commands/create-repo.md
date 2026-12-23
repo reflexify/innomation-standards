@@ -9,7 +9,7 @@ Tên repo, org, topic và nhánh SharePoint theo `${CLAUDE_PLUGIN_ROOT}/core.md`
 
 ## Trước khi làm
 
-Hỏi (hoặc lấy từ tin nhắn dev gửi) tên repo, org, tên GitHub của dev, hai người hạ tầng và nhánh SharePoint. Kiểm tra từng thứ đã có chưa (`gh repo view <org>/<ten>`, `gh repo view --json repositoryTopics`, `media-sync ls`) để chỉ làm phần còn thiếu.
+Hỏi (hoặc lấy từ tin nhắn dev gửi) tên repo, org, tên GitHub của dev, hai người hạ tầng và nhánh SharePoint. Kiểm tra từng thứ đã có chưa (`gh repo view <org>/<ten>`, `gh repo view --json repositoryTopics`, `media-sync ls <nhanh-sharepoint>`) để chỉ làm phần còn thiếu.
 
 **Các việc dưới đây tác động ra ngoài máy này. Trình bày đúng kế hoạch (lệnh nào, repo nào, thêm ai, thư mục nào) và chờ PM xác nhận rõ ràng rồi mới chạy.**
 
