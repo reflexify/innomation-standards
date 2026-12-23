@@ -8,6 +8,7 @@ import { mergeGitignore } from './gitignore.mjs';
 import { installGitHooks } from './hooks.mjs';
 
 const TEMPLATES = fileURLToPath(new URL('../templates/', import.meta.url));
+export const README_MARKER = '<!-- innomation: chuan -->';
 export const STANDARD_DIRS = ['docs', 'trao-doi', 'infra', 'media'];
 
 export function standardIgnoreLines(standard = loadStandard()) {
@@ -49,15 +50,26 @@ export function scaffold(root, answers, { runner = run, onlyMissing = false } = 
 
   for (const d of STANDARD_DIRS) fs.mkdirSync(path.join(root, d), { recursive: true });
 
+  // Không bao giờ ghi đè file đã có (ví dụ README do agentflow-app init viết): bỏ qua và báo.
   const write = (rel, content) => {
     const file = path.join(root, rel);
-    if (onlyMissing && fs.existsSync(file)) { skipped.push(rel); return; }
+    if (fs.existsSync(file)) { skipped.push(rel); return; }
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, content);
     created.push(rel);
   };
 
-  write('README.md', fill(template('README.md'), vars));
+  // README đã có: khi dựng dự án mới thì thêm phần chuẩn vào cuối (một lần), giữ nguyên nội dung cũ; --fill-missing thì không đụng.
+  const readmeFile = path.join(root, 'README.md');
+  if (fs.existsSync(readmeFile)) {
+    const cur = fs.readFileSync(readmeFile, 'utf8');
+    if (onlyMissing || cur.includes(README_MARKER)) skipped.push('README.md');
+    else {
+      const body = fill(template('README.md'), vars).replace(/^# .*\r?\n/, `## Theo chuẩn Innomation\n\n${README_MARKER}\n`);
+      fs.writeFileSync(readmeFile, `${cur.replace(/\s*$/, '')}\n\n${body}`);
+      created.push('README.md');
+    }
+  } else write('README.md', fill(template('README.md'), vars));
   write('infra/dich-vu.md', template('dich-vu.md'));
   write('docs/phien-ban.md', fill(template('phien-ban.md'), vars));
   write('docs/media.md', template('media.md'));

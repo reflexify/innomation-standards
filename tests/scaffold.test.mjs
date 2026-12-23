@@ -84,3 +84,21 @@ test('scaffold: bd init loi -> throw tieng Viet', () => {
     assert.throws(() => scaffold(root, answers, { runner }), /bd init lỗi.*boom/s);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
+
+test('scaffold khong ghi de README da co, them phan chuan vao cuoi mot lan', async () => {
+  const { scaffold } = await import('../plugins/innomation-dev/lib/scaffold.mjs');
+  const fsx = await import('node:fs'); const osx = await import('node:os'); const px = await import('node:path');
+  const dir = fsx.mkdtempSync(px.join(osx.tmpdir(), 'scf-readme-'));
+  fsx.mkdirSync(px.join(dir, '.git')); fsx.mkdirSync(px.join(dir, '.beads'));
+  fsx.writeFileSync(px.join(dir, 'README.md'), '# App cua SDK\n\nNoi dung goc.\n');
+  fsx.writeFileSync(px.join(dir, 'CLAUDE.md'), '# SDK\n');
+  const runner = () => ({ code: 0, stdout: '', stderr: '' });
+  const answers = { khachHang: 'skhcn', duAn: 'bcvt', loai: 'agentflow', sharepoint: 'Customer/SKHCN/BCVT', haTang: ['a'] };
+  scaffold(dir, answers, { runner });
+  scaffold(dir, answers, { runner });
+  const r = fsx.readFileSync(px.join(dir, 'README.md'), 'utf8');
+  assert.ok(r.startsWith('# App cua SDK'));
+  assert.match(r, /Noi dung goc\./);
+  assert.equal(r.split('## Theo chuẩn Innomation').length, 2);
+  assert.match(r, /Customer\/SKHCN\/BCVT/);
+});
