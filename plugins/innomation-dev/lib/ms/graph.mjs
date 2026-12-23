@@ -5,6 +5,7 @@ export const CHUNK_SIZE = 10485760; // 10 MiB, bội của 320 KiB
 export const SMALL_LIMIT = 4194304; // 4 MiB
 const MAX_RETRIES = 3;
 const DEFAULT_RETRY_SECONDS = 5;
+const MAX_RETRY_SECONDS = 60;
 const COPY_POLL_MS = 2000;
 const COPY_MAX_POLLS = 150;
 const RETRY_STATUS = new Set([429, 503, 504]);
@@ -48,7 +49,7 @@ export function createGraph({
           throw new Error(`Microsoft Graph vẫn báo bận sau ${MAX_RETRIES} lần thử lại (mã ${res.status}, ${code}). Thử lại sau ít phút.`);
         }
         const secs = Number(res.headers.get('Retry-After'));
-        await sleep((Number.isFinite(secs) && secs > 0 ? secs : DEFAULT_RETRY_SECONDS) * 1000);
+        await sleep(Math.min(Number.isFinite(secs) && secs > 0 ? secs : DEFAULT_RETRY_SECONDS, MAX_RETRY_SECONDS) * 1000);
         continue;
       }
       throw new Error(`Microsoft Graph trả lỗi ${res.status} (${code}).`);

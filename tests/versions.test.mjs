@@ -143,3 +143,19 @@ test('CLI version bump / production', () => {
   assert.ok(read(root, 'docs/phien-ban.md').includes('production (v1)'));
   assert.match(read(root, 'docs/phien-ban.md'), /\| 2 \| \d{4}-\d{2}-\d{2} \| a\.md \| Sửa \|/);
 });
+
+test('bumpVersion: file co YAML frontmatter, khong H1 -> Phien ban sau frontmatter; lan hai cap nhat tai cho', () => {
+  const root = mkRoot();
+  write(root, 'a.md', '---\ntitle: x\n# ghi chu yaml\n---\nNoi dung\n');
+  bumpVersion(root, { files: ['a.md'], description: 'd', date: '2026-12-23' });
+  assert.equal(read(root, 'a.md'), '---\ntitle: x\n# ghi chu yaml\n---\nPhiên bản: 2\nNoi dung\n');
+  bumpVersion(root, { files: ['a.md'], description: 'd', date: '2026-12-23' });
+  assert.equal(read(root, 'a.md'), '---\ntitle: x\n# ghi chu yaml\n---\nPhiên bản: 3\nNoi dung\n');
+});
+
+test('bumpVersion: frontmatter va H1 -> Phien ban sau H1', () => {
+  const root = mkRoot();
+  write(root, 'a.md', '---\ntitle: x\n---\n# Tieu de\nNoi dung\n');
+  bumpVersion(root, { files: ['a.md'], description: 'd', date: '2026-12-23' });
+  assert.equal(read(root, 'a.md'), '---\ntitle: x\n---\n# Tieu de\nPhiên bản: 2\nNoi dung\n');
+});

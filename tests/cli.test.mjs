@@ -37,10 +37,13 @@ test('COMMANDS co sync, session-start, import-issues, hook', () => {
 
 test('hook la ten la -> ma 2; hook pre-push luon ma 0', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hk-'));
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'hkhome-'));
+  const env = { ...process.env, HOME: home, USERPROFILE: home };
   spawnSync('git', ['init', '-q'], { cwd: root });
-  assert.equal(spawnSync(process.execPath, [BIN, 'hook', 'la'], { cwd: root, encoding: 'utf8' }).status, 2);
-  assert.equal(spawnSync(process.execPath, [BIN, 'hook', 'pre-push'], { cwd: root, encoding: 'utf8' }).status, 0);
+  assert.equal(spawnSync(process.execPath, [BIN, 'hook', 'la'], { cwd: root, encoding: 'utf8', env }).status, 2);
+  assert.equal(spawnSync(process.execPath, [BIN, 'hook', 'pre-push'], { cwd: root, encoding: 'utf8', env }).status, 0);
   fs.rmSync(root, { recursive: true, force: true });
+  fs.rmSync(home, { recursive: true, force: true });
 });
 
 test('hook pre-commit chan file lon va chi cach sua; session-start luon ma 0', () => {
@@ -48,11 +51,15 @@ test('hook pre-commit chan file lon va chi cach sua; session-start luon ma 0', (
   spawnSync('git', ['init', '-q'], { cwd: root });
   fs.writeFileSync(path.join(root, 'big.bin'), Buffer.alloc(11 * 1024 * 1024));
   spawnSync('git', ['add', 'big.bin'], { cwd: root });
-  const r = spawnSync(process.execPath, [BIN, 'hook', 'pre-commit'], { cwd: root, encoding: 'utf8' });
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'hkhome-'));
+  const env = { ...process.env, HOME: home, USERPROFILE: home };
+  const r = spawnSync(process.execPath, [BIN, 'hook', 'pre-commit'], { cwd: root, encoding: 'utf8', env });
   assert.equal(r.status, 1);
   assert.match(r.stderr, /big\.bin/);
   assert.match(r.stderr, /media\//);
-  const s = spawnSync(process.execPath, [BIN, 'session-start'], { cwd: root, encoding: 'utf8', env: { ...process.env, HOME: root, USERPROFILE: root } });
+  const s = spawnSync(process.execPath, [BIN, 'session-start'], { cwd: root, encoding: 'utf8', env });
   assert.equal(s.status, 0);
+  assert.match(r.stderr, /trên 10 MB/);
   fs.rmSync(root, { recursive: true, force: true });
+  fs.rmSync(home, { recursive: true, force: true });
 });

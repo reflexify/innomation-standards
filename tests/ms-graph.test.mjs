@@ -224,6 +224,13 @@ test('429/503 doi Retry-After roi thu lai; qua 3 lan thi bao loi', async () => {
   assert.equal(b.sleeps.length, 3);
 });
 
+test('Retry-After lon hon 60 giay bi cat con 60 giay', async () => {
+  let n = 0;
+  const a = setup((c) => (c.url.includes('/children') ? (++n === 1 ? R(429, {}, { 'Retry-After': '3600' }) : R(200, { value: [] })) : R(500, {})));
+  await a.g.listChildren('x');
+  assert.deepEqual(a.sleeps, [60000]);
+});
+
 test('copyFolder: 202 + Location, poll khong gui Authorization den khi completed', async () => {
   let polls = 0;
   const { g, calls, sleeps } = setup((c) => {

@@ -61,3 +61,27 @@ test('sha1File tinh sha1 bang stream', async () => {
   fs.writeFileSync(f, 'hello');
   assert.equal(await sha1File(f), 'aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d');
 });
+
+test('saveState: rename bi EPERM thi thu lai toi da 3 lan roi thanh cong', () => {
+  const dir = tmp();
+  const file = path.join(dir, 'x', 's.json');
+  const orig = fs.renameSync;
+  let n = 0;
+  fs.renameSync = (a, b) => { n += 1; if (n < 3) { const e = new Error('perm'); e.code = 'EPERM'; throw e; } return orig(a, b); };
+  try { saveState(file, { a: 1 }); } finally { fs.renameSync = orig; }
+  assert.equal(n, 3);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), { a: 1 });
+});
+
+test('saveState: loi khac EPERM/EBUSY throw ngay, EPERM mai thi throw sau 3 lan', () => {
+  const dir = tmp();
+  const orig = fs.renameSync;
+  let n = 0;
+  fs.renameSync = () => { n += 1; const e = new Error('x'); e.code = 'EPERM'; throw e; };
+  try { assert.throws(() => saveState(path.join(dir, 's.json'), {}), /x/); } finally { fs.renameSync = orig; }
+  assert.equal(n, 3);
+  n = 0;
+  fs.renameSync = () => { n += 1; const e = new Error('y'); e.code = 'ENOENT'; throw e; };
+  try { assert.throws(() => saveState(path.join(dir, 's2.json'), {}), /y/); } finally { fs.renameSync = orig; }
+  assert.equal(n, 1);
+});

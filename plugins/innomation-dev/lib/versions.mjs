@@ -34,7 +34,13 @@ function setVersionLine(text, n) {
   const isVer = (l) => l !== undefined && /^Phiên bản:\s*\d+\s*$/.test(l);
   let h1 = -1;
   let fence = false;
-  for (let i = 0; i < lines.length; i++) {
+  // YAML frontmatter (--- ... ---) ở đầu file: dòng Phiên bản phải nằm sau nó, và `# ` trong YAML không phải H1.
+  let start = 0;
+  if (/^---\s*$/.test(lines[0] ?? '')) {
+    const end = lines.findIndex((l, i) => i > 0 && /^---\s*$/.test(l));
+    if (end > 0) { start = end + 1; h1 = end; }
+  }
+  for (let i = start; i < lines.length; i++) {
     if (/^\s{0,3}(```|~~~)/.test(lines[i])) { fence = !fence; continue; }
     if (!fence && /^# /.test(lines[i])) { h1 = i; break; }
   }

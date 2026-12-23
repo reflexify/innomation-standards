@@ -25,3 +25,12 @@ test('writeShims ghi de khi goi lan hai voi root khac', () => {
   assert.match(a, /\/c\/d\/bin\/innomation\.mjs/);
   assert.doesNotMatch(a, /\/a\/b/);
 });
+
+test('writeShims ghi them .cmd cho Windows goi node voi %*', () => {
+  const home = tmp();
+  writeShims('C:\\plug\\innomation-dev', home);
+  for (const n of ['innomation', 'media-sync']) {
+    const c = fs.readFileSync(path.join(home, '.innomation', 'bin', `${n}.cmd`), 'utf8');
+    assert.equal(c, `@echo off\r\nnode "C:/plug/innomation-dev/bin/${n}.mjs" %*\r\n`);
+  }
+});

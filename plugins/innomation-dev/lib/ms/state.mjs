@@ -26,7 +26,16 @@ export function saveState(file, state) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(state, null, 2) + '\n');
-  fs.renameSync(tmp, file);
+  // Windows: antivirus/indexer có thể giữ file vài trăm ms, rename báo EPERM/EBUSY.
+  for (let attempt = 1; ; attempt++) {
+    try { fs.renameSync(tmp, file); return; } catch (e) {
+      if (attempt >= 3 || !['EPERM', 'EBUSY'].includes(e.code)) {
+        try { fs.rmSync(tmp, { force: true }); } catch { /* bỏ qua */ }
+        throw e;
+      }
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50 * attempt);
+    }
+  }
 }
 
 export function isChanged(entry, stat, sha1Of) {
