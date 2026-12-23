@@ -190,8 +190,11 @@ nhãn trên GitHub.
   - đầu phiên làm việc: `bd dolt pull` (hook đầu phiên của plugin chạy cùng `bd prime`);
   - trước mỗi lần git push: `bd dolt push`, rồi `bd github sync --push-only`, rồi `media-sync push`;
   - không bật tự động push của beads, vì tài liệu beads cảnh báo nhiều người push cùng lúc có thể hỏng lịch sử dữ liệu.
-- **Hai người nhận cùng một việc** khi chưa đồng bộ: người push sau thấy lỗi gộp, Claude dừng lại, báo dev, và không bao giờ
-  push đè (`force`).
+- **Hai người nhận cùng một việc** khi chưa đồng bộ: beads **không** báo lỗi gộp. Người push sau bị `bd dolt push` từ chối
+  (`non-fast-forward`), phải `bd dolt pull`; lúc pull beads tự gộp kiểu "ghi sau thắng" (người nhận sau giữ việc, người nhận
+  trước mất quyền, chỉ có một dòng `Notice`). Vì vậy quy trình nhận việc là: `bd dolt pull`, `bd update --claim`, `bd dolt push`
+  ngay; nếu push bị từ chối thì pull rồi xem lại `assignee` bằng `bd show --json`, thấy người khác thì chọn việc khác. Claude
+  không bao giờ push đè (`force`). (Đã kiểm chứng ở `docs/ghi-chep/beads-thi-nghiem.md` mục 4.2.)
 - **Lên GitHub:** luôn dùng `--push-only`, không dùng sync hai chiều, vì GitHub chỉ để xem. Mã thông báo GitHub lấy từ đăng nhập
   `gh` có sẵn (`GITHUB_TOKEN` đặt tạm cho từng lệnh bằng `gh auth token`), không lưu vào cấu hình beads hay vào repo.
 - **Phiên bản beads** được ghim trong cấu hình plugin. Nâng phiên bản là việc của repo bộ chuẩn, có thử trước, vì bản mới có thể

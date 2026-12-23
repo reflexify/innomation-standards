@@ -7,6 +7,8 @@ argument-hint: "[--check]"
 
 Quy tắc chuẩn ở `${CLAUDE_PLUGIN_ROOT}/core.md`. Máy cần Git từ 2.56.1 trở lên (mục `git-version` trong báo cáo kiểm tra) và đường dẫn repo ngắn, dạng `C:\Projects\<khach-hang>\<du-an>`.
 
+**Máy mới clone repo đã chuẩn hoá** (repo đã có `.beads/` nhưng máy chưa có cơ sở dữ liệu beads, `bd list` báo `no beads database found`): chạy `bd bootstrap` một lần trước khi làm gì khác (lệnh này không xoá dữ liệu có sẵn), rồi mới `check`. Nếu `bd bootstrap` tạo cơ sở dữ liệu rỗng vì GitHub chưa có dữ liệu beads, dừng lại và báo dev thay vì tiếp tục.
+
 ## Bước 1: kiểm tra
 
 Chạy `node "${CLAUDE_PLUGIN_ROOT}/bin/innomation.mjs" check --json` và trình bày từng mục (`ok` hay lỗi, kèm chi tiết) bằng tiếng Việt dễ đọc.

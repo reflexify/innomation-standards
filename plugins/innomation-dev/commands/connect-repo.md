@@ -26,8 +26,8 @@ Dùng khi PM đã tạo repo (xem `/create-repo`). Quy ước task và đồng b
    node "${CLAUDE_PLUGIN_ROOT}/bin/innomation.mjs" sync --message "Nối repo chính thức"
    ```
 
-   Lệnh này tự đặt `github.repository` cho beads theo `repo` trong `.innomation.json` (tương đương `bd config set github.repository <owner>/<ten-repo>`), đẩy beads bằng `bd dolt push`, đẩy lên GitHub Issues bằng `bd github sync --push-only` và đẩy tài liệu lên SharePoint. Nếu `bd dolt push` báo lỗi vì có thay đổi của người khác, dừng lại, bảo dev chạy `bd dolt pull` rồi thử lại.
+   Lệnh này tự đặt `github.repository` cho beads theo `repo` trong `.innomation.json` (tương đương `bd config set github.repository <owner>/<ten-repo>`), **đặt Dolt remote `origin` cho beads** (`bd init` chạy từ lúc tạo dự án, khi chưa có `origin`, nên chưa có nơi đồng bộ; `innomation sync` và hook đầu phiên tự thêm `bd dolt remote add origin git+<url origin> --allow-git-origin` nếu thiếu), đẩy beads bằng `bd dolt push`, đẩy lên GitHub Issues bằng `bd github sync --push-only` và đẩy tài liệu lên SharePoint. Nếu `bd dolt push` bị từ chối vì có thay đổi của người khác (`rejected`), dừng lại, bảo dev chạy `bd dolt pull` rồi thử lại. Lỗi khác thì đọc nguyên văn thông báo của bd; không `--force`. Máy của dev thứ hai (đã clone repo này) không dùng lệnh này mà chạy `bd bootstrap` (xem sổ tay dev, mục "Tham gia dự án đã có").
 6. **Ghi số issue vào file plan:** với mỗi file plan trong `docs/superpowers/plans/` có mã beads, chạy `bd list` để lấy số issue GitHub của epic và từng việc con, ghi cạnh mã beads (dạng `bd-a3f8.1 (#12)`).
-7. Commit thay đổi ở file plan, rồi hỏi dev có muốn push commit này không (lần push đầu ở bước 4 đã xong). Trước khi push, chạy lại `innomation sync --message "..."` như skill `task-tracking` dặn.
+7. Commit thay đổi ở file plan, rồi hỏi dev có muốn push commit này không (lần push đầu ở bước 4 đã xong). Trước khi push, chạy lại `node "${CLAUDE_PLUGIN_ROOT}/bin/innomation.mjs" sync --message "..."` như skill `task-tracking` dặn.
 
 Không in token hay nội dung `.env`. Mã GitHub do `innomation sync` tự lấy từ `gh auth token` cho đúng lệnh đó.

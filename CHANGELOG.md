@@ -13,6 +13,9 @@
 - Lệnh slash `/new-project`, `/create-repo`, `/connect-repo`, `/adopt-standard [--check]`.
 - Skill `task-tracking` (beads và GitHub Issues) và `project-docs` (đặt file, phiên bản tài liệu).
 - Hook `SessionStart` ghi shim vào `~/.innomation/bin/`, kéo beads.
-- Git hook pre-commit (chặn file lớn) và pre-push (chỉ in nhắc chạy `innomation sync`, không bao giờ trả lỗi).
+- Git hook pre-commit (chặn file lớn) và pre-push (chỉ in nhắc chạy `media-sync push` khi còn file chưa lên SharePoint, không bao giờ trả lỗi; hook cũ của repo được giữ và vẫn quyết định kết quả). Hook cài đúng chỗ trong git worktree; `check` cảnh báo khi `core.hooksPath` làm hook không chạy.
+- Beads: tự đặt Dolt remote `origin` (`git+<url origin>`) khi nối repo, nhắc `bd bootstrap` trên bản clone mới, chỉ gợi ý `bd dolt pull` khi push bị từ chối.
+- Shim `.cmd` cho Windows; cảnh báo đường dẫn dự án dài hơn 60 ký tự.
+- SharePoint không bao giờ nhận `.env`, khoá riêng (`*.pem`, `*.key`, `id_*`...), `*.kdbx`, `.beads/`.
 - `core.md`, `config/chuan.json` và các mẫu thư mục.
 - Tài liệu: sổ tay dev, hướng dẫn PM, ghi chép thí nghiệm beads, spec và plan.

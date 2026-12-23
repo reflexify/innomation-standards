@@ -17,9 +17,21 @@ lên, tài khoản GitHub trong tổ chức, Claude Code.
    /plugin install innomation-dev@innomation
    ```
 
-4. Đăng nhập SharePoint lần đầu: `media-sync login`. Làm theo mã thiết bị (device code) hiện trên màn hình. Nếu tổ chức chặn
-   device code, dùng `media-sync login --browser`. Chưa có quyền ghi vào thư viện thì nhờ PM cấp.
-5. Mở phiên Claude Code đầu tiên: hook đầu phiên tự ghi các lệnh `innomation` và `media-sync` vào `~/.innomation/bin/`.
+4. Mở một phiên Claude Code bất kỳ (trong thư mục dự án nào cũng được). Hook đầu phiên tự ghi các lệnh `innomation` và
+   `media-sync` vào `~/.innomation/bin/` (gồm cả bản `.cmd` cho Windows). Chưa làm bước này thì chưa có lệnh để đăng nhập.
+5. Cho phép gõ `innomation` và `media-sync` trong PowerShell/cmd bằng cách thêm thư mục đó vào PATH của người dùng (chạy một
+   lần trong PowerShell; chạy lại không bị thêm trùng), rồi **mở lại cửa sổ terminal**:
+
+   ```powershell
+   $d = "$env:USERPROFILE\.innomation\bin"; $p = [Environment]::GetEnvironmentVariable('Path','User'); if (($p -split ';') -notcontains $d) { [Environment]::SetEnvironmentVariable('Path', ("$p".TrimEnd(';') + ';' + $d), 'User') }
+   ```
+
+   Không muốn sửa PATH thì gọi trực tiếp: trong Git Bash `~/.innomation/bin/media-sync login`, hoặc trong terminal nào cũng được
+   `node "<đường dẫn plugin>/bin/media-sync.mjs" login` (đường dẫn plugin là thư mục `innomation-dev` mà Claude Code đã cài, xem
+   trong `~/.innomation/bin/media-sync`).
+6. Đăng nhập SharePoint lần đầu, **tự chạy trong terminal của bạn** (không nhờ Claude chạy, vì Claude không hiển thị được mã
+   thiết bị trực tiếp): `media-sync login`. Làm theo mã thiết bị (device code) hiện trên màn hình. Nếu tổ chức chặn device code,
+   dùng `media-sync login --browser`. Chưa có quyền ghi vào thư viện thì nhờ PM cấp.
 
 **Đường dẫn dự án phải ngắn:** `C:\Projects\<khach-hang>\<du-an>` (tên thường, không dấu). Đường dẫn dài làm git và beads
 (`bd dolt push`) lỗi trên Windows.
@@ -30,14 +42,14 @@ lên, tài khoản GitHub trong tổ chức, Claude Code.
 |---|---|---|
 | Mở phiên | "Hôm nay làm gì tiếp?" | Kéo beads, chạy `bd ready`, gợi ý việc con của epic đang dở |
 | Lập kế hoạch | "Lập plan cho tính năng X" | Viết plan; mỗi feature là một epic, mỗi task là một việc trong beads |
-| Bắt đầu task | "Làm task bd-a3f8.1" | `bd update --claim`; nếu đã có người nhận thì dừng và hỏi bạn |
+| Bắt đầu task | "Làm task bd-a3f8.1" | `bd dolt pull`, `bd update --claim`, `bd dolt push` ngay; thấy người khác đã nhận thì dừng và hỏi bạn |
 | Xong task | "Xong task này, đã test" | `bd close` kèm lý do (làm gì, commit nào) |
 | Ý tưởng, việc phát sinh | "Ghi ý tưởng: thêm xuất báo cáo PDF" | Tạo task nhãn `y-tuong`, trạng thái `deferred` |
 | Nhận file khách gửi | "Có file báo giá khách gửi, cất giúp" | Đặt vào `trao-doi/` (chỉ SharePoint, không lên git) |
 | Push | "Push giúp tôi" | Chạy `innomation sync --message "..."` trước, rồi `git push` |
 
 Lệnh `innomation sync --message "<mô tả>"` làm một mạch: ghi phiên bản tài liệu (`docs/phien-ban.md`), đẩy file lên SharePoint,
-`bd dolt push`, đẩy beads lên GitHub Issues. Bạn không cần gõ tay; Claude chạy theo skill `task-tracking`. Chỉ sau khi nó
+`bd dolt push` (lần đầu tự đặt Dolt remote `origin` cho beads theo remote git), đẩy beads lên GitHub Issues. Bạn không cần gõ tay; Claude chạy theo skill `task-tracking`. Chỉ sau khi nó
 thành công mới `git push`. Task ghi ở beads, không ghi vào file markdown.
 
 Đã triển khai production thì nói "đánh dấu production".
@@ -65,11 +77,25 @@ Chi tiết ở `core.md` mục 1 đến 3.
 2. `/adopt-standard`: tạo nhánh `chore/adopt-standard`, bổ sung phần thiếu, giữ nguyên cái đã có, mở PR (chờ bạn xác nhận
    trước khi push). Claude không merge PR.
 
+**Tham gia dự án đã có (dev thứ hai trở đi)**
+
+1. Cài máy theo mục 1 (một lần), clone repo vào đường dẫn ngắn `C:\Projects\<khach-hang>\<du-an>`.
+2. Mở Claude Code trong thư mục repo. Nếu hook đầu phiên nhắc "chưa có cơ sở dữ liệu beads" thì chạy `bd bootstrap` (một lần
+   cho mỗi bản clone; lệnh này không xoá dữ liệu có sẵn). Nó lấy toàn bộ task từ nhánh dữ liệu beads của repo GitHub. Chạy
+   `bd list` để kiểm tra thấy task của dự án.
+3. Nếu `bd bootstrap` báo "Created fresh database" (cơ sở dữ liệu rỗng, vì chưa ai push beads lên GitHub), **dừng lại** và hỏi
+   người nối repo (`/connect-repo`) đẩy beads trước; sau đó xoá `.beads/embeddeddolt` rồi bootstrap lại. Cơ sở dữ liệu rỗng
+   riêng sẽ không gộp được với dữ liệu thật.
+4. Git hook (pre-commit, pre-push) không đi theo repo: chạy `innomation check`, thiếu hook thì `innomation init --fill-missing`
+   (với `--customer`, `--project`, `--type`, `--sharepoint` như `/adopt-standard` hỏi).
+
 ## 4. Khi gặp lỗi
 
 | Hiện tượng | Cách xử lý |
 |---|---|
-| `bd dolt push` bị từ chối (người khác vừa đẩy) | Chạy `bd dolt pull`, rồi thử lại. **Không bao giờ `--force`.** Hai người nhận cùng một việc cũng gây lỗi này: báo nhau, đừng tự quyết |
+| `bd dolt push` bị từ chối (`rejected`, người khác vừa đẩy) | Chạy `bd dolt pull`, rồi thử lại. **Không bao giờ `--force`.** Hai người nhận cùng một việc không báo lỗi: beads gộp im lặng, người nhận sau giữ việc; sau khi pull hãy xem lại `bd show <ma> --json` (trường `assignee`) và báo nhau |
+| "chưa có cơ sở dữ liệu beads" / `no beads database found` | Bản clone mới: chạy `bd bootstrap` (xem "Tham gia dự án đã có") |
+| `innomation check` báo `git-hooks-path` | `git config core.hooksPath` đang trỏ chỗ khác (ví dụ `.beads/hooks`) nên hook chuẩn không chạy: `git config --unset core.hooksPath` |
 | `bd dolt push` lỗi đường dẫn quá dài | Dời dự án về đường dẫn ngắn `C:\Projects\<khach-hang>\<du-an>` |
 | SharePoint báo 403 | Bạn chưa có quyền ghi vào thư viện: nhờ PM cấp |
 | "Chạy lại: media-sync login" | Token hết hạn: chạy `media-sync login` |
