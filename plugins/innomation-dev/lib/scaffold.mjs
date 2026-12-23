@@ -12,7 +12,7 @@ export const README_MARKER = '<!-- innomation: chuan -->';
 export const STANDARD_DIRS = ['docs', 'trao-doi', 'infra', 'media'];
 
 export function standardIgnoreLines(standard = loadStandard()) {
-  return ['trao-doi/', 'media/', ...standard.duoiFile.map((e) => `*.${e}`)];
+  return ['trao-doi/', 'media/', '.beads.gate.lock', ...standard.duoiFile.map((e) => `*.${e}`)];
 }
 
 function template(name) {

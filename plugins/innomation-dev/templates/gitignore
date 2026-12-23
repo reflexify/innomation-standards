@@ -1,6 +1,7 @@
 # Chặn khỏi git, file này chỉ nằm trên SharePoint (xem core.md của plugin innomation-dev)
 trao-doi/
 media/
+.beads.gate.lock
 *.mp4
 *.mov
 *.avi
