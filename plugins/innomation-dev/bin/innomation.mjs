@@ -6,6 +6,7 @@ import { loadStandard } from '../lib/config.mjs';
 import { scaffold } from '../lib/scaffold.mjs';
 import { checkProject } from '../lib/check.mjs';
 import { ensureLabels } from '../lib/labels.mjs';
+import { bumpVersion, markProduction } from '../lib/versions.mjs';
 
 export const USAGE = `Cách dùng: innomation <lệnh> [tuỳ chọn]
 
@@ -14,6 +15,10 @@ export const USAGE = `Cách dùng: innomation <lệnh> [tuỳ chọn]
                       Dựng dự án theo chuẩn trong thư mục hiện tại
   check [--json]      Kiểm tra dự án có đúng chuẩn không
   labels <owner/repo> Tạo 11 nhãn chuẩn trên repo GitHub
+  version bump --message <nội dung> --file <a> [--file <b>...]
+                      Lên phiên bản tài liệu, ghi vào docs/phien-ban.md
+  version production [--tag <t>]
+                      Đánh dấu production cho phiên bản mới nhất
 `;
 
 function fail(msg) {
@@ -72,7 +77,40 @@ function labels(argv) {
   }
 }
 
-export const COMMANDS = { init, check, labels };
+function today() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+function version(argv) {
+  const [sub, ...rest] = argv;
+  if (sub !== 'bump' && sub !== 'production') return fail(`Cần version bump hoặc version production\n\n${USAGE}`);
+  let v;
+  try {
+    ({ values: v } = parseArgs({
+      args: rest,
+      options: { message: { type: 'string' }, file: { type: 'string', multiple: true }, tag: { type: 'string' } },
+    }));
+  } catch (e) { return fail(e.message); }
+  try {
+    if (sub === 'bump') {
+      if (!v.message) return fail(`Thiếu --message\n\n${USAGE}`);
+      if (!v.file?.length) return fail(`Cần ít nhất một --file\n\n${USAGE}`);
+      const n = bumpVersion(process.cwd(), { files: v.file, description: v.message, date: today() });
+      process.stdout.write(`Đã lên phiên bản ${n}.\n`);
+    } else {
+      const n = markProduction(process.cwd(), { tag: v.tag });
+      process.stdout.write(`Đã đánh dấu production cho phiên bản ${n}.\n`);
+    }
+    return 0;
+  } catch (e) {
+    process.stderr.write(`${e.message}\n`);
+    return 1;
+  }
+}
+
+export const COMMANDS = { init, check, labels, version };
 
 export function main(argv) {
   const [name, ...rest] = argv;
