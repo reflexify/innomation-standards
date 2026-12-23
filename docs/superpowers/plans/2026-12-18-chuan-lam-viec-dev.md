@@ -139,7 +139,7 @@ git commit -m "docs: ghi ket qua thi nghiem beads voi GitHub"
     dùng `spawnSync`, `shell: true` chỉ khi `process.platform === 'win32'` và `cmd` là `bd` (npm cài `bd.cmd`); không bao giờ
     ném lỗi vì mã thoát khác 0.
 
-- [ ] **Step 1: Gắn tag giữ bản portal** (mục 9 của spec): `git tag portal-agentflow-v1 feat/project-portal`. Không push.
+- [ ] **Step 1:** (bỏ)
 - [ ] **Step 2: Viết test.** `tests/config.test.mjs`: `loadStandard()` trả `beads.phienBan === '1.4.0'`, `gioiHanMB === 10`,
   `duoiFile` đúng 21 phần tử theo Global Constraints, `nhan.map(n => n.name)` đúng 11 nhãn theo thứ tự Global Constraints;
   `saveProject` rồi `loadProject` trên thư mục tạm trả lại đúng object; `loadProject` trên thư mục không có file trả `null`.
@@ -147,7 +147,7 @@ git commit -m "docs: ghi ket qua thi nghiem beads voi GitHub"
   `plugin.json` có `name` và `version`.
 - [ ] **Step 3: Chạy `npm test`**, mong đợi FAIL vì chưa có file.
 - [ ] **Step 4: Tạo các file.** `package.json`: `{"name":"innomation-chuan","private":true,"type":"module","scripts":{"test":"node --test tests/"},"engines":{"node":">=20"}}`.
-  `.gitignore`: `node_modules/`, `package/`, `.agentflow/`. `marketplace.json`: tên `innomation`. Nhãn trong `chuan.json` kèm
+  `.gitignore`: `node_modules/`. `marketplace.json`: tên `innomation`. Nhãn trong `chuan.json` kèm
   màu và mô tả tiếng Việt (ví dụ `y-tuong`: "Ý tưởng, để sau"). Viết `config.mjs`, `run.mjs`.
 - [ ] **Step 5: Chạy `npm test`**, mong đợi PASS.
 - [ ] **Step 6: Commit** `git commit -m "chuan: khung marketplace, plugin va cau hinh"`.

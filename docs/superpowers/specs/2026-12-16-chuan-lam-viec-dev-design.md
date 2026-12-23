@@ -1,12 +1,10 @@
 # Chuẩn làm việc cho dev: thư mục, task trên GitHub Issues, tài liệu lên SharePoint
 
-Ngày 16/12/2026, cập nhật 18/12/2026 theo buổi làm việc với anh Thịnh (senior) và anh Nha, và quyết định dùng beads. Trạng thái: chờ duyệt. Thay
-cho thiết kế portal AgentFlow (đã gỡ khỏi repo, xem tag `portal-agentflow-v1`).
+Ngày 16/12/2026, cập nhật 18/12/2026 theo buổi làm việc với anh Thịnh (senior) và anh Nha, và quyết định dùng beads. Trạng thái: chờ duyệt.
 
 ## 1. Vì sao làm lại
 
-Bản portal AgentFlow (tiến độ trong `docs/status.json`, đồng bộ vào app, hỏi đáp trên tài liệu) đã làm xong và demo trên
-sandbox ngày 16/12. Cuộc họp daily cùng ngày không chọn hướng đó. Các anh senior góp ý như sau.
+Cuộc họp daily ngày 16/12 chốt hướng chuẩn hoá cách làm việc. Các anh senior góp ý như sau.
 
 - **Chuẩn hoá trước, tổng hợp sau** (anh Thịnh): "mỗi người phải chuẩn đã rồi thì cái tổng hợp mới chuẩn". Mọi dự án theo
   cùng một cấu trúc thư mục **khách hàng → dự án**, chứa code, tài liệu, nháp và video.
@@ -359,8 +357,6 @@ Một plugin Claude Code (tên tạm `innomation-dev`), dev cài một lần, c�
    - `bd init`, rồi module chưa xong thành epic, chức năng chưa xong thành việc con trong beads; phần đã xong không tạo;
    - các điểm ghi **MỞ** trong tài liệu quyết định thành việc có nhãn `y-tuong`;
    - Claude in danh sách trước, **PM duyệt rồi mới tạo**; sau đó `bd dolt push` và `bd github sync --push-only`.
-6. **Các PR `chore/status-json` của bản portal** (HRM #17, Procurement #3, PL #47, XGA #1) đã được đóng kèm comment và xoá
-   nhánh ngày 18/12/2026.
 
 ### 8.3 Kiểm tra chuẩn
 
@@ -368,13 +364,11 @@ Một plugin Claude Code (tên tạm `innomation-dev`), dev cài một lần, c�
 - **Sổ tay dev** (`docs/so-tay-dev.md` trong repo này): cài Claude Code, plugin và beads, đăng nhập `gh` và `media-sync`, cách làm việc
   hằng ngày, kèm ví dụ câu nói với Claude. Viết cho người mới vào đọc 10 phút là làm được.
 
-## 9. Repo này và bản portal cũ
+## 9. Repo này
 
 - Repo `Projects-Manager` trở thành nơi chứa bộ chuẩn: plugin (cũng là marketplace để cài), mã `media-sync`, mẫu thư mục,
   sổ tay, hướng dẫn PM đăng ký ứng dụng. Đẩy lên GitHub thành một repo private của org.
-- Bản portal AgentFlow chỉ còn giữ ở tag `portal-agentflow-v1` (máy PM, chưa push), không merge; nhánh `feat/project-portal` đã xoá. Công việc
-  mới bắt đầu từ `master` trên nhánh mới. Có thể dùng lại một phần ý tưởng (skill nhắc Claude cập nhật khi xong việc), nhưng
-  không dùng lại code.
+- `master` là nhánh chính và duy nhất.
 
 ## 10. Triển khai
 
