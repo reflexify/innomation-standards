@@ -32,7 +32,7 @@ Bạn cần quyền quản trị tenant (Application Administrator hoặc Global
 3. Bấm **Grant admin consent for <tên tenant>** và xác nhận. Cột **Status** của hai quyền phải hiện dấu tích xanh.
 
 Quyền là loại delegated: công cụ chỉ ghi được những nơi mà chính dev đăng nhập có quyền. Vì vậy hãy cấp cho mỗi dev
-quyền **Edit** trên thư viện tài liệu của site SharePoint. Nếu thiếu, `media-sync push` báo "Bạn chưa có quyền ghi vào
+quyền **Contribute** trên thư viện `Du-an` (cách làm ở phần 3.1). Nếu thiếu, `media-sync push` báo "Bạn chưa có quyền ghi vào
 thư viện, nhờ PM cấp".
 
 ### 1.4. Điền cấu hình vào repo
@@ -150,8 +150,8 @@ Thư viện tài liệu mới thường đã bật sẵn, nhưng hãy kiểm tra
 2. Bấm **Versioning settings**.
 3. **Create a version each time you edit a file in this library**: chọn **Create major versions**.
 4. **Require content approval** để **No**. **Require Check Out** để **No** (nếu bật, `media-sync` không tải lên được).
-5. Phần giới hạn số phiên bản (**Keep the following number of major versions**): để trống nghĩa là giữ không giới hạn, hoặc
-   đặt số lớn như `500`. Bấm **OK**.
+5. Phần giới hạn số phiên bản (**Keep the following number of major versions**): bỏ chọn ô giới hạn này để giữ
+   không giới hạn, hoặc đặt số lớn như `500`. Bấm **OK**.
 
 SharePoint giữ bản cũ mỗi khi `media-sync push` tải bản mới lên cùng đường dẫn. Đó là lưới an toàn khi hai dev đẩy cùng một
 file, hoặc khi ai đó xoá nhầm (thùng rác của site giữ file đã xoá 93 ngày).
@@ -165,7 +165,8 @@ Nên dùng nhóm (group) thay vì cấp quyền cho từng người, để thêm
 1. Mở site, bấm **Settings** > **Site permissions** > **Advanced permissions settings**. Trang cài đặt quyền cổ điển
    mở ra.
 2. Bấm **Create Group** (trong thanh công cụ **Permissions**). **Name**: `Dev Innomation`. Chọn người sở hữu là bạn.
-   Ở phần **Give Group Permission to this Site**, chọn **Contribute**. Bấm **Create**. Rồi thêm các dev vào nhóm bằng
+   Ở phần **Give Group Permission to this Site**, bỏ chọn mọi quyền (hoặc chỉ chọn **Read** nếu giao diện bắt buộc phải chọn).
+   Không cấp Contribute trên cả site, vì quyền Contribute chỉ cấp ở cấp thư viện ở bước 3 bên dưới. Bấm **Create**. Rồi thêm các dev vào nhóm bằng
    **New** > **Add Users to this Group**.
 3. Để cấp quyền riêng cho thư viện `Du-an`: mở thư viện, bấm **Settings** > **Library settings** > **Permissions for this
    document library**. Nếu thư viện đang kế thừa quyền của site, bấm **Stop Inheriting Permissions**. Bấm **Grant
@@ -175,19 +176,24 @@ Nên dùng nhóm (group) thay vì cấp quyền cho từng người, để thêm
 Quyền Contribute gồm cả xoá. Công cụ `media-sync` không bao giờ gửi lệnh xoá, và thùng rác cùng lịch sử phiên bản là lưới
 an toàn.
 
+Người trong nhóm dự án hay nhóm hạ tầng (phần 3.3) cũng phải nằm trong nhóm `Dev Innomation`, hoặc được cấp ít nhất **Read**
+trên thư viện `Du-an`. Nếu không, họ không đi qua được các thư mục cha (`Customer`, `TATC`...) và `media-sync` tra đường dẫn
+sẽ lỗi.
+
 Quyền này phải khớp với phần 1.3: mỗi dev cần quyền ghi trên thư viện thì `media-sync push` mới chạy được.
 
 ### 3.2. Tạo nhóm hạ tầng
 
 1. Quay lại **Advanced permissions settings** > **Create Group**.
-2. **Name**: `Ha tang Innomation`. Quyền trên site: chọn **Read** là đủ, vì quyền ghi vào từng `infra/` được cấp riêng
-   ở bước 3.3.
+2. **Name**: `Ha tang Innomation`. Ở phần quyền trên site, bỏ chọn mọi quyền (hoặc chỉ **Read** nếu bắt buộc), vì quyền ghi vào
+   từng `infra/` được cấp riêng ở bước 3.3.
 3. Thêm người phụ trách hạ tầng vào nhóm (người có tên trong `haTang` của `.innomation.json` và `CODEOWNERS`).
 
 ### 3.3. Tách quyền cho thư mục `infra/` của từng dự án
 
 Làm một lần cho mỗi dự án, bằng tài khoản PM, sau khi thư mục `infra/` đã có. Chuẩn bị trước một **nhóm dự án** (ví dụ
-`Du an TATC-XGA`) gồm những dev làm dự án đó. Tạo nhóm giống bước 3.1.
+`Du an TATC-XGA`) gồm những dev làm dự án đó. Tạo nhóm giống bước 3.1, cũng không cấp quyền trên site; quyền Contribute
+chỉ cấp trên `infra/` ở bước 5 dưới đây.
 
 Ví dụ với `Customer/TATC/XGA/infra`:
 
@@ -213,7 +219,9 @@ Những người này chỉ đọc, và gửi file vào qua một link riêng, k
 
 ### 4.1. Quyền Read trên thư mục khách hàng
 
-Nếu Tuấn và Linh không có tài khoản trong tenant, họ là người ngoài tổ chức. Dùng tài khoản công ty của họ nếu có.
+Nếu Tuấn và Linh không có tài khoản trong tenant, họ phải được mời làm khách (guest). Việc này cần tenant cho phép chia sẻ
+với khách bên ngoài (SharePoint admin center > **Policies** > **Sharing**, mức **New and existing guests** trở lên, và site
+cũng không chặn). Đây là điều kiện khác với link Anyone ở phần 4.2. Nếu họ đã có tài khoản trong tenant thì không cần mời.
 
 1. Trong thư viện `Du-an`, vào `Customer`. Bấm dấu ba chấm cạnh thư mục `LOF` > **Manage access**.
 2. Bấm dấu ba chấm (**...**) > **Advanced** > **Stop Inheriting Permissions** > **OK**, giống bước 3.3. Giữ nhóm `Dev
@@ -228,9 +236,9 @@ họ sẽ đọc được cả thư viện).
 
 Link này cho phép gửi file vào mà không xem hay sửa được file đã có.
 
-1. Chọn thư mục đích nhận file (ví dụ tạo thêm `Customer/LOF/trao-doi-nhan`; hoặc dùng `trao-doi/` của dự án). Bấm dấu ba
-   chấm > **Manage access** hoặc chọn thư mục rồi bấm **Request files** trên thanh lệnh (tên nút có thể khác một chút
-   theo phiên bản).
+1. Chọn thư mục nhận file, nên dùng `trao-doi/` của dự án (ví dụ `Customer/LOF/<du-an>/trao-doi`) vì đã có trong cây chuẩn.
+   Chọn thư mục đó, bấm **Request files** trên thanh lệnh (hoặc dấu ba chấm **...** > **Request files**). Tên nút có thể khác
+   một chút theo phiên bản.
 2. Đặt tên cho yêu cầu, bấm **Next**, rồi nhập email Tuấn và Linh, hoặc bấm **Copy link** để gửi cho họ.
 3. Bấm **Send**.
 
@@ -242,9 +250,20 @@ Anyone ở cấp tenant và ở cấp site. Kiểm tra:
 - **Site**: trong SharePoint admin center > **Sites** > **Active sites**, chọn site > **Policies** (hoặc **Settings** >
   **Sharing**), mức của site phải cho phép Anyone.
 
-Nếu thấy không bật được, không có tính năng này, và đó là quyết định của quản trị tenant, không phải lỗi cấu hình của
-bạn. Khi đó cách thay thế: cấp cho Tuấn và Linh quyền **Contribute** trên một thư mục nhận file riêng (ví dụ
-`Customer/LOF/trao-doi-nhan`), thay vì Anyone link, và vẫn để **Read** trên phần còn lại.
+Nếu không bật được, không có tính năng này; đó là quyết định của quản trị tenant, không phải lỗi cấu hình của bạn. Hãy nhờ
+quản trị viên bật, hoặc dùng cách thay thế dưới đây.
+
+**Cách thay thế: thư mục nhận file riêng.** Cách này **thêm một thư mục ngoài cây chuẩn ở spec 7.1**, nên chỉ dùng khi
+không có Request files:
+
+1. Tạo thư mục `nhan-file` trong thư mục dự án (ví dụ `Customer/LOF/<du-an>/nhan-file`).
+2. Mở **Manage access** > **...** > **Advanced** > **Stop Inheriting Permissions** > **OK** (thư mục đang kế thừa quyền Read
+   từ `LOF`).
+3. **Grant Permissions** cho Tuấn và Linh với quyền **Contribute**, bấm **Share**.
+
+Rủi ro: Contribute cho phép sửa và xoá cả file đã có trong thư mục đó, khác với Request files (không sửa được file có sẵn).
+Vì vậy chỉ để thư mục này nhận file mới, không để file khác vào, và chuyển file đã nhận sang `trao-doi/` sau khi nhận. Lịch sử phiên bản
+và thùng rác vẫn là lưới an toàn.
 
 ## Phần 5: Đưa bộ chuẩn lên GitHub và cài plugin
 
@@ -259,15 +278,15 @@ Không bao giờ ghi token, mật khẩu hay nội dung `.env` vào repo.
 
 ### 5.2. Đẩy repo này lên GitHub (private)
 
-Tạo repo trong tổ chức bạn chọn (ví dụ `<org>/innomation-standards`; tên repo do bạn đặt). Tạo ở chế độ **Private**, không thêm
-README hay license từ GitHub. Rồi, từ thư mục repo này:
+Lệnh dưới đây tạo repo private trong tổ chức bạn chọn (tên repo do bạn đặt, ví dụ `innomation-standards`), đặt remote `origin`
+và đẩy nhánh đang đứng. Chạy từ thư mục repo này, chỉ sau khi bạn đã quyết định:
 
 ```
 gh repo create <org>/<repo> --private --source . --remote origin --push
 ```
 
-Dùng `--push` này chỉ khi bạn chắc chắn. Nếu muốn làm từng bước: tạo repo rỗng bằng `gh repo create <org>/<repo> --private`, rồi
-`git remote add origin <url>` và `git push -u origin main`. Không dùng `--force`.
+Nhánh được đẩy là nhánh hiện tại. Plugin cài từ nhánh mặc định của repo, nên hãy gộp công việc vào `main` và chạy lệnh khi
+đang ở `main`. Nếu nhánh mặc định của repo khác `main`, dùng tên đó. Không dùng `--force`.
 
 ### 5.3. Dev cài plugin
 
