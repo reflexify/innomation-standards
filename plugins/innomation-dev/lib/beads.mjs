@@ -30,7 +30,8 @@ export function doltUrlFromOrigin(url) {
   if (u.startsWith('git+')) return u;
   const scp = /^([\w.-]+@)([\w.-]+):(?!\/\/)(.+)$/.exec(u);
   if (scp) return `git+ssh://${scp[1]}${scp[2]}/${scp[3]}`;
-  return `git+${u}`;
+  // Không chép user:token trong URL https của origin sang cấu hình beads; git tự lấy quyền qua credential helper.
+  return `git+${u.replace(/^(https?:\/\/)[^/@]+@/i, '$1')}`;
 }
 
 export function githubEnv({ runner = run } = {}) {

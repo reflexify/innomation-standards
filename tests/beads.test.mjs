@@ -344,3 +344,10 @@ test('sessionStart: bd dolt pull bao no beads database found -> nhac bd bootstra
   const { runner } = mk({ 'git --version': ok('git version 2.56.1.windows.2\n'), 'bd dolt pull': bad('Error: no beads database found') });
   assert.match(sessionStart(root, { runner, pluginRoot: '/p', home }), /bd bootstrap/);
 });
+
+test('doltUrlFromOrigin: bo user:token trong URL https', async () => {
+  const { doltUrlFromOrigin } = await import('../plugins/innomation-dev/lib/beads.mjs');
+  assert.equal(doltUrlFromOrigin('https://user:ghp_abc@github.com/o/r.git'), 'git+https://github.com/o/r.git');
+  assert.equal(doltUrlFromOrigin('https://github.com/o/r.git'), 'git+https://github.com/o/r.git');
+  assert.equal(doltUrlFromOrigin('git@github.com:o/r.git'), 'git+ssh://git@github.com/o/r.git');
+});
