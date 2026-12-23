@@ -14,10 +14,10 @@
     { "name": "ha-tang", "color": "0052cc", "description": "Việc hạ tầng, cần quyền hạ tầng" }
   ],
   "sharepoint": {
-    "tenantId": "",
-    "clientId": "",
-    "siteUrl": "",
-    "thuVien": "Du-an",
+    "tenantId": "4c4da42f-e880-40c1-8857-235feb0ee0d0",
+    "clientId": "4eeeb507-be2c-4dc7-8207-591216e9d213",
+    "siteUrl": "https://teraboxcomvn.sharepoint.com/sites/innomation",
+    "thuVien": "Projects",
     "dangNhapMacDinh": "device-code"
   },
   "beads": { "phienBan": "1.4.0" },
