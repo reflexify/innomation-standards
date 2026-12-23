@@ -44,7 +44,7 @@ thành công mới `git push`. Task ghi ở beads, không ghi vào file markdown
 
 ### Cái gì ở đâu
 
-- **Git:** code, `docs/`, `infra/`, `CLAUDE.md`, `.innomation.json`.
+- **Git:** code, `CLAUDE.md`, `.innomation.json`; `docs/` và `infra/` lên cả git lẫn SharePoint.
 - **Chỉ SharePoint:** `trao-doi/` và `media/`. Video, ảnh, Word, Excel, PDF, file nén, file trên 10 MB không lên git.
 - **GitHub Issues:** chỉ để PM xem, một chiều từ beads. Đừng sửa issue ở đó.
 
@@ -73,7 +73,7 @@ Chi tiết ở `core.md` mục 1 đến 3.
 | `bd dolt push` lỗi đường dẫn quá dài | Dời dự án về đường dẫn ngắn `C:\Projects\<khach-hang>\<du-an>` |
 | SharePoint báo 403 | Bạn chưa có quyền ghi vào thư viện: nhờ PM cấp |
 | "Chạy lại: media-sync login" | Token hết hạn: chạy `media-sync login` |
-| Pre-commit chặn file lớn hoặc file nhị phân | Chuyển file vào `media/` (hoặc `trao-doi/`); cần commit thật (logo, ảnh mẫu test) thì thêm `!<đường dẫn>` vào `.gitignore` kèm dòng `# ly do: ...` |
+| `git add` bỏ qua file nhị phân (do `.gitignore`) hoặc pre-commit chặn file trên 10 MB | Chuyển file vào `media/` (hoặc `trao-doi/`); cần commit thật (logo, ảnh mẫu test) thì thêm `!<đường dẫn>` vào `.gitignore` kèm dòng `# ly do: ...` |
 | Kiểm tra máy và dự án | `innomation check` (mục `[LỖI]` kèm cách sửa) |
 
 Pre-push hook và hook đầu phiên không bao giờ chặn git hay Claude; nếu có việc đồng bộ chưa xong, chúng chỉ in cảnh báo.
