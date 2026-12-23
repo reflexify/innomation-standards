@@ -1,7 +1,8 @@
 # Hướng dẫn cho PM
 
 Tài liệu này dành cho PM của Innomation. Phần 1 là việc làm một lần: đăng ký ứng dụng Microsoft Entra để công cụ
-`media-sync` đăng nhập và đẩy tài liệu lên SharePoint. Các phần tiếp theo sẽ được thêm vào cuối tài liệu này.
+`media-sync` đăng nhập và đẩy tài liệu lên SharePoint. Phần 2 tạo thư viện "Du-an", phần 3 và 4 cấp quyền, phần 5
+đưa bộ chuẩn lên GitHub để dev cài plugin.
 
 ## Phần 1: Đăng ký ứng dụng Entra cho media-sync
 
@@ -83,4 +84,206 @@ node plugins/innomation-dev/bin/media-sync.mjs login
 Đăng nhập xong, công cụ lưu tên hiển thị của bạn vào file token để ghi tên người đẩy tài liệu. Ghi kết quả thử (mã
 thiết bị có chạy được không) vào phần này để cả nhóm biết nên dùng cách nào.
 
-Các phần tiếp theo của hướng dẫn (vận hành hằng ngày, cấp quyền cho dev, xử lý sự cố) sẽ được thêm bên dưới.
+## Phần 2: Tạo thư viện "Du-an" trên SharePoint
+
+Giao diện SharePoint Online thay đổi theo thời gian, tên nút dưới đây theo giao diện hiện đại (modern experience). Nếu
+nút nào có nhãn hơi khác, tìm nút cùng chức năng ở cùng vị trí.
+
+### 2.1. Tạo thư viện
+
+1. Mở site SharePoint đã dùng ở `siteUrl` (phần 1.4). Bạn cần là Owner của site.
+2. Trên trang chủ site, bấm **+ New** > **Document library**.
+3. Chọn **Blank library**.
+4. **Name**: `Du-an` (đúng chữ hoa, có dấu gạch ngang, không dấu tiếng Việt, vì `thuVien` trong `chuan.json` mặc định là
+   `Du-an`). Bỏ chọn **Show in site navigation** nếu không muốn hiện trên thanh bên. Bấm **Create**.
+
+Tên thư viện trong `chuan.json` phải khớp với tên bạn đặt. Nếu đặt tên khác, sửa `thuVien` cho khớp.
+
+### 2.2. Tạo cây thư mục
+
+Mở thư viện `Du-an`, dùng **+ New** > **Folder** để tạo từng thư mục. Cây cần có (theo spec mục 7.1):
+
+```
+Du-an/
+  Customer/
+    TATC/
+      XGA/
+      TTHC/
+    SKHCN/
+    LOF/
+    TERABOX/
+    INNOMATION/
+  Product/
+    Agentflow/
+      v3.0/
+    RPA/
+```
+
+Các bước:
+
+1. Tạo hai thư mục ở gốc: `Customer` và `Product`.
+2. Vào `Customer`, tạo `TATC`, `SKHCN`, `LOF`, `TERABOX`, `INNOMATION`. Vào `TATC`, tạo `XGA` và `TTHC`.
+3. Vào `Product`, tạo `Agentflow` và `RPA`. Vào `Agentflow`, tạo `v3.0`.
+
+Tên thư mục viết hoa, ngắn, không dấu (trừ `Agentflow` và `v3.0` viết đúng như trên).
+
+Bốn thư mục con của từng dự án (`docs`, `trao-doi`, `infra`, `media`) **không cần tạo tay**. Khi tạo dự án mới, bạn
+có thể chạy:
+
+```
+node plugins/innomation-dev/bin/media-sync.mjs mkdir Customer/TATC/XGA
+```
+
+Lệnh này tạo thư mục dự án cùng bốn thư mục con (`docs`, `trao-doi`, `infra`, `media`) bằng tài khoản đang đăng nhập. Lệnh
+không đụng tới quyền: bước dừng kế thừa quyền của `infra/` ở phần 3.3 vẫn phải làm tay trên giao diện SharePoint.
+`media-sync` cũng tự tạo thư mục còn thiếu khi đẩy file. Nên tạo thư mục bằng `mkdir` trước, rồi cấp quyền cho `infra/`,
+để file hạ tầng không bao giờ nằm ở thư mục chưa tách quyền.
+
+Muốn kiểm tra, chạy `media-sync ls Customer/TATC/XGA` để liệt kê nội dung thư mục.
+
+### 2.3. Bật lịch sử phiên bản
+
+Thư viện tài liệu mới thường đã bật sẵn, nhưng hãy kiểm tra:
+
+1. Trong thư viện `Du-an`, bấm biểu tượng bánh răng **Settings** (góc trên bên phải) > **Library settings**. Nếu không
+   thấy, bấm **Settings** > **Site contents**, bấm dấu ba chấm cạnh `Du-an`, chọn **Settings**.
+2. Bấm **Versioning settings**.
+3. **Create a version each time you edit a file in this library**: chọn **Create major versions**.
+4. **Require content approval** để **No**. **Require Check Out** để **No** (nếu bật, `media-sync` không tải lên được).
+5. Phần giới hạn số phiên bản (**Keep the following number of major versions**): để trống nghĩa là giữ không giới hạn, hoặc
+   đặt số lớn như `500`. Bấm **OK**.
+
+SharePoint giữ bản cũ mỗi khi `media-sync push` tải bản mới lên cùng đường dẫn. Đó là lưới an toàn khi hai dev đẩy cùng một
+file, hoặc khi ai đó xoá nhầm (thùng rác của site giữ file đã xoá 93 ngày).
+
+## Phần 3: Cấp quyền cho dev và hạ tầng
+
+Nên dùng nhóm (group) thay vì cấp quyền cho từng người, để thêm hay bớt dev chỉ cần sửa một chỗ.
+
+### 3.1. Tạo nhóm và cấp Contribute cho dev
+
+1. Mở site, bấm **Settings** > **Site permissions** > **Advanced permissions settings**. Trang cài đặt quyền cổ điển
+   mở ra.
+2. Bấm **Create Group** (trong thanh công cụ **Permissions**). **Name**: `Dev Innomation`. Chọn người sở hữu là bạn.
+   Ở phần **Give Group Permission to this Site**, chọn **Contribute**. Bấm **Create**. Rồi thêm các dev vào nhóm bằng
+   **New** > **Add Users to this Group**.
+3. Để cấp quyền riêng cho thư viện `Du-an`: mở thư viện, bấm **Settings** > **Library settings** > **Permissions for this
+   document library**. Nếu thư viện đang kế thừa quyền của site, bấm **Stop Inheriting Permissions**. Bấm **Grant
+   Permissions**, nhập `Dev Innomation`, mở **Show options**, chọn **Contribute**, bỏ chọn gửi email nếu không cần,
+   bấm **Share**.
+
+Quyền Contribute gồm cả xoá. Công cụ `media-sync` không bao giờ gửi lệnh xoá, và thùng rác cùng lịch sử phiên bản là lưới
+an toàn.
+
+Quyền này phải khớp với phần 1.3: mỗi dev cần quyền ghi trên thư viện thì `media-sync push` mới chạy được.
+
+### 3.2. Tạo nhóm hạ tầng
+
+1. Quay lại **Advanced permissions settings** > **Create Group**.
+2. **Name**: `Ha tang Innomation`. Quyền trên site: chọn **Read** là đủ, vì quyền ghi vào từng `infra/` được cấp riêng
+   ở bước 3.3.
+3. Thêm người phụ trách hạ tầng vào nhóm (người có tên trong `haTang` của `.innomation.json` và `CODEOWNERS`).
+
+### 3.3. Tách quyền cho thư mục `infra/` của từng dự án
+
+Làm một lần cho mỗi dự án, bằng tài khoản PM, sau khi thư mục `infra/` đã có. Chuẩn bị trước một **nhóm dự án** (ví dụ
+`Du an TATC-XGA`) gồm những dev làm dự án đó. Tạo nhóm giống bước 3.1.
+
+Ví dụ với `Customer/TATC/XGA/infra`:
+
+1. Trong thư viện `Du-an`, đi tới thư mục `Customer/TATC/XGA`. Bấm dấu ba chấm cạnh thư mục `infra` > **Manage
+   access**.
+2. Trong ngăn **Manage access**, bấm dấu ba chấm (**...**) ở góc trên > **Advanced**. Trang **Permissions** mở ra.
+3. Bấm **Stop Inheriting Permissions** > **OK**. Từ lúc này thư mục có quyền riêng, bản sao của quyền cũ.
+4. Chọn các nhóm không cần có (ví dụ `Dev Innomation`, nhóm thành viên site, `Visitors`), bấm **Remove User Permissions**
+   > **OK**. Giữ lại chủ sở hữu site và bạn để khỏi tự khoá mình.
+5. Bấm **Grant Permissions**, thêm nhóm dự án (`Du an TATC-XGA`) và nhóm hạ tầng (`Ha tang Innomation`) với quyền
+   **Contribute**, rồi **Share**.
+6. Kiểm tra bằng **Check Permissions**: nhập tên một dev ngoài nhóm dự án, kết quả phải là **None**.
+
+Lặp lại cho từng dự án. Người đang đứng trong nhóm `Dev Innomation` nhưng không thuộc dự án đó sẽ không còn mở được
+`infra/` của dự án (đúng ý spec).
+
+Lưu ý: nếu mở trang **Permissions** mà không có nút **Stop Inheriting Permissions**, thư mục đã có quyền riêng. Một dev
+không thuộc nhóm dự án gặp lỗi 403 khi `media-sync push` file trong `infra/` là hành vi đúng, không phải lỗi.
+
+## Phần 4: Người ngoài nhóm dev (Tuấn, Linh trên Customer/LOF)
+
+Những người này chỉ đọc, và gửi file vào qua một link riêng, không cần Contribute.
+
+### 4.1. Quyền Read trên thư mục khách hàng
+
+Nếu Tuấn và Linh không có tài khoản trong tenant, họ là người ngoài tổ chức. Dùng tài khoản công ty của họ nếu có.
+
+1. Trong thư viện `Du-an`, vào `Customer`. Bấm dấu ba chấm cạnh thư mục `LOF` > **Manage access**.
+2. Bấm dấu ba chấm (**...**) > **Advanced** > **Stop Inheriting Permissions** > **OK**, giống bước 3.3. Giữ nhóm `Dev
+   Innomation` (dev vẫn cần ghi vào LOF) và xoá các nhóm khác không cần, như **Visitors**.
+3. Bấm **Grant Permissions**, nhập tên hoặc email của Tuấn và Linh, mở **Show options**, chọn **Read**, bấm **Share**.
+4. Kiểm tra bằng **Check Permissions**: Tuấn và Linh chỉ có **Read** trên `LOF`, và không thấy các khách hàng khác.
+
+Tách quyền để hai người này không thừa hưởng quyền rộng hơn từ cấp trên (ví dụ nếu họ nằm trong nhóm **Visitors** của site,
+họ sẽ đọc được cả thư viện).
+
+### 4.2. Link "Request files"
+
+Link này cho phép gửi file vào mà không xem hay sửa được file đã có.
+
+1. Chọn thư mục đích nhận file (ví dụ tạo thêm `Customer/LOF/trao-doi-nhan`; hoặc dùng `trao-doi/` của dự án). Bấm dấu ba
+   chấm > **Manage access** hoặc chọn thư mục rồi bấm **Request files** trên thanh lệnh (tên nút có thể khác một chút
+   theo phiên bản).
+2. Đặt tên cho yêu cầu, bấm **Next**, rồi nhập email Tuấn và Linh, hoặc bấm **Copy link** để gửi cho họ.
+3. Bấm **Send**.
+
+Điều kiện: **link Request files là link dạng Anyone**, nên chỉ làm được khi quản trị SharePoint cho phép chia sẻ
+Anyone ở cấp tenant và ở cấp site. Kiểm tra:
+
+- **Tenant**: vào SharePoint admin center (`https://<tenant>-admin.sharepoint.com`) > **Policies** > **Sharing**. Mức chia sẻ
+  của **SharePoint** phải là **Anyone**.
+- **Site**: trong SharePoint admin center > **Sites** > **Active sites**, chọn site > **Policies** (hoặc **Settings** >
+  **Sharing**), mức của site phải cho phép Anyone.
+
+Nếu thấy không bật được, không có tính năng này, và đó là quyết định của quản trị tenant, không phải lỗi cấu hình của
+bạn. Khi đó cách thay thế: cấp cho Tuấn và Linh quyền **Contribute** trên một thư mục nhận file riêng (ví dụ
+`Customer/LOF/trao-doi-nhan`), thay vì Anyone link, và vẫn để **Read** trên phần còn lại.
+
+## Phần 5: Đưa bộ chuẩn lên GitHub và cài plugin
+
+Bước này chỉ làm sau khi bạn (PM) quyết định tổ chức GitHub sẽ chứa repo. Chưa quyết định thì chưa đẩy gì lên GitHub.
+
+### 5.1. Điền `orgs.khac`
+
+Mở `plugins/innomation-dev/config/chuan.json`, mục `orgs`: `agentflow` giữ `reflexify`, ô `khac` điền tên tổ chức GitHub
+cho các dự án không phải AgentFlow, ví dụ `"khac": "innomation"` (thay bằng tổ chức bạn chọn). Commit thay đổi này cùng với các
+ô SharePoint ở phần 1.4. File chỉ chứa tenant ID, client ID, địa chỉ site, tên tổ chức. Những thứ đó không phải bí mật.
+Không bao giờ ghi token, mật khẩu hay nội dung `.env` vào repo.
+
+### 5.2. Đẩy repo này lên GitHub (private)
+
+Tạo repo trong tổ chức bạn chọn (ví dụ `<org>/innomation-standards`; tên repo do bạn đặt). Tạo ở chế độ **Private**, không thêm
+README hay license từ GitHub. Rồi, từ thư mục repo này:
+
+```
+gh repo create <org>/<repo> --private --source . --remote origin --push
+```
+
+Dùng `--push` này chỉ khi bạn chắc chắn. Nếu muốn làm từng bước: tạo repo rỗng bằng `gh repo create <org>/<repo> --private`, rồi
+`git remote add origin <url>` và `git push -u origin main`. Không dùng `--force`.
+
+### 5.3. Dev cài plugin
+
+Mỗi dev cần:
+
+- Chạy `gh auth login` một lần (lệnh `gh` dùng cho `bd github sync`, và Claude Code dùng tài khoản này để lấy repo
+  private).
+- Có quyền đọc repo `<org>/<repo>` (được thêm vào tổ chức hoặc vào repo).
+
+Rồi trong Claude Code:
+
+```
+/plugin marketplace add <org>/<repo>
+/plugin install innomation-dev@innomation
+```
+
+`innomation` là tên marketplace (khai báo trong `.claude-plugin/marketplace.json`), `innomation-dev` là tên plugin. Khi bộ
+chuẩn đổi, dev cập nhật bằng `/plugin marketplace update innomation`; xem `CHANGELOG.md` để biết thay đổi. Hướng dẫn
+vận hành hằng ngày của dev ở `docs/so-tay-dev.md`.
