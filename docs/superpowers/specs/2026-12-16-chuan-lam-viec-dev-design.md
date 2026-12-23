@@ -1,7 +1,7 @@
 # Chuẩn làm việc cho dev: thư mục, task trên GitHub Issues, tài liệu lên SharePoint
 
 Ngày 16/12/2026, cập nhật 18/12/2026 theo buổi làm việc với anh Thịnh (senior) và anh Nha, và quyết định dùng beads. Trạng thái: chờ duyệt. Thay
-cho thiết kế portal AgentFlow (`2026-12-15-project-portal-design.md`).
+cho thiết kế portal AgentFlow (đã gỡ khỏi repo, xem tag `portal-agentflow-v1`).
 
 ## 1. Vì sao làm lại
 
@@ -372,7 +372,7 @@ Một plugin Claude Code (tên tạm `innomation-dev`), dev cài một lần, c�
 
 - Repo `Projects-Manager` trở thành nơi chứa bộ chuẩn: plugin (cũng là marketplace để cài), mã `media-sync`, mẫu thư mục,
   sổ tay, hướng dẫn PM đăng ký ứng dụng. Đẩy lên GitHub thành một repo private của org.
-- Bản portal AgentFlow đang ở nhánh `feat/project-portal`. Gắn tag `portal-agentflow-v1` để giữ lại, không merge. Công việc
+- Bản portal AgentFlow chỉ còn giữ ở tag `portal-agentflow-v1` (máy PM, chưa push), không merge; nhánh `feat/project-portal` đã xoá. Công việc
   mới bắt đầu từ `master` trên nhánh mới. Có thể dùng lại một phần ý tưởng (skill nhắc Claude cập nhật khi xong việc), nhưng
   không dùng lại code.
 
