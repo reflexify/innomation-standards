@@ -11,6 +11,10 @@ Bạn cần quyền quản trị tenant (Application Administrator hoặc Global
 
 ### 1.1. Đăng ký ứng dụng
 
+**Cách nhanh:** chạy `powershell -ExecutionPolicy Bypass -File scripts\pm\dang-ky-media-sync.ps1` từ thư mục repo này.
+Script làm hết mục 1.1–1.3 (tạo ứng dụng, bật public client, thêm quyền, admin consent) rồi in `tenantId` và `clientId`.
+Chạy lại không tạo trùng. Muốn làm tay trên giao diện thì theo các bước dưới.
+
 1. Vào <https://entra.microsoft.com>, chọn **Identity** > **Applications** > **App registrations** > **New registration**.
 2. **Name**: `media-sync`.
 3. **Supported account types**: chọn **Accounts in this organizational directory only** (single tenant).
