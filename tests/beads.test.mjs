@@ -271,3 +271,76 @@ test('importIssues --comment: dat github.repository tu .innomation.json truoc kh
   const set = n.findIndex((x) => x.startsWith('bd config set github.repository org/r'));
   assert.ok(set > -1 && set < n.findIndex((x) => x.startsWith('bd github sync')));
 });
+
+const ORIGIN = { 'git remote get-url': ok('https://github.com/o/r.git\n') };
+
+test('syncAll: chua co Dolt remote -> bd dolt remote add origin git+... (--allow-git-origin) truoc bd dolt push', async () => {
+  const root = repo();
+  const { runner, calls } = mk({ ...ORIGIN, 'bd dolt remote list': ok('No remotes configured.\n') });
+  const r = await syncAll(root, deps(runner));
+  const n = names(calls);
+  const add = n.findIndex((x) => x.startsWith('bd dolt remote add origin git+https://github.com/o/r.git'));
+  assert.ok(add > -1, n.join('\n'));
+  assert.ok(n[add].includes('--allow-git-origin'));
+  assert.ok(add < n.findIndex((x) => x.startsWith('bd dolt push')));
+  assert.equal(r.steps.find((s) => s.name === 'beads').ok, true);
+});
+
+test('syncAll: da co Dolt remote origin -> khong add lai', async () => {
+  const root = repo();
+  const { runner, calls } = mk({ ...ORIGIN, 'bd dolt remote list': ok('origin  git+https://github.com/o/r.git\n') });
+  await syncAll(root, deps(runner));
+  assert.ok(!names(calls).some((x) => x.startsWith('bd dolt remote add')));
+});
+
+test('syncAll: origin dang ssh scp -> git+ssh://', async () => {
+  const root = repo();
+  const { runner, calls } = mk({ 'git remote get-url': ok('git@github.com:o/r.git\n'), 'bd dolt remote list': ok('No remotes configured.\n') });
+  await syncAll(root, deps(runner));
+  assert.ok(names(calls).some((x) => x.startsWith('bd dolt remote add origin git+ssh://git@github.com/o/r.git')));
+});
+
+test('syncAll: loi push khong phai tu choi -> khong goi y bd dolt pull, hien loi cua bd (da che token)', async () => {
+  const root = repo();
+  const { runner } = mk({ ...ORIGIN, 'bd dolt remote list': ok('origin x\n'), 'bd dolt push': bad('Error: could not resolve host gho_ABCDEF123') });
+  const r = await syncAll(root, deps(runner));
+  const b = r.steps.find((s) => s.name === 'beads');
+  assert.equal(b.ok, false);
+  assert.doesNotMatch(b.detail, /người khác đã thay đổi|bd dolt pull/);
+  assert.match(b.detail, /could not resolve host/);
+  assert.doesNotMatch(b.detail, /gho_ABCDEF123/);
+  assert.match(b.detail, /Không đẩy được dữ liệu beads/);
+});
+
+test('syncAll: chua co co so du lieu beads -> goi y bd bootstrap', async () => {
+  const root = repo();
+  const { runner } = mk({ ...ORIGIN, 'bd dolt remote list': bad('Error: no beads database found') });
+  const r = await syncAll(root, deps(runner));
+  assert.match(r.steps.find((s) => s.name === 'beads').detail, /bd bootstrap/);
+});
+
+test('sessionStart: chua co Dolt remote -> add truoc bd dolt pull', () => {
+  const root = repo();
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'home-'));
+  const { runner, calls } = mk({ ...ORIGIN, 'git --version': ok('git version 2.56.1.windows.2\n'), 'bd dolt remote list': ok('No remotes configured.\n') });
+  sessionStart(root, { runner, pluginRoot: '/p', home });
+  const n = names(calls);
+  assert.ok(n.findIndex((x) => x.startsWith('bd dolt remote add')) < n.findIndex((x) => x.startsWith('bd dolt pull')));
+});
+
+test('sessionStart: clone moi chua co database -> nhac bd bootstrap, khong nhac bd dolt pull thu lai', () => {
+  const root = repo();
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'home-'));
+  const { runner, calls } = mk({ ...ORIGIN, 'git --version': ok('git version 2.56.1.windows.2\n'), 'bd dolt remote list': bad('Error: no beads database found'), 'bd prime': ok('P\n') });
+  const s = sessionStart(root, { runner, pluginRoot: '/p', home });
+  assert.match(s, /bd bootstrap/);
+  assert.doesNotMatch(s, /bd dolt pull/);
+  assert.ok(!names(calls).some((x) => x.startsWith('bd bootstrap') || x.startsWith('bd dolt pull')));
+});
+
+test('sessionStart: bd dolt pull bao no beads database found -> nhac bd bootstrap', () => {
+  const root = repo();
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'home-'));
+  const { runner } = mk({ 'git --version': ok('git version 2.56.1.windows.2\n'), 'bd dolt pull': bad('Error: no beads database found') });
+  assert.match(sessionStart(root, { runner, pluginRoot: '/p', home }), /bd bootstrap/);
+});

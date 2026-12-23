@@ -5,12 +5,33 @@ import { run } from './run.mjs';
 import { loadProject } from './config.mjs';
 import { writeShims } from './shims.mjs';
 import { bumpVersion } from './versions.mjs';
-import { gitVersionOk, MIN_GIT } from './check.mjs';
+import { gitVersionOk, MIN_GIT, MAX_PATH_OK, pathWarning } from './check.mjs';
 import { fixupGithub, resolveRepo, ensureGithubRepo } from './github-fixup.mjs';
 
 const MEDIA_INDEX = 'docs/media.md';
 const VERSION_LOG = 'docs/phien-ban.md';
 const PUSH_HINT = 'Dữ liệu beads trên GitHub đã có thay đổi của người khác. Chạy bd dolt pull rồi thử lại; không push đè.';
+const PUSH_GENERIC = 'Không đẩy được dữ liệu beads. Kiểm tra mạng, quyền ghi repo GitHub và đường dẫn dự án (nên ngắn), rồi chạy lại; không dùng --force.';
+const BOOTSTRAP_HINT = 'Máy này chưa có cơ sở dữ liệu beads của dự án. Chạy bd bootstrap (nếu mới clone repo) rồi thử lại.';
+const NO_DB = /no beads database found/i;
+const REJECTED = /rejected|non-fast-forward|fetch first|Updates were rejected/i;
+
+// Che token/mật khẩu có thể lọt vào thông báo lỗi của bd, git.
+export function maskSecrets(s) {
+  return String(s ?? '')
+    .replace(/\b(?:gh[pousr]|github_pat)_[A-Za-z0-9_]+/g, '***')
+    .replace(/(https?:\/\/)[^\s/@]+@/g, '$1***@');
+}
+
+// URL Dolt remote (dạng git+...) suy ra từ remote origin của git.
+export function doltUrlFromOrigin(url) {
+  const u = String(url || '').trim();
+  if (!u) return '';
+  if (u.startsWith('git+')) return u;
+  const scp = /^([\w.-]+@)([\w.-]+):(?!\/\/)(.+)$/.exec(u);
+  if (scp) return `git+ssh://${scp[1]}${scp[2]}/${scp[3]}`;
+  return `git+${u}`;
+}
 
 export function githubEnv({ runner = run } = {}) {
   const r = runner('gh', ['auth', 'token']);
@@ -22,6 +43,23 @@ export function githubEnv({ runner = run } = {}) {
 const out = (r) => `${(r.stderr || '').trim()}${r.stderr && r.stdout ? '\n' : ''}${(r.stdout || '').trim()}`;
 const hasOrigin = (root, runner) => runner('git', ['remote', 'get-url', 'origin'], { cwd: root }).code === 0;
 const hasBeads = (root) => fs.existsSync(path.join(root, '.beads'));
+
+// Bảo đảm Dolt remote `origin` của beads có mặt khi git đã có origin (bd init chạy trước khi nối repo nên chưa có).
+// Trả về { status: 'skip'|'ok'|'added'|'error', noDatabase?, message? }.
+export function ensureDoltRemote(root, { runner = run } = {}) {
+  if (!hasBeads(root)) return { status: 'skip' };
+  const o = runner('git', ['remote', 'get-url', 'origin'], { cwd: root });
+  if (o.code !== 0) return { status: 'skip' };
+  const url = doltUrlFromOrigin(o.stdout);
+  if (!url) return { status: 'skip' };
+  const l = runner('bd', ['dolt', 'remote', 'list'], { cwd: root });
+  if (l.code !== 0) return { status: 'error', noDatabase: NO_DB.test(out(l)), message: maskSecrets(out(l)) };
+  if (/^origin\s/m.test(l.stdout || '')) return { status: 'ok' };
+  // bd 1.4.0 từ chối URL trùng origin của git nếu thiếu --allow-git-origin; ở đây đúng chủ ý: dữ liệu beads nằm ở refs/dolt/data của chính repo.
+  const a = runner('bd', ['dolt', 'remote', 'add', 'origin', url, '--allow-git-origin'], { cwd: root });
+  if (a.code !== 0) return { status: 'error', message: maskSecrets(out(a)) };
+  return { status: 'added', url };
+}
 const splitZ = (s) => (s || '').split('\0').filter(Boolean);
 
 async function changedDocs(root, { runner, mediaStatus }) {
@@ -105,9 +143,15 @@ export async function syncAll(root, { runner = run, mediaPush, mediaStatus, desc
   if (!hasOrigin(root, runner)) add('beads', true, 'Chưa có repo chính thức, bỏ qua đồng bộ beads');
   else if (!hasBeads(root)) add('beads', true, 'Repo chưa dùng beads (không có .beads/), bỏ qua');
   else {
-    const r = runner('bd', ['dolt', 'push'], { cwd: root });
-    if (r.code !== 0) add('beads', false, `${out(r)}\n${PUSH_HINT}`);
-    else { add('beads', true, 'Đã đẩy dữ liệu beads'); beadsOk = true; }
+    const e = ensureDoltRemote(root, { runner });
+    if (e.status === 'error') add('beads', false, e.noDatabase ? BOOTSTRAP_HINT : `Không đặt được Dolt remote cho beads: ${e.message}\n${PUSH_GENERIC}`);
+    else {
+      const r = runner('bd', ['dolt', 'push'], { cwd: root });
+      if (r.code !== 0) {
+        const msg = maskSecrets(out(r));
+        add('beads', false, `${msg}\n${REJECTED.test(msg) ? PUSH_HINT : PUSH_GENERIC}`);
+      } else { add('beads', true, e.status === 'added' ? 'Đã đặt Dolt remote origin và đẩy dữ liệu beads' : 'Đã đẩy dữ liệu beads'); beadsOk = true; }
+    }
   }
 
   // 5. github
@@ -153,10 +197,21 @@ export function sessionStart(root, { runner = run, pluginRoot, home = os.homedir
   } catch { /* bỏ qua */ }
   let prime = '';
   try {
+    if (root.length > MAX_PATH_OK) lines.push(`Cảnh báo: ${pathWarning(root)}`);
+  } catch { /* bỏ qua */ }
+  try {
     if (hasBeads(root)) {
       if (hasOrigin(root, runner)) {
-        const p = runner('bd', ['dolt', 'pull'], { cwd: root });
-        if (p.code !== 0) lines.push(`Cảnh báo: không lấy được dữ liệu beads mới (${out(p).split('\n')[0]}). Chạy bd dolt pull thử lại.`);
+        const e = ensureDoltRemote(root, { runner });
+        if (e.status === 'error' && e.noDatabase) lines.push(`Cảnh báo: ${BOOTSTRAP_HINT}`);
+        else if (e.status === 'error') lines.push(`Cảnh báo: không đặt được Dolt remote cho beads (${e.message.split('\n')[0]}).`);
+        else {
+          const p = runner('bd', ['dolt', 'pull'], { cwd: root });
+          if (p.code !== 0) {
+            const first = maskSecrets(out(p)).split('\n')[0];
+            lines.push(NO_DB.test(out(p)) ? `Cảnh báo: ${BOOTSTRAP_HINT}` : `Cảnh báo: không lấy được dữ liệu beads mới (${first}). Chạy bd dolt pull thử lại.`);
+          }
+        }
       }
       const r = runner('bd', ['prime'], { cwd: root });
       if (r.code === 0) prime = r.stdout || '';
