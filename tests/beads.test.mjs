@@ -1,0 +1,229 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { githubEnv, syncAll, sessionStart, importIssues } from '../plugins/innomation-dev/lib/beads.mjs';
+
+const TOKEN = 'gho_SECRETTOKEN123';
+const ok = (stdout = '') => ({ code: 0, stdout, stderr: '' });
+const bad = (stderr = 'loi') => ({ code: 1, stdout: '', stderr });
+
+function mk(handlers = {}) {
+  const calls = [];
+  const runner = (cmd, args = [], opts = {}) => {
+    calls.push({ cmd, args, opts });
+    const key = `${cmd} ${args.join(' ')}`;
+    for (const [pat, h] of Object.entries(handlers)) {
+      if (key.startsWith(pat)) return typeof h === 'function' ? h(args, opts) : h;
+    }
+    if (key.startsWith('gh auth token')) return ok(`${TOKEN}\n`);
+    if (key.startsWith('git merge-base')) return bad('');
+    if (key.startsWith('git diff --cached')) return ok('docs/phien-ban.md\0');
+    if (key.startsWith('bd config get')) return ok('');
+    return ok('');
+  };
+  return { runner, calls };
+}
+
+function repo({ beads = true, project = { repo: 'org/r' }, docs = true } = {}) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'bd-'));
+  fs.mkdirSync(path.join(root, 'docs'));
+  fs.writeFileSync(path.join(root, 'docs', 'phien-ban.md'), '# Phiên bản\n\n| Phiên bản | Ngày | File | Nội dung | Ghi chú |\n|---|---|---|---|---|\n');
+  fs.writeFileSync(path.join(root, 'docs', 'dich-vu.md'), '# Dịch vụ\n');
+  fs.writeFileSync(path.join(root, 'docs', 'media.md'), '# Media\n');
+  if (beads) fs.mkdirSync(path.join(root, '.beads'));
+  if (project) fs.writeFileSync(path.join(root, '.innomation.json'), JSON.stringify(project));
+  return root;
+}
+
+const names = (calls) => calls.map((c) => `${c.cmd} ${c.args.join(' ')}`);
+const deps = (runner, extra = {}) => ({
+  runner, today: '2026-12-23', mediaStatus: async () => ({ pending: [] }), mediaPush: async () => 'ok', ...extra,
+});
+
+test('githubEnv: token tu gh auth token; loi thi throw tieng Viet', () => {
+  const { runner } = mk();
+  assert.equal(githubEnv({ runner }).GITHUB_TOKEN, TOKEN);
+  const { runner: r2 } = mk({ 'gh auth token': bad('x') });
+  assert.throws(() => githubEnv({ runner: r2 }), /Chưa đăng nhập GitHub\. Chạy: gh auth login/);
+});
+
+test('syncAll co remote: 5 buoc dung thu tu, --push-only, khong --force, token chi o bd github sync va gh', async () => {
+  const root = repo();
+  const order = [];
+  const { runner, calls } = mk({
+    'git diff --name-only': ok('docs/dich-vu.md\0'),
+    'bd list': ok('[]'),
+  });
+  const d = deps(runner, { description: 'sua dich vu', mediaPush: async () => { order.push('media'); return 'xong'; } });
+  const r = await syncAll(root, d);
+  assert.equal(r.exitCode, 0, JSON.stringify(r.steps));
+  assert.deepEqual(r.steps.map((s) => s.name), ['phien-ban', 'media-sync', 'commit', 'beads', 'github']);
+  const n = names(calls);
+  const idx = (p) => n.findIndex((x) => x.startsWith(p));
+  assert.ok(idx('git commit') > -1 && idx('git commit') < idx('bd dolt push'));
+  assert.ok(idx('bd dolt push') < idx('bd github sync'));
+  assert.ok(idx('bd github sync') < idx('gh issue list'));
+  for (const c of calls) {
+    assert.ok(!c.args.includes('--force'));
+    if (c.cmd === 'bd' && c.args[0] === 'github') assert.ok(c.args.includes('--push-only'));
+    const hasTok = c.opts.env?.GITHUB_TOKEN === TOKEN;
+    const should = (c.cmd === 'bd' && c.args[0] === 'github') || (c.cmd === 'gh' && c.args[0] === 'issue');
+    assert.equal(hasTok, should, `${c.cmd} ${c.args.join(' ')}`);
+  }
+  assert.match(fs.readFileSync(path.join(root, 'docs', 'phien-ban.md'), 'utf8'), /\| 1 \| 2026-12-23 \| docs\/dich-vu\.md \| sua dich vu/);
+  const commit = calls.find((c) => c.cmd === 'git' && c.args[0] === 'commit');
+  assert.equal(commit.args[2], 'docs: phien ban tai lieu 1 va danh muc media');
+  const add = calls.find((c) => c.cmd === 'git' && c.args[0] === 'add');
+  assert.ok(!add.args.includes('-A') && !add.args.includes('.'));
+  assert.deepEqual(add.args.slice(2), ['docs/phien-ban.md', 'docs/media.md', 'docs/dich-vu.md']);
+});
+
+test('syncAll: token khong lo ra trong detail cua cac buoc', async () => {
+  const root = repo();
+  const { runner } = mk({ 'bd github sync': bad(`401 token ${TOKEN} invalid`), 'bd list': ok('[]') });
+  const r = await syncAll(root, deps(runner));
+  assert.equal(r.exitCode, 1);
+  assert.ok(!JSON.stringify(r).includes(TOKEN));
+  assert.match(r.steps.find((s) => s.name === 'github').detail, /\*\*\*/);
+});
+
+test('syncAll khong co remote: khong bd dolt push, co loi Chua co repo chinh thuc', async () => {
+  const root = repo();
+  const { runner, calls } = mk({ 'git remote get-url': bad('no') });
+  const r = await syncAll(root, deps(runner));
+  assert.equal(r.exitCode, 0);
+  assert.ok(!names(calls).some((x) => x.startsWith('bd dolt push') || x.startsWith('bd github')));
+  assert.match(r.steps.find((s) => s.name === 'beads').detail, /Chưa có repo chính thức/);
+});
+
+test('syncAll: bd dolt push loi -> khong bd github sync, exitCode 1, khong push de', async () => {
+  const root = repo();
+  const { runner, calls } = mk({ 'bd dolt push': bad('rejected non-fast-forward') });
+  const r = await syncAll(root, deps(runner));
+  assert.equal(r.exitCode, 1);
+  assert.ok(!names(calls).some((x) => x.startsWith('bd github')));
+  const b = r.steps.find((s) => s.name === 'beads');
+  assert.equal(b.ok, false);
+  assert.match(b.detail, /rejected non-fast-forward/);
+  assert.match(b.detail, /không push đè/);
+});
+
+test('syncAll: file docs doi ma khong co description -> exitCode 2, khong goi mediaPush', async () => {
+  const root = repo();
+  let pushed = false;
+  const { runner } = mk({ 'git diff --name-only': ok('docs/dich-vu.md\0') });
+  const r = await syncAll(root, deps(runner, { mediaPush: async () => { pushed = true; } }));
+  assert.equal(r.exitCode, 2);
+  assert.equal(pushed, false);
+  assert.match(r.steps[0].detail, /Cần --message/);
+});
+
+test('syncAll: khong co upstream -> dung git ls-files; tru phien-ban.md va media.md; them trao-doi chua day', async () => {
+  const root = repo();
+  const { runner, calls } = mk({
+    'git diff --name-only': bad('no upstream'),
+    'git ls-files': ok('docs/phien-ban.md\0docs/media.md\0docs/dich-vu.md\0'),
+  });
+  const r = await syncAll(root, deps(runner, {
+    description: 'x', mediaStatus: async () => ({ pending: ['trao-doi/a.docx', 'media/b.mp4'] }),
+  }));
+  assert.equal(r.exitCode, 0);
+  assert.ok(names(calls).some((x) => x.startsWith('git ls-files')));
+  const text = fs.readFileSync(path.join(root, 'docs', 'phien-ban.md'), 'utf8');
+  assert.match(text, /docs\/dich-vu\.md, trao-doi\/a\.docx \|/);
+});
+
+test('syncAll: bo qua file da nam trong commit phien ban moi nhat (khong len phien ban hai lan)', async () => {
+  const root = repo();
+  const { runner } = mk({
+    'git diff --name-only': ok('docs/dich-vu.md\0'),
+    'git rev-list -1 HEAD -- docs/phien-ban.md': ok('v1\n'),
+    'git rev-list -1 HEAD -- docs/dich-vu.md': ok('f1\n'),
+    'git merge-base --is-ancestor f1 v1': ok(''),
+  });
+  const r = await syncAll(root, deps(runner)); // khong description, van khong dung o buoc 1
+  assert.equal(r.exitCode, 0);
+  assert.equal(r.steps[0].detail, 'Không có tài liệu đổi');
+});
+
+test('syncAll: mediaPush loi -> buoc loi, van di tiep', async () => {
+  const root = repo();
+  const { runner, calls } = mk();
+  const r = await syncAll(root, deps(runner, { mediaPush: async () => { throw new Error('Chạy lại: media-sync login'); } }));
+  assert.equal(r.exitCode, 1);
+  assert.equal(r.steps.find((s) => s.name === 'media-sync').ok, false);
+  assert.ok(names(calls).some((x) => x.startsWith('bd dolt push')));
+});
+
+test('syncAll: chua dang nhap gh -> buoc github loi tieng Viet', async () => {
+  const root = repo();
+  const { runner } = mk({ 'gh auth token': bad('x') });
+  const r = await syncAll(root, deps(runner));
+  assert.equal(r.exitCode, 1);
+  assert.match(r.steps.find((s) => s.name === 'github').detail, /gh auth login/);
+});
+
+test('sessionStart: bd dolt pull loi van tra output bd prime kem mot dong canh bao', () => {
+  const root = repo();
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'home-'));
+  const { runner } = mk({
+    'git --version': ok('git version 2.39.2.windows.1\n'),
+    'bd dolt pull': bad('network down'),
+    'bd prime': ok('PRIME OUTPUT\n'),
+  });
+  const s = sessionStart(root, { runner, pluginRoot: '/p/innomation-dev', home });
+  assert.ok(s.includes('PRIME OUTPUT'));
+  assert.match(s, /quá cũ/);
+  assert.match(s, /bd dolt pull/);
+  assert.ok(fs.existsSync(path.join(home, '.innomation', 'bin', 'innomation')));
+});
+
+test('sessionStart: khong co .beads thi khong goi bd, khong throw', () => {
+  const root = repo({ beads: false });
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'home-'));
+  const { runner, calls } = mk({ 'git --version': ok('git version 2.56.1.windows.2\n') });
+  assert.equal(sessionStart(root, { runner, pluginRoot: '/p', home }), '');
+  assert.ok(!calls.some((c) => c.cmd === 'bd'));
+  const thrower = () => { throw new Error('boom'); };
+  assert.doesNotThrow(() => sessionStart(root, { runner: thrower, pluginRoot: '/p', home }));
+});
+
+const ISSUES = [
+  { number: 1, title: 'Loi dang nhap', body: 'mo ta', state: 'CLOSED', url: 'https://github.com/o/old/issues/1', labels: [{ name: 'bug' }, { name: 'p0' }] },
+  { number: 2, title: 'Y tuong hay', body: '', state: 'OPEN', url: 'https://github.com/o/old/issues/2', labels: [{ name: 'y-tuong' }] },
+];
+
+test('importIssues: tao 2 viec dung loai, uu tien, trang thai; closed thi bd close', () => {
+  const { runner, calls } = mk({ 'gh issue list': ok(JSON.stringify(ISSUES)), 'bd create': (a) => ok(a[1] === 'Loi dang nhap' ? 'x-aaa\n' : 'x-bbb\n') });
+  const r = importIssues('o/old', '/root', { runner });
+  assert.equal(r.created, 2);
+  const creates = calls.filter((c) => c.args[0] === 'create');
+  assert.deepEqual(creates[0].args.slice(0, 6), ['create', 'Loi dang nhap', '-t', 'bug', '-p', '0']);
+  assert.match(creates[0].args[7], /Chuyển từ https:\/\/github\.com\/o\/old\/issues\/1/);
+  assert.ok(creates[1].args.includes('-s') && creates[1].args.includes('deferred'));
+  assert.deepEqual(creates[1].args.slice(0, 6), ['create', 'Y tuong hay', '-t', 'task', '-p', '2']);
+  assert.ok(creates[1].args.includes('y-tuong'));
+  const closes = calls.filter((c) => c.args[0] === 'close');
+  assert.equal(closes.length, 1);
+  assert.equal(closes[0].args[1], 'x-aaa');
+  assert.equal(r.pendingComments.length, 2);
+});
+
+test('importIssues --comment: sync roi comment link moi len issue cu khi da co external_ref', () => {
+  const { runner, calls } = mk({
+    'gh issue list': ok(JSON.stringify(ISSUES)),
+    'bd create': (a) => ok(a[1] === 'Loi dang nhap' ? 'x-aaa\n' : 'x-bbb\n'),
+    'bd show x-aaa': ok(JSON.stringify([{ external_ref: 'https://github.com/o/new/issues/9' }])),
+    'bd show x-bbb': ok(JSON.stringify([{}])),
+  });
+  const r = importIssues('o/old', '/root', { runner, comment: true });
+  assert.equal(r.commented, 1);
+  assert.equal(r.pendingComments.length, 1);
+  const cm = calls.find((c) => c.cmd === 'gh' && c.args[1] === 'comment');
+  assert.deepEqual(cm.args.slice(0, 4), ['issue', 'comment', '1', '-R']);
+  assert.match(cm.args.at(-1), /issues\/9/);
+  const sync = calls.find((c) => c.args[0] === 'github');
+  assert.ok(sync.args.includes('--push-only'));
+});

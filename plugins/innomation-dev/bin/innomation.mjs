@@ -7,6 +7,11 @@ import { scaffold } from '../lib/scaffold.mjs';
 import { checkProject } from '../lib/check.mjs';
 import { ensureLabels } from '../lib/labels.mjs';
 import { bumpVersion, markProduction } from '../lib/versions.mjs';
+import { syncAll, sessionStart, importIssues } from '../lib/beads.mjs';
+import { preCommitCheck, prePushCheck } from '../lib/hooks.mjs';
+import { status as mediaStatus } from '../lib/ms/sync.mjs';
+import { main as mediaMain } from './media-sync.mjs';
+import { fileURLToPath } from 'node:url';
 
 export const USAGE = `Cách dùng: innomation <lệnh> [tuỳ chọn]
 
@@ -19,6 +24,13 @@ export const USAGE = `Cách dùng: innomation <lệnh> [tuỳ chọn]
                       Lên phiên bản tài liệu, ghi vào docs/phien-ban.md
   version production [--tag <t>]
                       Đánh dấu production cho phiên bản mới nhất
+  sync [--message <nội dung>]
+                      Ghi phiên bản tài liệu, đẩy SharePoint, beads và GitHub (trước khi git push)
+  session-start       Hook đầu phiên: ghi shim, kéo beads, in bd prime
+  import-issues <owner/repo> [--comment]
+                      Chuyển issue GitHub của repo cũ vào beads (--comment: đẩy lên GitHub rồi comment link mới lên issue cũ)
+  hook pre-commit|pre-push
+                      Dành cho git hook
 `;
 
 function fail(msg) {
@@ -110,7 +122,77 @@ function version(argv) {
   }
 }
 
-export const COMMANDS = { init, check, labels, version };
+function gitRoot() {
+  const r = run('git', ['rev-parse', '--show-toplevel'], { cwd: process.cwd() });
+  return r.code === 0 && r.stdout.trim() ? r.stdout.trim() : process.cwd();
+}
+
+async function sync(argv) {
+  let v;
+  try { ({ values: v } = parseArgs({ args: argv, options: { message: { type: 'string' } } })); } catch (e) { return fail(e.message); }
+  const root = gitRoot();
+  const mediaPush = async () => {
+    const lines = [];
+    const code = await mediaMain(['push'], { root, runner: run, print: (m) => lines.push(m), eprint: (m) => lines.push(m) });
+    if (code !== 0) throw new Error(lines.join('\n'));
+    return lines.join('\n');
+  };
+  const r = await syncAll(root, { runner: run, mediaPush, mediaStatus, description: v.message, today: today() });
+  for (const s of r.steps) process.stdout.write(`${s.ok ? '✓' : '✗'} ${s.name}: ${s.detail}\n`);
+  return r.exitCode;
+}
+
+function sessionStartCmd() {
+  try {
+    const pluginRoot = fileURLToPath(new URL('..', import.meta.url));
+    const text = sessionStart(gitRoot(), { runner: run, pluginRoot });
+    if (text) process.stdout.write(text.endsWith('\n') ? text : `${text}\n`);
+  } catch (e) {
+    process.stderr.write(`innomation: ${e.message}\n`);
+  }
+  return 0;
+}
+
+function importIssuesCmd(argv) {
+  let p;
+  try { p = parseArgs({ args: argv, options: { comment: { type: 'boolean' } }, allowPositionals: true }); } catch (e) { return fail(e.message); }
+  const src = p.positionals[0];
+  if (!src || !src.includes('/')) return fail(`Cần tên repo dạng owner/repo\n\n${USAGE}`);
+  try {
+    const r = importIssues(src, gitRoot(), { runner: run, comment: Boolean(p.values.comment) });
+    process.stdout.write(`Đã tạo ${r.created} việc trong beads.\n`);
+    if (p.values.comment) process.stdout.write(`Đã comment link mới lên ${r.commented} issue cũ.\n`);
+    if (r.pendingComments.length) {
+      process.stdout.write(`Còn ${r.pendingComments.length} issue cũ chưa được comment link mới${r.note ? ` (${r.note})` : ''}.\n`);
+    }
+    return 0;
+  } catch (e) {
+    process.stderr.write(`${e.message}\n`);
+    return 1;
+  }
+}
+
+function hook(argv) {
+  const [name] = argv;
+  if (name === 'pre-commit') {
+    const r = preCommitCheck(gitRoot());
+    if (r.ok) return 0;
+    process.stderr.write('Có file quá lớn (trên 10 MB) trong lần commit này:\n');
+    for (const f of r.tooBig) process.stderr.write(`  ${f.path}  (${(f.size / 1024 / 1024).toFixed(1)} MB)\n`);
+    process.stderr.write('Cách sửa: chuyển file vào media/ hoặc trao-doi/ (chỉ lên SharePoint, không vào git), rồi chạy media-sync push.\n');
+    return 1;
+  }
+  if (name === 'pre-push') {
+    try {
+      const msg = prePushCheck(gitRoot());
+      if (msg) process.stdout.write(`${msg}\n`);
+    } catch { /* không bao giờ chặn push */ }
+    return 0;
+  }
+  return fail(`Cần hook pre-commit hoặc pre-push\n\n${USAGE}`);
+}
+
+export const COMMANDS = { init, check, labels, version, sync, 'session-start': sessionStartCmd, 'import-issues': importIssuesCmd, hook };
 
 export function main(argv) {
   const [name, ...rest] = argv;
@@ -123,5 +205,5 @@ export function main(argv) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  process.exitCode = main(process.argv.slice(2));
+  Promise.resolve(main(process.argv.slice(2))).then((code) => { process.exitCode = code; });
 }
