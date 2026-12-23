@@ -51,3 +51,28 @@ test('ignore file accepts relative paths', () => {
   assert.ok(!got.some((f) => f.startsWith('src/assets/')));
   assert.ok(got.includes('tmp-video/v.mp4'));
 });
+
+test('selectFiles khong bao gio chon file bi mat, ke ca trong docs/ va infra/', () => {
+  const root = mkdtempSync(join(tmpdir(), 'scope-'));
+  const secrets = [
+    'docs/.env', 'infra/.env.production', 'infra/.ENV.local', 'docs/cert.pem', 'infra/server.key', 'infra/a.pfx', 'infra/b.p12',
+    'docs/id_rsa', 'docs/id_rsa.pub', 'infra/id_ed25519', 'infra/id_ecdsa', 'docs/kho.kdbx', 'media/x.PEM',
+  ];
+  for (const f of [...secrets, 'docs/ok.md', 'infra/.environment-note.md']) put(root, f);
+  put(root, 'docs/.beads/x.md');
+  put(root, '.beads/y.md');
+  const got = selectFiles(root, { tracked: new Set(), standard: loadStandard() });
+  assert.deepEqual(got, ['docs/ok.md', 'infra/.environment-note.md']);
+});
+
+test('selectFiles: .beads nam trong boQua cua chuan.json', () => {
+  assert.ok(loadStandard().boQua.includes('.beads'));
+});
+
+test('selectFiles: media-sync.ignore co dau / dau dong van khop', () => {
+  const root = mkdtempSync(join(tmpdir(), 'scope-'));
+  put(root, 'src/assets/a.png');
+  put(root, 'src/b.png');
+  writeFileSync(join(root, 'media-sync.ignore'), '/src/assets\n');
+  assert.deepEqual(selectFiles(root, { tracked: new Set(), standard: loadStandard() }), ['src/b.png']);
+});

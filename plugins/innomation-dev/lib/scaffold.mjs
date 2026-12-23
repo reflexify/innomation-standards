@@ -42,7 +42,10 @@ export function scaffold(root, answers, { runner = run, onlyMissing = false } = 
   };
 
   fs.mkdirSync(root, { recursive: true });
-  if (!fs.existsSync(path.join(root, '.git'))) runner('git', ['init'], { cwd: root });
+  if (!fs.existsSync(path.join(root, '.git'))) {
+    const g = runner('git', ['init'], { cwd: root });
+    if (g.code !== 0) throw new Error(`Không chạy được git init trong ${root}: ${(g.stderr || g.stdout || '').trim()}`);
+  }
 
   for (const d of STANDARD_DIRS) fs.mkdirSync(path.join(root, d), { recursive: true });
 
@@ -83,10 +86,14 @@ export function scaffold(root, answers, { runner = run, onlyMissing = false } = 
   merge('.gitignore', (t) => mergeGitignore(t, standardIgnoreLines(standard), []));
 
   if (!fs.existsSync(path.join(root, '.beads'))) {
-    runner('bd', ['init', '--skip-agents', '--skip-hooks'], { cwd: root });
+    // Lưu ý: bd init tự `git commit` các file beads (cả file đang staged); scaffold không git add gì nên không cuốn theo file nào của dev.
+    const prefix = String(answers.duAn ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    const args = ['init', '--non-interactive', '--skip-agents', '--skip-hooks', ...(prefix ? ['-p', prefix] : [])];
+    const b = runner('bd', args, { cwd: root });
+    if (b.code !== 0) throw new Error(`bd init lỗi, chưa tạo được sổ task beads: ${(b.stderr || b.stdout || '').trim()}\nKiểm tra đã cài beads (npm install -g @beads/bd@1.4.0) rồi chạy lại innomation init --fill-missing.`);
   }
-  installGitHooks(root);
-  return { created, skipped };
+  const hooks = installGitHooks(root, { runner });
+  return { created, skipped, warnings: hooks.warnings };
 }
 
 export function trackedFiles(root, { runner = run } = {}) {

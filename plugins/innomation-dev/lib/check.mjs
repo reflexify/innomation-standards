@@ -3,9 +3,13 @@ import path from 'node:path';
 import { run } from './run.mjs';
 import { loadStandard, loadProject } from './config.mjs';
 import { BLOCK_BEGIN, BLOCK_END } from './claude-md.mjs';
+import { hooksDir, hooksPathOverride, hooksPathWarning } from './hooks.mjs';
 import { STANDARD_DIRS, standardIgnoreLines, trackedFiles } from './scaffold.mjs';
 
 export const MIN_GIT = [2, 56, 1];
+export const MAX_PATH_OK = 60;
+export const pathWarning = (root) =>
+  `Đường dẫn dự án dài ${root.length} ký tự (nên dưới ${MAX_PATH_OK}); đường dẫn dài làm bd dolt push/pull lỗi trên Windows. Dời về C:\\Projects\\<khach-hang>\\<du-an>.`;
 
 export function gitVersionOk(text) {
   const m = /git version (\d+)\.(\d+)\.(\d+)/.exec(text || '');
@@ -54,8 +58,14 @@ export function checkProject(root, { runner = run } = {}) {
   if (project && Array.isArray(project.haTang) && project.haTang.length > 0) fileItem('codeowners', '.github/CODEOWNERS');
   else add('codeowners', true, 'Chưa khai người hạ tầng, không cần CODEOWNERS');
 
-  const badHooks = ['pre-commit', 'pre-push'].filter((h) => !(read(root, `.git/hooks/${h}`) ?? '').includes('# innomation-hook'));
+  const hdir = hooksDir(root, { runner });
+  const readAbs = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch { return ''; } };
+  const badHooks = ['pre-commit', 'pre-push'].filter((h) => !readAbs(path.join(hdir, h)).includes('# innomation-hook'));
   add('git-hook', badHooks.length === 0, badHooks.length ? `Chưa cài git hook: ${badHooks.join(', ')}` : 'Đã cài pre-commit và pre-push');
+  const override = hooksPathOverride(root, { runner });
+  if (override) add('git-hooks-path', false, hooksPathWarning(override));
+
+  add('duong-dan', root.length <= MAX_PATH_OK, root.length <= MAX_PATH_OK ? `Đường dẫn dự án ${root.length} ký tự` : pathWarning(root));
 
   const beads = fs.existsSync(path.join(root, '.beads'));
   add('beads', beads, beads ? 'Có .beads/' : 'Chưa chạy bd init (thiếu .beads/)');

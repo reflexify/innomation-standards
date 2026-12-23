@@ -23,5 +23,5 @@
   "beads": { "phienBan": "1.4.0" },
   "gioiHanMB": 10,
   "duoiFile": ["mp4","mov","avi","mkv","png","jpg","jpeg","gif","webp","heic","docx","doc","xlsx","xls","pptx","ppt","pdf","zip","rar","7z"],
-  "boQua": [".git","node_modules","dist","build","package",".venv","coverage"]
+  "boQua": [".git","node_modules","dist","build","package",".venv","coverage",".beads"]
 }

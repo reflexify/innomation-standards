@@ -3,6 +3,11 @@ import { join } from 'node:path';
 
 const SHAREPOINT_DIRS = new Set(['docs', 'trao-doi', 'infra', 'media']);
 
+// Không bao giờ đẩy lên SharePoint (kể cả nằm trong docs/ hay infra/), cũng không mở ra đọc.
+const HARD_SKIP_DIRS = new Set(['.beads']);
+const SECRET_NAME = /^(\.env(\..*)?|.*\.(pem|key|pfx|p12|kdbx)|id_rsa.*|id_ed25519.*|id_ecdsa.*)$/i;
+export const isSecretName = (name) => SECRET_NAME.test(name);
+
 // media-sync.ignore: one entry per line; blank lines and lines starting with '#'
 // are ignored. An entry names a directory to skip, either a bare name (matches
 // at any depth) or a relative path from the repo root (e.g. "src/assets").
@@ -14,7 +19,7 @@ function readIgnore(root) {
   for (const raw of readFileSync(file, 'utf8').split(/\r?\n/)) {
     const line = raw.trim();
     if (!line || line.startsWith('#')) continue;
-    const entry = line.replace(/\\/g, '/').replace(/^\.\//, '').replace(/\/+$/, '');
+    const entry = line.replace(/\\/g, '/').replace(/^\.\//, '').replace(/^\/+/, '').replace(/\/+$/, '');
     if (!entry) continue;
     if (entry.includes('/')) paths.add(entry);
     else names.add(entry);
@@ -31,13 +36,16 @@ export function selectFiles(root, { tracked, standard }) {
   const out = [];
 
   function walk(dirAbs, dirRel) {
-    for (const entry of readdirSync(dirAbs, { withFileTypes: true })) {
+    let entries;
+    try { entries = readdirSync(dirAbs, { withFileTypes: true }); } catch { return; }
+    for (const entry of entries) {
       const rel = dirRel ? `${dirRel}/${entry.name}` : entry.name;
       const abs = join(dirAbs, entry.name);
       if (entry.isDirectory()) {
-        if (skipDirs.has(entry.name) || ignore.names.has(entry.name) || ignore.paths.has(rel)) continue;
+        if (HARD_SKIP_DIRS.has(entry.name) || skipDirs.has(entry.name) || ignore.names.has(entry.name) || ignore.paths.has(rel)) continue;
         walk(abs, rel);
       } else if (entry.isFile()) {
+        if (isSecretName(entry.name)) continue;
         if (entry.name.startsWith('~$') || entry.name.toLowerCase().endsWith('.tmp')) continue;
         if (wanted(abs, rel, entry.name)) out.push(rel);
       }
@@ -49,7 +57,8 @@ export function selectFiles(root, { tracked, standard }) {
     if (SHAREPOINT_DIRS.has(rel.split('/')[0])) return true;
     const dot = name.lastIndexOf('.');
     if (dot > 0 && exts.has(name.slice(dot + 1).toLowerCase())) return true;
-    return !trackedNorm.has(rel) && statSync(abs).size > limit;
+    if (trackedNorm.has(rel)) return false;
+    try { return statSync(abs).size > limit; } catch { return false; }
   }
 
   walk(root, '');

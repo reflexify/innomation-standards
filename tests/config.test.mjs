@@ -17,7 +17,7 @@ test('loadStandard returns the standard values', () => {
     assert.match(n.color, /^[0-9a-f]{6}$/i);
     assert.ok(n.description);
   }
-  assert.deepEqual(s.boQua, ['.git','node_modules','dist','build','package','.venv','coverage']);
+  assert.deepEqual(s.boQua, ['.git','node_modules','dist','build','package','.venv','coverage','.beads']);
 });
 
 test('saveProject then loadProject round-trips', () => {

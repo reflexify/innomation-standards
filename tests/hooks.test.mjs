@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { checkProject } from '../plugins/innomation-dev/lib/check.mjs';
 import { installGitHooks, preCommitCheck, prePushCheck } from '../plugins/innomation-dev/lib/hooks.mjs';
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'hook-'));
@@ -113,4 +114,50 @@ test('installGitHooks khong ghi de ban sao luu cu', () => {
   const extra = fs.readdirSync(path.dirname(p)).filter((n) => n.startsWith('pre-commit.truoc-innomation.'));
   assert.equal(extra.length, 1);
   assert.match(fs.readFileSync(path.join(path.dirname(p), extra[0]), 'utf8'), /echo moi/);
+});
+
+test('hook pre-push cu: ma thoat cua hook cu duoc giu (|| exit $?)', () => {
+  const root = fakeRepo();
+  installGitHooks(root);
+  const pp = fs.readFileSync(path.join(root, '.git/hooks/pre-push'), 'utf8');
+  assert.ok(pp.includes('pre-push.truoc-innomation" "$@" || exit $?'));
+  assert.ok(pp.includes('hook pre-push') && pp.trimEnd().endsWith('exit 0'));
+});
+
+function realRepo() {
+  const root = tmp();
+  spawnSync('git', ['init', '-q', '-b', 'main'], { cwd: root });
+  spawnSync('git', ['-c', 'user.email=a@b.c', '-c', 'user.name=t', 'commit', '-q', '--allow-empty', '-m', 'x'], { cwd: root });
+  return root;
+}
+
+test('installGitHooks trong git worktree (.git la file): cai vao thu muc hooks chung, khong ENOTDIR', () => {
+  const main = realRepo();
+  const wt = path.join(tmp(), 'wt');
+  const r = spawnSync('git', ['worktree', 'add', '-q', wt, '-b', 'nhanh'], { cwd: main, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(fs.statSync(path.join(wt, '.git')).isFile());
+  const info = installGitHooks(wt);
+  assert.ok(fs.readFileSync(path.join(main, '.git/hooks/pre-commit'), 'utf8').includes('# innomation-hook'));
+  assert.deepEqual(info.warnings, []);
+  const c = checkProject(wt);
+  assert.equal(c.items.find((i) => i.id === 'git-hook').ok, true);
+});
+
+test('installGitHooks tao thu muc hooks neu thieu', () => {
+  const root = realRepo();
+  fs.rmSync(path.join(root, '.git/hooks'), { recursive: true, force: true });
+  installGitHooks(root);
+  assert.ok(fs.existsSync(path.join(root, '.git/hooks/pre-push')));
+});
+
+test('core.hooksPath da dat: installGitHooks tra canh bao, check bao git-hooks-path khong ok', () => {
+  const root = realRepo();
+  spawnSync('git', ['config', 'core.hooksPath', '.beads/hooks'], { cwd: root });
+  const info = installGitHooks(root);
+  assert.equal(info.warnings.length, 1);
+  assert.match(info.warnings[0], /core\.hooksPath = \.beads\/hooks.*không chạy/);
+  const item = checkProject(root).items.find((i) => i.id === 'git-hooks-path');
+  assert.equal(item.ok, false);
+  assert.match(item.detail, /\.beads\/hooks/);
 });

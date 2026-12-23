@@ -54,11 +54,18 @@ function init(argv) {
   }
   if (!['agentflow', 'khac'].includes(v.type)) return fail('--type chỉ nhận agentflow hoặc khac');
   const haTang = (v['infra-owners'] ?? '').split(',').map((s) => s.trim().replace(/^@/, '')).filter(Boolean);
-  const r = scaffold(process.cwd(), {
-    khachHang: v.customer, duAn: v.project, loai: v.type, sharepoint: v.sharepoint, haTang,
-  }, { runner: run, onlyMissing: Boolean(v['fill-missing']) });
+  let r;
+  try {
+    r = scaffold(process.cwd(), {
+      khachHang: v.customer, duAn: v.project, loai: v.type, sharepoint: v.sharepoint, haTang,
+    }, { runner: run, onlyMissing: Boolean(v['fill-missing']) });
+  } catch (e) {
+    process.stderr.write(`${e.message}\n`);
+    return 1;
+  }
   for (const f of r.created) process.stdout.write(`Đã tạo/cập nhật: ${f}\n`);
   for (const f of r.skipped) process.stdout.write(`Giữ nguyên: ${f}\n`);
+  for (const w of r.warnings ?? []) process.stdout.write(`Cảnh báo: ${w}\n`);
   return 0;
 }
 
@@ -177,7 +184,7 @@ function hook(argv) {
   if (name === 'pre-commit') {
     const r = preCommitCheck(gitRoot());
     if (r.ok) return 0;
-    process.stderr.write('Có file quá lớn (trên 10 MB) trong lần commit này:\n');
+    process.stderr.write(`Có file quá lớn (trên ${loadStandard().gioiHanMB} MB) trong lần commit này:\n`);
     for (const f of r.tooBig) process.stderr.write(`  ${f.path}  (${(f.size / 1024 / 1024).toFixed(1)} MB)\n`);
     process.stderr.write('Cách sửa: chuyển file vào media/ hoặc trao-doi/ (chỉ lên SharePoint, không vào git), rồi chạy media-sync push.\n');
     return 1;

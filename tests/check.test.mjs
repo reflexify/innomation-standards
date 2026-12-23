@@ -58,3 +58,12 @@ test('checkProject thu muc trong khong co gi', () => {
     assert.equal(item(r, 'innomation-json').ok, false);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
+
+test('check: duong dan goc dai hon 60 ky tu -> muc duong-dan khong ok kem goi y', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'chk-'));
+  const long = path.join(root, 'a'.repeat(30), 'b'.repeat(30));
+  fs.mkdirSync(long, { recursive: true });
+  const item = checkProject(long).items.find((i) => i.id === 'duong-dan');
+  assert.equal(item.ok, false);
+  assert.match(item.detail, /C:\\Projects\\<khach-hang>\\<du-an>/);
+});

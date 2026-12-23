@@ -27,7 +27,7 @@ test('scaffold tao du file va goi git init, bd init', () => {
     assert.ok(fs.readFileSync(path.join(root, 'docs/phien-ban.md'), 'utf8').match(/\| 1 \| \d{4}-\d{2}-\d{2} \|/));
     assert.ok(fs.readFileSync(path.join(root, 'README.md'), 'utf8').includes('# xga'));
     assert.ok(calls.some((c) => c.cmd === 'git' && c.args[0] === 'init'));
-    assert.ok(calls.some((c) => c.cmd === 'bd' && c.args.join(' ') === 'init --skip-agents --skip-hooks'));
+    assert.ok(calls.some((c) => c.cmd === 'bd' && c.args.join(' ') === 'init --non-interactive --skip-agents --skip-hooks -p xga'));
     assert.ok(fs.existsSync(path.join(root, '.git/hooks/pre-commit')));
     assert.ok(fs.readFileSync(path.join(root, '.gitignore'), 'utf8').includes('*.docx'));
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
@@ -65,5 +65,22 @@ test('trackedBinaries liet ke file co duoi trong danh sach, ten co dau', () => {
     run('git', ['add', '-f', '.'], { cwd: root });
     const r = trackedBinaries(root, { runner: run, standard: loadStandard() });
     assert.deepEqual(r, [{ path: 'tai lieu/Biên bản.pdf', size: 3 }]);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('scaffold: git init loi -> throw tieng Viet', () => {
+  const root = tmp();
+  try {
+    const runner = (cmd) => (cmd === 'git' ? { code: 1, stdout: '', stderr: 'no git' } : { code: 0, stdout: '', stderr: '' });
+    assert.throws(() => scaffold(root, answers, { runner }), /Không chạy được git init/);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('scaffold: bd init loi -> throw tieng Viet', () => {
+  const root = tmp();
+  try {
+    const inner = fakeRunner();
+    const runner = (cmd, args, o) => (cmd === 'bd' ? { code: 1, stdout: '', stderr: 'boom' } : inner(cmd, args, o));
+    assert.throws(() => scaffold(root, answers, { runner }), /bd init lỗi.*boom/s);
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
