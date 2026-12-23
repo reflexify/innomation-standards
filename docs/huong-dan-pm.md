@@ -88,6 +88,13 @@ node plugins/innomation-dev/bin/media-sync.mjs login
 Đăng nhập xong, công cụ lưu tên hiển thị của bạn vào file token để ghi tên người đẩy tài liệu. Ghi kết quả thử (mã
 thiết bị có chạy được không) vào phần này để cả nhóm biết nên dùng cách nào.
 
+**Kết quả thử ngày 23/12/2026** (tenant teraboxcomvn, site `sites/innomation`, thư viện tên **Projects**):
+
+- Đăng nhập bằng mã thiết bị chạy được, nên `dangNhapMacDinh` là `device-code`.
+- Đẩy thử vào `Customer/INNOMATION/thu-media-sync`: một file nhỏ, một file 30 MB và một file 120 MB bị ngắt giữa chừng rồi
+  đẩy tiếp. Cả ba lên đủ, nội dung khớp từng byte (so mã quickXorHash của SharePoint), `docs/media.md` có link mở được và
+  ghi đúng tên người đẩy.
+
 ## Phần 2: Tạo thư viện "Du-an" trên SharePoint
 
 Giao diện SharePoint Online thay đổi theo thời gian, tên nút dưới đây theo giao diện hiện đại (modern experience). Nếu
