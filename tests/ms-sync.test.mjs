@@ -248,3 +248,47 @@ test('login: mac dinh theo cau hinh, --browser ep trinh duyet', async () => {
   assert.equal(await COMMANDS.login([], d('browser')), 0);
   assert.deepEqual(calls, ['device', 'browser', 'browser']);
 });
+
+async function interrupted(files) {
+  const root = repo({ files });
+  await push(root, deps(root, fakeGraph({ failAt: 'a.txt' })));
+  const st = loadState(statePath(root));
+  assert.equal(st['media/a.txt'].session.size, 3);
+  assert.equal(typeof st['media/a.txt'].session.mtimeMs, 'number');
+  return root;
+}
+
+test('push: file doi noi dung cung size thi khong resume, session cu bi xoa', async () => {
+  const root = await interrupted({ 'media/a.txt': 'aaa' });
+  const f = path.join(root, 'media', 'a.txt');
+  fs.writeFileSync(f, 'bbb');
+  const t = new Date(Date.now() + 60000);
+  fs.utimesSync(f, t, t);
+  const g = fakeGraph();
+  const r = await push(root, deps(root, g));
+  assert.deepEqual(r.uploaded, ['media/a.txt']);
+  assert.equal(g.resumes[0], undefined);
+  const e = loadState(statePath(root))['media/a.txt'];
+  assert.equal('session' in e, false);
+});
+
+test('push: file doi size thi khong resume, session cu bi xoa', async () => {
+  const root = await interrupted({ 'media/a.txt': 'aaa' });
+  fs.writeFileSync(path.join(root, 'media', 'a.txt'), 'bbbbbb');
+  const g = fakeGraph();
+  const r = await push(root, deps(root, g));
+  assert.deepEqual(r.uploaded, ['media/a.txt']);
+  assert.equal(g.resumes[0], undefined);
+  assert.equal('session' in loadState(statePath(root))['media/a.txt'], false);
+});
+
+test('push: session het han thi khong resume', async () => {
+  const root = await interrupted({ 'media/a.txt': 'aaa' });
+  const sp = statePath(root);
+  const st = loadState(sp);
+  st['media/a.txt'].session.expirationDateTime = '2026-01-01T00:00:00Z';
+  fs.writeFileSync(sp, JSON.stringify(st));
+  const g = fakeGraph();
+  await push(root, deps(root, g));
+  assert.equal(g.resumes[0], undefined);
+});

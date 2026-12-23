@@ -60,15 +60,22 @@ export async function push(root, deps) {
     const remoteDir = dir === '.' ? base : `${base}/${dir}`;
     try {
       await ensure(remoteDir);
+      const sha1 = await sha1File(abs);
+      const sess = entry?.session;
+      const expired = sess?.expirationDateTime && Date.parse(sess.expirationDateTime) <= now();
+      const usable = sess && sess.size === stat.size && sess.mtimeMs === stat.mtimeMs && !expired;
+      if (sess && !usable) {
+        delete state[rel].session;
+        saveState(file, state);
+      }
       const result = await graph.upload(abs, `${base}/${rel}`, {
         size: stat.size,
-        resume: entry?.session,
+        resume: usable ? sess : undefined,
         onSession: async (session) => {
-          state[rel] = { ...(state[rel] || {}), session };
+          state[rel] = { ...(state[rel] || {}), session: { ...session, size: stat.size, mtimeMs: stat.mtimeMs } };
           saveState(file, state);
         },
       });
-      const sha1 = await sha1File(abs);
       state[rel] = {
         size: stat.size, mtimeMs: stat.mtimeMs, sha1, webUrl: result?.webUrl,
         uploadedAt: new Date(now()).toISOString(), uploadedBy,
