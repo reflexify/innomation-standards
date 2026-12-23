@@ -97,7 +97,7 @@ export async function syncAll(root, { runner = run, mediaPush, mediaStatus, desc
       }
     }
   } catch (e) {
-    add('commit', false, version ? `${e.message}\nĐã ghi phiên bản ${version} vào docs/phien-ban.md nhưng chưa commit: commit tay hoặc chạy lại sync.` : e.message);
+    add('commit', false, version ? `${e.message}\nĐã ghi phiên bản ${version} vào docs/phien-ban.md nhưng chưa commit. Hãy commit tay các file đó; đừng chạy lại sync kẻo phiên bản tăng hai lần.` : e.message);
   }
 
   // 4. beads

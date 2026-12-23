@@ -260,7 +260,7 @@ test('syncAll: commit loi sau khi len phien ban -> goi y commit tay', async () =
   const r = await syncAll(root, deps(runner, { description: 'd' }));
   const c = r.steps.find((s) => s.name === 'commit');
   assert.equal(c.ok, false);
-  assert.match(c.detail, /commit tay hoặc chạy lại sync/);
+  assert.match(c.detail, /commit tay các file đó; đừng chạy lại sync/);
 });
 
 test('importIssues --comment: dat github.repository tu .innomation.json truoc khi sync', () => {
