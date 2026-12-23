@@ -153,7 +153,7 @@ export function defaultListen({ timeoutMs = 5 * 60 * 1000 } = {}) {
       }
     });
     server.on('error', rejectListen);
-    server.listen(0, '127.0.0.1', () => {
+    server.listen(0, () => {
       const timer = setTimeout(() => fail(new Error('Hết thời gian chờ đăng nhập trên trình duyệt. Chạy lại: media-sync login --browser')), timeoutMs);
       timer.unref();
       resolveListen({
@@ -167,7 +167,7 @@ export function defaultListen({ timeoutMs = 5 * 60 * 1000 } = {}) {
 
 export async function browserLogin({
   fetch = globalThis.fetch, tenantId, clientId, openUrl = defaultOpenUrl,
-  listen = defaultListen, now = Date.now, tokenPath: file = tokenPath(),
+  listen = defaultListen, now = Date.now, tokenPath: file = tokenPath(), print = console.log,
 }) {
   requireIds(tenantId, clientId);
   const verifier = b64url(crypto.randomBytes(32));
@@ -186,6 +186,7 @@ export async function browserLogin({
       code_challenge: challenge,
       code_challenge_method: 'S256',
     });
+    print(`Nếu trình duyệt không tự mở, mở link sau: ${url}`);
     await openUrl(url);
     const got = await server.waitForCode();
     if (got.state !== state) throw new Error('Đăng nhập bị từ chối: giá trị state không khớp, hãy chạy lại media-sync login --browser');

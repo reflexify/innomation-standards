@@ -225,3 +225,27 @@ test('browserLogin: state lech thi loi, khong doi code lay token, van dong may c
   assert.equal(fetch.calls.length, 0);
   assert.equal(state.closed, true);
 });
+
+test('browserLogin: in link dang nhap qua print de du phong', async () => {
+  let opened;
+  const printed = [];
+  const { listen } = fakeListen(() => ({ code: 'CODE', state: new URL(opened).searchParams.get('state') }));
+  await browserLogin({
+    fetch: fakeFetch({ tokenReplies: [ok()] }), tenantId: T, clientId: C, tokenPath: tmpFile(),
+    openUrl: async (u) => { opened = u; }, listen, print: (m) => printed.push(m),
+  });
+  assert.ok(printed.some((m) => m.includes('Nếu trình duyệt không tự mở, mở link sau:') && m.includes(opened)));
+});
+
+test('defaultListen: nhan code qua ca localhost lan 127.0.0.1 (dual-stack)', async () => {
+  const { defaultListen } = await import('../plugins/innomation-dev/lib/ms/auth.mjs');
+  const s = await defaultListen();
+  try {
+    const p = s.waitForCode();
+    const res = await globalThis.fetch(`http://localhost:${s.port}/?code=C1&state=S1`);
+    assert.equal(res.status, 200);
+    assert.deepEqual(await p, { code: 'C1', state: 'S1' });
+    const res2 = await globalThis.fetch(`http://127.0.0.1:${s.port}/`);
+    assert.equal(res2.status, 404);
+  } finally { s.close(); }
+});
