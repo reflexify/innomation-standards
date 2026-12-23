@@ -223,7 +223,7 @@ Du-an/
     TERABOX/               agentflow-hrm, agentflow-pl
   Product/
     Agentflow/
-      v3.0/                bản chụp tài liệu khi phát hành
+      <phien-ban>/         bản chụp tài liệu khi phát hành (ví dụ v3.0; tạo bằng media-sync snapshot)
     RPA/
 ```
 

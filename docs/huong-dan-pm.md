@@ -126,7 +126,6 @@ Du-an/
     INNOMATION/
   Product/
     Agentflow/
-      v3.0/
     RPA/
 ```
 
@@ -134,9 +133,9 @@ Các bước:
 
 1. Tạo hai thư mục ở gốc: `Customer` và `Product`.
 2. Vào `Customer`, tạo `TATC`, `SKHCN`, `LOF`, `TERABOX`, `INNOMATION`. Vào `TATC`, tạo `XGA` và `TTHC`.
-3. Vào `Product`, tạo `Agentflow` và `RPA`. Vào `Agentflow`, tạo `v3.0`.
+3. Vào `Product`, tạo `Agentflow` và `RPA`. Thư mục phiên bản (ví dụ `Agentflow/v3.0`) không tạo tay: `media-sync snapshot <phiên bản>` tạo khi phát hành.
 
-Tên thư mục viết hoa, ngắn, không dấu (trừ `Agentflow` và `v3.0` viết đúng như trên).
+Tên thư mục viết hoa, ngắn, không dấu (trừ `Agentflow` viết đúng như trên).
 
 Bốn thư mục con của từng dự án (`docs`, `trao-doi`, `infra`, `media`) **không cần tạo tay**. Khi tạo dự án mới, bạn
 có thể chạy:

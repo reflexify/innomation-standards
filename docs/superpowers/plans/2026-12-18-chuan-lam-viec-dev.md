@@ -445,7 +445,7 @@ Thư mục SharePoint: [Customer/TATC/XGA](<webUrl>)
 
 - [ ] **Step 1: Viết phần 2–5** của `huong-dan-pm.md`:
   2. Tạo thư viện "Du-an" với cây của spec mục 7.1 (Customer: TATC/XGA, TATC/TTHC, SKHCN, LOF, TERABOX, INNOMATION; Product:
-     Agentflow/v3.0, RPA); bật version history.
+     Agentflow, RPA; thư mục phiên bản tạo khi phát hành); bật version history.
   3. Quyền: nhóm dev Contribute trên cả thư viện; tạo nhóm hạ tầng; với mỗi `infra/` thì dừng kế thừa quyền và chỉ để nhóm dự
      án cùng nhóm hạ tầng (từng bước trên giao diện SharePoint).
   4. Người ngoài nhóm dev (Tuấn, Linh trên `Customer/LOF`): quyền Read trên thư mục khách hàng, cộng link "Request files".
