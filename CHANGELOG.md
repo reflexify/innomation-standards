@@ -2,6 +2,12 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/).
 
+## 0.1.1 - 2026-12-24
+
+### Fixed
+
+- `innomation` và `media-sync` không làm gì (im lặng, mã 0) khi plugin cài qua Claude Code nằm sau symlink/junction. Nay so đường dẫn thật khi xác định file chạy chính.
+
 ## 0.1.0 - 2026-12-23
 
 ### Added

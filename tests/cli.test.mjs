@@ -63,3 +63,16 @@ test('hook pre-commit chan file lon va chi cach sua; session-start luon ma 0', (
   fs.rmSync(root, { recursive: true, force: true });
   fs.rmSync(home, { recursive: true, force: true });
 });
+
+test('CLI van chay khi goi qua duong dan lien ket (plugin cache cai qua symlink/junction)', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cli-link-'));
+  const pluginDir = fileURLToPath(new URL('../plugins/innomation-dev', import.meta.url));
+  const link = path.join(tmp, 'plugin');
+  try {
+    fs.symlinkSync(pluginDir, link, 'junction');
+    for (const name of ['innomation.mjs', 'media-sync.mjs']) {
+      const r = spawnSync(process.execPath, [path.join(link, 'bin', name)], { encoding: 'utf8' });
+      assert.match(r.stdout + r.stderr, /Cách dùng/, `${name} khong in gi khi goi qua lien ket`);
+    }
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});

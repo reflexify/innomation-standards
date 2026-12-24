@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
-import { pathToFileURL } from 'node:url';
 import { run } from '../lib/run.mjs';
+import { isMain } from '../lib/is-main.mjs';
 import { loadStandard, loadProject } from '../lib/config.mjs';
 import {
   getAccessToken, deviceCodeLogin as realDeviceLogin, browserLogin as realBrowserLogin, NotLoggedInError,
@@ -204,6 +204,6 @@ export async function main(argv, deps) {
   return fn(rest, deps);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   main(process.argv.slice(2)).then((code) => { process.exitCode = code; });
 }

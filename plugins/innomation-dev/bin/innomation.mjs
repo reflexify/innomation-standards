@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
-import { pathToFileURL } from 'node:url';
 import { run } from '../lib/run.mjs';
+import { isMain } from '../lib/is-main.mjs';
 import { loadStandard } from '../lib/config.mjs';
 import { scaffold } from '../lib/scaffold.mjs';
 import { checkProject } from '../lib/check.mjs';
@@ -211,6 +211,6 @@ export function main(argv) {
   return fn(rest);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   Promise.resolve(main(process.argv.slice(2))).then((code) => { process.exitCode = code; });
 }
