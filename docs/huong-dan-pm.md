@@ -309,7 +309,7 @@ Mỗi dev cần:
 Rồi trong Claude Code:
 
 ```
-/plugin marketplace add <org>/<repo>
+/plugin marketplace add reflexify/innomation-standards
 /plugin install innomation-dev@innomation
 ```
 

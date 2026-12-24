@@ -13,7 +13,7 @@ lên, tài khoản GitHub trong tổ chức, Claude Code.
 3. Cài plugin trong Claude Code (tên `<org>/<repo>` do PM chọn khi đưa bộ chuẩn lên GitHub, hỏi PM):
 
    ```
-   /plugin marketplace add <org>/<repo>
+   /plugin marketplace add reflexify/innomation-standards
    /plugin install innomation-dev@innomation
    ```
 

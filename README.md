@@ -26,7 +26,7 @@ docs/                               sổ tay, hướng dẫn PM, ghi chép, spec
 Trong Claude Code (thay `<org>/<repo>` bằng nơi PM đã đưa repo này lên GitHub):
 
 ```
-/plugin marketplace add <org>/<repo>
+/plugin marketplace add reflexify/innomation-standards
 /plugin install innomation-dev@innomation
 ```
 
