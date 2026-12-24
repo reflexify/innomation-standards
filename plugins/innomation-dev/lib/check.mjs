@@ -32,7 +32,7 @@ export function checkProject(root, { runner = run } = {}) {
   const fileItem = (id, rel) => add(id, fs.existsSync(path.join(root, rel)), fs.existsSync(path.join(root, rel)) ? `Có ${rel}` : `Thiếu ${rel}`);
 
   const missingDirs = STANDARD_DIRS.filter((d) => !fs.existsSync(path.join(root, d)));
-  add('thu-muc', missingDirs.length === 0, missingDirs.length ? `Thiếu thư mục: ${missingDirs.join(', ')}` : 'Đủ bốn thư mục chuẩn');
+  add('thu-muc', missingDirs.length === 0, missingDirs.length ? `Thiếu thư mục: ${missingDirs.join(', ')}` : 'Đủ năm thư mục chuẩn');
 
   const claude = read(root, 'CLAUDE.md');
   const hasBlock = claude !== null && claude.includes(BLOCK_BEGIN) && claude.includes(BLOCK_END);

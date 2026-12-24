@@ -2,6 +2,7 @@
 import { parseArgs } from 'node:util';
 import { run } from '../lib/run.mjs';
 import { isMain } from '../lib/is-main.mjs';
+import { STANDARD_DIRS } from '../lib/scaffold.mjs';
 import { loadStandard, loadProject } from '../lib/config.mjs';
 import {
   getAccessToken, deviceCodeLogin as realDeviceLogin, browserLogin as realBrowserLogin, NotLoggedInError,
@@ -15,7 +16,7 @@ export const USAGE = `Cách dùng: media-sync <lệnh> [tuỳ chọn]
   status [--short]      Liệt kê file chưa đẩy lên SharePoint (không cần đăng nhập)
   push                  Đẩy file mới hoặc đã đổi lên SharePoint, cập nhật docs/media.md
   ls <đường dẫn>        Liệt kê thư mục con trên SharePoint
-  mkdir <đường dẫn>     Tạo thư mục dự án cùng docs, trao-doi, infra, media
+  mkdir <đường dẫn>     Tạo thư mục dự án cùng docs, trao-doi, infra, media, mau
   snapshot <phiên bản>  Sao chép thư mục Product/... sang Product/<sản phẩm>/<phiên bản>
 `;
 
@@ -159,7 +160,7 @@ async function mkdir(argv, deps) {
   return guarded(d, async () => {
     const graph = getGraph(d);
     const top = await graph.ensureFolder(base);
-    for (const sub of ['docs', 'trao-doi', 'infra', 'media']) await graph.ensureFolder(`${base}/${sub}`);
+    for (const sub of STANDARD_DIRS) await graph.ensureFolder(`${base}/${sub}`);
     d.print(`Đã tạo thư mục: ${top?.webUrl ?? base}`);
     return 0;
   });

@@ -64,7 +64,7 @@ export function ensureDoltRemote(root, { runner = run } = {}) {
 const splitZ = (s) => (s || '').split('\0').filter(Boolean);
 
 async function changedDocs(root, { runner, mediaStatus }) {
-  const scope = ['docs', 'infra', 'README.md'];
+  const scope = ['docs', 'infra', 'mau', 'README.md'];
   let r = runner('git', ['diff', '--name-only', '-z', '@{upstream}..HEAD', '--', ...scope], { cwd: root });
   if (r.code !== 0) r = runner('git', ['ls-files', '-z', '--', ...scope], { cwd: root });
   let files = r.code === 0 ? splitZ(r.stdout) : [];
@@ -81,8 +81,14 @@ async function changedDocs(root, { runner, mediaStatus }) {
     });
   }
   const { pending = [] } = await mediaStatus(root, { runner });
-  for (const p of pending) if (p.startsWith('trao-doi/')) files.push(p);
-  return [...new Set(files)].filter((f) => f !== VERSION_LOG && f !== MEDIA_INDEX);
+  // File chỉ nằm trên SharePoint: trao-doi/, và file mẫu trong mau/ bị .gitignore chặn theo đuôi (Word, PDF, Excel, ảnh).
+  const inGit = new Set(files);
+  const localOnly = new Set();
+  for (const p of pending) {
+    if (p.startsWith('trao-doi/') || (p.startsWith('mau/') && !inGit.has(p))) { files.push(p); localOnly.add(p); }
+  }
+  const keep = (f) => f !== VERSION_LOG && f !== MEDIA_INDEX;
+  return { files: [...new Set(files)].filter(keep), localOnly };
 }
 
 export async function syncAll(root, { runner = run, mediaPush, mediaStatus, description, today } = {}) {
@@ -94,14 +100,14 @@ export async function syncAll(root, { runner = run, mediaPush, mediaStatus, desc
 
   // 1. phien-ban
   try {
-    const files = await changedDocs(root, { runner, mediaStatus: mediaStatus ?? (async (r, d) => (await import('./ms/sync.mjs')).status(r, d)) });
+    const { files, localOnly } = await changedDocs(root, { runner, mediaStatus: mediaStatus ?? (async (r, d) => (await import('./ms/sync.mjs')).status(r, d)) });
     if (!files.length) add('phien-ban', true, 'Không có tài liệu đổi');
     else if (!description) {
       add('phien-ban', false, 'Cần --message để ghi phiên bản tài liệu');
       return result(2);
     } else {
       // trao-doi/ và media/ không lên git: vẫn ghi vào dòng bảng phiên bản nhưng không sửa dòng "Phiên bản:" và không stage.
-      const local = (f) => /^(trao-doi|media)\//.test(f);
+      const local = (f) => localOnly.has(f) || /^(trao-doi|media)\//.test(f);
       version = bumpVersion(root, { files: files.filter((f) => !local(f)), listOnly: files.filter(local), description, date: today });
       bumped = files.filter((f) => !local(f) && /\.md$/i.test(f));
       add('phien-ban', true, `Phiên bản ${version}: ${files.join(', ')}`);

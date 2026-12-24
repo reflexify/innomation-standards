@@ -3,7 +3,7 @@
 File này là nơi **duy nhất** ghi các quy tắc về thư mục, đặt tên, quy ước task và sổ phiên bản. Lệnh và skill của plugin
 `innomation-dev` dẫn tới đây, không chép lại.
 
-## 1. Bốn thư mục chuẩn
+## 1. Năm thư mục chuẩn
 
 ```
 C:\Projects\<khach-hang>\<du-an>\        (macOS/Linux: ~/Projects/<khach-hang>/<du-an>/)
@@ -14,13 +14,18 @@ C:\Projects\<khach-hang>\<du-an>\        (macOS/Linux: ~/Projects/<khach-hang>/<
   trao-doi/      biên bản họp, đề xuất, báo giá, file khách gửi và file gửi khách  chỉ SharePoint
   infra/         sơ đồ hạ tầng, docker compose, file triển khai, dich-vu.md       git + SharePoint
   media/         video, hình, file nặng                                            chỉ SharePoint
+  mau/           hồ sơ mẫu, file đầu vào và đầu ra mẫu của flow                    git + SharePoint
   src/ … config/ …   code, nếu có (dự án AgentFlow giữ cấu trúc SDK của nó)        git
 ```
 
 - **`docs/` không bắt thư mục con.** Superpowers ghi spec và plan vào `docs/superpowers/specs/` và `docs/superpowers/plans/`;
   tài liệu kỹ thuật khác đặt tự do trong `docs/`. Hai file sổ do Claude tự ghi, dev không đụng: `docs/phien-ban.md` (mục 4) và
   `docs/media.md` (danh mục file trên SharePoint, do `media-sync` ghi).
-- **Git chỉ chứa code, thiết kế và spec.** `trao-doi/` và `media/` bị `.gitignore` chặn, chỉ nằm trên SharePoint.
+- **Git chỉ chứa code, thiết kế, spec và file mẫu dạng chữ.** `trao-doi/` và `media/` bị `.gitignore` chặn, chỉ nằm trên SharePoint.
+- **`mau/`: mọi file mẫu flow cần** (hồ sơ mẫu, giấy tờ đầu vào, kết quả đầu ra mong muốn) đều đặt ở đây để luôn có trên
+  SharePoint. Mỗi flow một thư mục con, gợi ý `mau/<ten-flow>/dau-vao/` và `mau/<ten-flow>/dau-ra/`. Được dùng hồ sơ thật,
+  không bắt buộc mẫu trắng hay ẩn danh. File chữ (json, xml, csv, md…) lên cả git để test và Claude trên máy nào cũng dùng được;
+  Word, PDF, Excel, ảnh vẫn bị chặn theo đuôi nên chỉ nằm trên SharePoint (danh sách trong `docs/media.md`).
 - **Plan giữ lại sau khi xong:** khi mọi việc con của epic đã đóng, Claude ghi dòng "Đã xong ngày …, epic #…" lên đầu file
   plan. Không xoá plan.
 - **`infra/`:** người phụ trách hạ tầng chép các thư mục triển khai vào đây, đặt tự do bên trong. Bắt buộc có
@@ -77,7 +82,7 @@ Một số tăng dần cho cả dự án (không chia cấp). Mỗi phiên bản
 | 1 | 2026-12-18 | (khởi tạo) | Bắt đầu theo chuẩn |  |
 ```
 
-- Khi một lần push có đổi tài liệu trong `docs/`, `trao-doi/` hay `infra/`, skill `project-docs` tăng số lên 1, ghi dòng mới và
+- Khi một lần push có đổi tài liệu trong `docs/`, `trao-doi/`, `infra/` hay `mau/`, skill `project-docs` tăng số lên 1, ghi dòng mới và
   cập nhật dòng `Phiên bản: N` ở đầu các file markdown vừa đổi. File không sửa được đầu (ảnh, Word) thì chỉ ghi trong sổ.
 - Khi triển khai lên production, dev bảo Claude "đánh dấu production": Claude chuyển dấu production sang phiên bản hiện tại,
   kèm git tag phát hành nếu có.

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-const SHAREPOINT_DIRS = new Set(['docs', 'trao-doi', 'infra', 'media']);
+const SHAREPOINT_DIRS = new Set(['docs', 'trao-doi', 'infra', 'media', 'mau']);
 
 // Không bao giờ đẩy lên SharePoint (kể cả nằm trong docs/ hay infra/), cũng không mở ra đọc.
 const HARD_SKIP_DIRS = new Set(['.beads']);

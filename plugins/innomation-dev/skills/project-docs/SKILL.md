@@ -13,6 +13,7 @@ Quy tắc thư mục và đặt tên nằm ở `core.md` của plugin `innomatio
 - `trao-doi/`: biên bản họp, đề xuất, báo giá, file khách gửi và file gửi khách (chỉ SharePoint).
 - `infra/`: sơ đồ hạ tầng, docker compose, file triển khai, `dich-vu.md` (git và SharePoint). Không chứa mật khẩu hay khoá.
 - `media/`: video, hình, file nặng (chỉ SharePoint).
+- `mau/`: hồ sơ mẫu, file đầu vào và đầu ra mẫu của flow, mỗi flow một thư mục (`mau/<ten-flow>/dau-vao/`, `mau/<ten-flow>/dau-ra/`). Lên SharePoint; file chữ lên cả git. Gặp file mẫu nằm chỗ khác (ví dụ trong `trao-doi/` hay thư mục test) mà flow cần thì đề nghị dev chuyển vào `mau/`.
 
 ## File nặng và file gửi khách
 
@@ -23,7 +24,7 @@ Quy tắc thư mục và đặt tên nằm ở `core.md` của plugin `innomatio
 
 ## Phiên bản tài liệu
 
-Khi một lần push có đổi tài liệu trong `docs/`, `trao-doi/` hay `infra/`, chạy trước khi push:
+Khi một lần push có đổi tài liệu trong `docs/`, `trao-doi/`, `infra/` hay `mau/`, chạy trước khi push:
 
 ```
 "$HOME/.innomation/bin/innomation" sync --message "<mô tả ngắn thay đổi tài liệu>"

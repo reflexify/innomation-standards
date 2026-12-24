@@ -56,7 +56,8 @@ thành công mới `git push`. Task ghi ở beads, không ghi vào file markdown
 
 ### Cái gì ở đâu
 
-- **Git:** code, `CLAUDE.md`, `.innomation.json`; `docs/` và `infra/` lên cả git lẫn SharePoint.
+- **Git:** code, `CLAUDE.md`, `.innomation.json`; `docs/`, `infra/` và `mau/` lên cả git lẫn SharePoint.
+- **File mẫu của flow** (hồ sơ mẫu, đầu vào, đầu ra mẫu): để trong `mau/<ten-flow>/dau-vao/` và `mau/<ten-flow>/dau-ra/`. Dùng hồ sơ thật cũng được. Word, PDF, Excel, ảnh trong `mau/` chỉ lên SharePoint.
 - **Chỉ SharePoint:** `trao-doi/` và `media/`. Video, ảnh, Word, Excel, PDF, file nén, file trên 10 MB không lên git.
 - **GitHub Issues:** chỉ để PM xem, một chiều từ beads. Đừng sửa issue ở đó.
 

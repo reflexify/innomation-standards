@@ -20,7 +20,7 @@ test('scaffold tao du file va goi git init, bd init', () => {
       assert.ok(fs.existsSync(path.join(root, f)), f);
       assert.ok(r.created.includes(f), `created ${f}`);
     }
-    for (const d of ['docs', 'trao-doi', 'infra', 'media']) assert.ok(fs.statSync(path.join(root, d)).isDirectory());
+    for (const d of ['docs', 'trao-doi', 'infra', 'media', 'mau']) assert.ok(fs.statSync(path.join(root, d)).isDirectory());
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, '.innomation.json'), 'utf8')),
       { khachHang: 'tatc', duAn: 'xga', loai: 'agentflow', sharepoint: 'Customer/TATC/XGA', repo: null, haTang: ['alice', 'bob'] });
     assert.ok(fs.readFileSync(path.join(root, '.github/CODEOWNERS'), 'utf8').includes('/infra/ @alice @bob'));

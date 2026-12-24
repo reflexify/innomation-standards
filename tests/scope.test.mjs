@@ -21,6 +21,7 @@ function makeTree() {
     'node_modules/x/a.pdf', 'package/a.zip', 'dist/b.png', 'docs/node_modules/z.pdf',
     'trao-doi/~$bao-gia.docx', 'media/a.tmp', 'src/lock.tmp',
     'tmp-video/v.mp4', 'src/tmp-video/w.mp4', 'media/Biên bản họp #3.mp4',
+    'mau/cap-phep/dau-vao/ho-so.json', 'mau/cap-phep/dau-ra/giay-phep.xml',
   ];
   for (const f of files) put(root, f);
   put(root, 'scratch/dump.bin', 11 * 1024 * 1024);
@@ -33,7 +34,8 @@ test('selectFiles picks the right files', () => {
   const root = makeTree();
   const got = selectFiles(root, { tracked: new Set(), standard: loadStandard() });
   assert.deepEqual(got, [
-    'README.md', 'docs/a.md', 'docs/sub/b.txt', 'infra/d.yml', 'media/Biên bản họp #3.mp4', 'media/e.bin',
+    'README.md', 'docs/a.md', 'docs/sub/b.txt', 'infra/d.yml',
+    'mau/cap-phep/dau-ra/giay-phep.xml', 'mau/cap-phep/dau-vao/ho-so.json', 'media/Biên bản họp #3.mp4', 'media/e.bin',
     'scratch/dump.bin', 'src/assets/Demo.MP4', 'src/assets/logo.png', 'trao-doi/c.txt',
   ]);
 });

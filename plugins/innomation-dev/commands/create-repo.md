@@ -19,7 +19,7 @@ Hỏi (hoặc lấy từ tin nhắn dev gửi) tên repo, org, tên GitHub của
 2. Gắn topic: `gh repo edit <org>/<ten> --add-topic kh-<khach-hang> --add-topic innomation-du-an`.
 3. Tạo bộ 11 nhãn chuẩn: `node "${CLAUDE_PLUGIN_ROOT}/bin/innomation.mjs" labels <org>/<ten>`.
 4. Thêm dev và hai người hạ tầng làm collaborator (quyền write): `gh api -X PUT repos/<org>/<ten>/collaborators/<login> -f permission=push`. Chỉ thêm người PM đã xác nhận.
-5. Tạo thư mục dự án trên SharePoint cùng `docs`, `trao-doi`, `infra`, `media`: `node "${CLAUDE_PLUGIN_ROOT}/bin/media-sync.mjs" mkdir <nhanh-sharepoint>`.
+5. Tạo thư mục dự án trên SharePoint cùng `docs`, `trao-doi`, `infra`, `media`, `mau`: `node "${CLAUDE_PLUGIN_ROOT}/bin/media-sync.mjs" mkdir <nhanh-sharepoint>`.
 6. Nhắc PM tách quyền riêng cho thư mục `infra/` trên SharePoint (chỉ hai người hạ tầng được sửa) theo `docs/huong-dan-pm.md`. Việc này làm tay trên SharePoint, Claude không làm được.
 7. Báo lại cho PM những gì đã tạo, những gì đã có sẵn, và nhắn dev chạy `/connect-repo`.
 

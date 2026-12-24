@@ -137,14 +137,14 @@ Các bước:
 
 Tên thư mục viết hoa, ngắn, không dấu (trừ `Agentflow` viết đúng như trên).
 
-Bốn thư mục con của từng dự án (`docs`, `trao-doi`, `infra`, `media`) **không cần tạo tay**. Khi tạo dự án mới, bạn
+Năm thư mục con của từng dự án (`docs`, `trao-doi`, `infra`, `media`, `mau`) **không cần tạo tay**. Khi tạo dự án mới, bạn
 có thể chạy:
 
 ```
 node plugins/innomation-dev/bin/media-sync.mjs mkdir Customer/TATC/XGA
 ```
 
-Lệnh này tạo thư mục dự án cùng bốn thư mục con (`docs`, `trao-doi`, `infra`, `media`) bằng tài khoản đang đăng nhập. Lệnh
+Lệnh này tạo thư mục dự án cùng năm thư mục con (`docs`, `trao-doi`, `infra`, `media`, `mau`) bằng tài khoản đang đăng nhập. Lệnh
 không đụng tới quyền: bước dừng kế thừa quyền của `infra/` ở phần 3.3 vẫn phải làm tay trên giao diện SharePoint.
 `media-sync` cũng tự tạo thư mục còn thiếu khi đẩy file. Nên tạo thư mục bằng `mkdir` trước, rồi cấp quyền cho `infra/`,
 để file hạ tầng không bao giờ nằm ở thư mục chưa tách quyền.

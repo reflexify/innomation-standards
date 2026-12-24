@@ -2,6 +2,12 @@
 
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/).
 
+## 0.1.2 - 2026-12-24
+
+### Added
+
+- Thư mục chuẩn thứ năm `mau/`: hồ sơ mẫu, file đầu vào và đầu ra mẫu của flow (git + SharePoint; Word, PDF, Excel, ảnh chỉ lên SharePoint). `innomation init`, `media-sync mkdir`, `media-sync push`, sổ phiên bản tài liệu và `innomation check` đều tính `mau/`.
+
 ## 0.1.1 - 2026-12-24
 
 ### Fixed

@@ -225,11 +225,11 @@ test('ls: in thu muc con sap xep, bo qua file', async () => {
   assert.equal(await COMMANDS.ls([], { graph: g, ...io() }), 2);
 });
 
-test('mkdir: tao thu muc du an va bon thu muc con, in webUrl', async () => {
+test('mkdir: tao thu muc du an va nam thu muc con, in webUrl', async () => {
   const g = fakeGraph();
   const o = io();
   assert.equal(await COMMANDS.mkdir(['Customer/TATC/XGA'], { graph: g, ...o }), 0);
-  assert.deepEqual(g.folders, ['Customer/TATC/XGA', 'Customer/TATC/XGA/docs', 'Customer/TATC/XGA/trao-doi', 'Customer/TATC/XGA/infra', 'Customer/TATC/XGA/media']);
+  assert.deepEqual(g.folders, ['Customer/TATC/XGA', 'Customer/TATC/XGA/docs', 'Customer/TATC/XGA/trao-doi', 'Customer/TATC/XGA/infra', 'Customer/TATC/XGA/media', 'Customer/TATC/XGA/mau']);
   assert.ok(o.out.join('\n').includes('https://sp/Customer/TATC/XGA'));
 });
 

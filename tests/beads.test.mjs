@@ -351,3 +351,19 @@ test('doltUrlFromOrigin: bo user:token trong URL https', async () => {
   assert.equal(doltUrlFromOrigin('https://github.com/o/r.git'), 'git+https://github.com/o/r.git');
   assert.equal(doltUrlFromOrigin('git@github.com:o/r.git'), 'git+ssh://git@github.com/o/r.git');
 });
+
+test('syncAll: mau/ nam trong pham vi git cua so phien ban; file mau chi tren SharePoint duoc ghi nhung khong stage', async () => {
+  const root = repo();
+  const { runner, calls } = mk({
+    'git diff --name-only': bad('no upstream'),
+    'git ls-files': ok('mau/cap-phep/dau-vao/ho-so.json\0'),
+  });
+  const r = await syncAll(root, deps(runner, {
+    description: 'x', mediaStatus: async () => ({ pending: ['mau/cap-phep/dau-vao/to-khai.docx', 'mau/cap-phep/dau-vao/ho-so.json'] }),
+  }));
+  assert.equal(r.exitCode, 0);
+  assert.ok(names(calls).some((x) => x.startsWith('git ls-files') && x.includes(' mau')));
+  const text = fs.readFileSync(path.join(root, 'docs', 'phien-ban.md'), 'utf8');
+  assert.match(text, /mau\/cap-phep\/dau-vao\/ho-so\.json, mau\/cap-phep\/dau-vao\/to-khai\.docx \|/);
+  assert.ok(!names(calls).some((x) => x.startsWith('git add') && x.includes('to-khai.docx')));
+});

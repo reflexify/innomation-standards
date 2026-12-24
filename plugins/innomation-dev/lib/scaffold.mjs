@@ -9,7 +9,8 @@ import { installGitHooks } from './hooks.mjs';
 
 const TEMPLATES = fileURLToPath(new URL('../templates/', import.meta.url));
 export const README_MARKER = '<!-- innomation: chuan -->';
-export const STANDARD_DIRS = ['docs', 'trao-doi', 'infra', 'media'];
+// Năm thư mục chuẩn, cũng là năm thư mục con tạo sẵn trên SharePoint (media-sync mkdir).
+export const STANDARD_DIRS = ['docs', 'trao-doi', 'infra', 'media', 'mau'];
 
 export function standardIgnoreLines(standard = loadStandard()) {
   return ['trao-doi/', 'media/', '.beads.gate.lock', ...standard.duoiFile.map((e) => `*.${e}`)];
