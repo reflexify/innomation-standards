@@ -13,10 +13,10 @@ test('formatSize kieu Viet', () => {
 });
 
 test('mergeMediaIndex tu file rong: tieu de, link thu muc, mot dong', () => {
-  const md = mergeMediaIndex('', [upd({ size: Math.round(120.5 * 1024 * 1024) })], 'https://sp/folder', 'Customer/TATC/XGA');
+  const md = mergeMediaIndex('', [upd({ size: Math.round(120.5 * 1024 * 1024) })], 'https://sp/folder', 'Customer/KHA/DA1');
   assert.match(md, /^# Danh mục file trên SharePoint\n/);
   assert.match(md, /<!-- media-sync ghi tự động, không sửa tay -->/);
-  assert.match(md, /Thư mục SharePoint: \[Customer\/TATC\/XGA\]\(https:\/\/sp\/folder\)/);
+  assert.match(md, /Thư mục SharePoint: \[Customer\/KHA\/DA1\]\(https:\/\/sp\/folder\)/);
   assert.match(md, /\| Đường dẫn \| Kích thước \| Ngày đẩy \| Người đẩy \| Link \|\n\|---\|---\|---\|---\|---\|\n/);
   assert.match(md, /\| media\/a\.mp4 \| 120,5 MB \| 2026-12-20 \| An \| \[mở\]\(https:\/\/sp\/a\) \|/);
   assert.ok(md.endsWith('\n'));

@@ -22,7 +22,7 @@ test('loadStandard returns the standard values', () => {
 
 test('saveProject then loadProject round-trips', () => {
   const dir = mkdtempSync(join(tmpdir(), 'chuan-'));
-  const cfg = { khachHang: 'tatc', duAn: 'xga', loai: 'agentflow', sharepoint: 'Customer/TATC/XGA', repo: null, haTang: ['a'] };
+  const cfg = { khachHang: 'kha', duAn: 'da1', loai: 'agentflow', sharepoint: 'Customer/KHA/DA1', repo: null, haTang: ['a'] };
   saveProject(dir, cfg);
   assert.deepEqual(loadProject(dir), cfg);
 });

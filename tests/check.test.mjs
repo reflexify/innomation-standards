@@ -9,7 +9,7 @@ import { run } from '../plugins/innomation-dev/lib/run.mjs';
 import { fakeRunner } from './fake-runner.mjs';
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'chk-'));
-const answers = { khachHang: 'tatc', duAn: 'xga', loai: 'khac', sharepoint: 'Customer/TATC/XGA', haTang: ['alice'] };
+const answers = { khachHang: 'kha', duAn: 'da1', loai: 'khac', sharepoint: 'Customer/KHA/DA1', haTang: ['alice'] };
 const item = (r, id) => r.items.find((i) => i.id === id);
 
 test('gitVersionOk', () => {

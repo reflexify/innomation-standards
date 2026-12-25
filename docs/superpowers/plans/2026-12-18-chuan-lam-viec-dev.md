@@ -86,12 +86,12 @@ Hai file cấu hình:
 
 - `plugins/innomation-dev/config/chuan.json` (bộ chuẩn, không bí mật):
   `{ "orgs": { "agentflow": "reflexify", "khac": "" }, "nhan": [{ "name", "color", "description" }],
-  "sharepoint": { "tenantId": "", "clientId": "", "siteUrl": "", "thuVien": "Du-an", "dangNhapMacDinh": "device-code" },
+  "sharepoint": { "tenantId": "", "clientId": "", "siteUrl": "", "thuVien": "Projects", "dangNhapMacDinh": "device-code" },
   "beads": { "phienBan": "1.4.0" }, "gioiHanMB": 10, "duoiFile": [...], "boQua": [...] }`.
   Các ô `""` do PM điền ở Task 8 và Task 11.
 - `.innomation.json` ở gốc mỗi repo dự án (lên git):
-  `{ "khachHang": "tatc", "duAn": "xga", "loai": "agentflow" | "khac", "sharepoint": "Customer/TATC/XGA",
-  "repo": "reflexify/agentflow-xga" | null, "haTang": ["<github login>", ...] }`.
+  `{ "khachHang": "kha", "duAn": "da1", "loai": "agentflow" | "khac", "sharepoint": "Customer/KHA/DA1",
+  "repo": "reflexify/agentflow-da1" | null, "haTang": ["<github login>", ...] }`.
 
 ---
 
@@ -379,7 +379,7 @@ git commit -m "docs: ghi ket qua thi nghiem beads voi GitHub"
 - [ ] **Step 1: Viết test** với `fetch` giả ghi lại mọi yêu cầu: `encodePath('trao-doi/Biên bản họp #3.docx')` ra
   `trao-doi/Bi%C3%AAn%20b%E1%BA%A3n%20h%E1%BB%8Dp%20%233.docx`; file 3 MiB đi một `PUT`; file 25 MiB đi 3 khúc với
   `Content-Range` đúng (`bytes 0-10485759/26214400`, ...); `resume` với `nextExpectedRanges: ["10485760-"]` chỉ gửi khúc 2 và 3;
-  `ensureFolder('Customer/TATC/XGA/docs')` coi 409 là có; 403 ném `ForbiddenError`; sau toàn bộ test, không yêu cầu nào có
+  `ensureFolder('Customer/KHA/DA1/docs')` coi 409 là có; 403 ném `ForbiddenError`; sau toàn bộ test, không yêu cầu nào có
   method `DELETE`.
 - [ ] **Step 2: Chạy test**, mong đợi FAIL.
 - [ ] **Step 3: Viết `graph.mjs`.**
@@ -407,7 +407,7 @@ git commit -m "docs: ghi ket qua thi nghiem beads voi GitHub"
 # Danh mục file trên SharePoint
 
 <!-- media-sync ghi tự động, không sửa tay -->
-Thư mục SharePoint: [Customer/TATC/XGA](<webUrl>)
+Thư mục SharePoint: [Customer/KHA/DA1](<webUrl>)
 
 | Đường dẫn | Kích thước | Ngày đẩy | Người đẩy | Link |
 |---|---|---|---|---|
@@ -428,7 +428,7 @@ Thư mục SharePoint: [Customer/TATC/XGA](<webUrl>)
   kích thước in kiểu Việt (`120,5 MB`). `push` với graph giả: hai file mới được tải, `docs/media.md` có hai dòng, trạng thái ghi
   `sha1`; graph giả ném lỗi mạng giữa khúc 2 thì trạng thái còn `session`, lần `push` sau truyền `resume` và xong; graph giả ném
   `ForbiddenError` thì `failed` có lời nhờ PM cấp quyền và mã thoát 1. `status --short` trên repo không có `.innomation.json` in
-  lời nhắc và trả 2. `snapshot` với `sharepoint: "Customer/TATC/XGA"` trả lỗi.
+  lời nhắc và trả 2. `snapshot` với `sharepoint: "Customer/KHA/DA1"` trả lỗi.
 - [ ] **Step 2: Chạy test**, mong đợi FAIL.
 - [ ] **Step 3: Viết ba module và CLI.**
 - [ ] **Step 4: Chạy test**, mong đợi PASS.
@@ -444,11 +444,11 @@ Thư mục SharePoint: [Customer/TATC/XGA](<webUrl>)
 - Modify: `docs/huong-dan-pm.md` (phần 2 trở đi)
 
 - [ ] **Step 1: Viết phần 2–5** của `huong-dan-pm.md`:
-  2. Tạo thư viện "Du-an" với cây của spec mục 7.1 (Customer: TATC/XGA, TATC/TTHC, SKHCN, LOF, TERABOX, INNOMATION; Product:
+  2. Tạo thư viện "Projects" với cây của spec mục 7.1 (Customer: KHA/DA1, KHA/DA2, KHB, KHC, TERABOX, INNOMATION; Product:
      Agentflow, RPA; thư mục phiên bản tạo khi phát hành); bật version history.
   3. Quyền: nhóm dev Contribute trên cả thư viện; tạo nhóm hạ tầng; với mỗi `infra/` thì dừng kế thừa quyền và chỉ để nhóm dự
      án cùng nhóm hạ tầng (từng bước trên giao diện SharePoint).
-  4. Người ngoài nhóm dev (Tuấn, Linh trên `Customer/LOF`): quyền Read trên thư mục khách hàng, cộng link "Request files".
+  4. Người ngoài nhóm dev (trên `Customer/KHC`): quyền Read trên thư mục khách hàng, cộng link "Request files".
   5. Điền `orgs.khac` trong `chuan.json`; đẩy repo này lên GitHub thành repo private của org do PM chọn; cách cài plugin:
      `/plugin marketplace add <org>/<repo>` rồi `/plugin install innomation-dev@innomation`.
 - [ ] **Step 2 (PM làm):** làm theo phần 2–4 trên SharePoint thật. Đẩy repo lên GitHub ở bước 5 chỉ khi PM đồng ý.
@@ -575,5 +575,5 @@ Thư mục SharePoint: [Customer/TATC/XGA](<webUrl>)
 ### Task 16: Chuyển các repo còn lại
 
 - [ ] **Step 1:** Lặp Task 15 Step 2–5 cho ba repo AgentFlow còn lại. Đích SharePoint: HRM và PL ở `Customer/TERABOX/`,
-  Procurement ở `Customer/LOF/`, XGA ở `Customer/TATC/XGA/`.
+  Procurement ở `Customer/KHC/`, DA1 ở `Customer/KHA/DA1/`.
 - [ ] **Step 2:** Phổ biến cho cả team: dự án mới dùng `/new-project`, dự án khác chuyển dần bằng `/adopt-standard`.

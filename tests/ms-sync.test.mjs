@@ -12,7 +12,7 @@ import { NotLoggedInError } from '../plugins/innomation-dev/lib/ms/auth.mjs';
 import { COMMANDS, USAGE, main } from '../plugins/innomation-dev/bin/media-sync.mjs';
 
 const standard = loadStandard();
-const PROJECT = { khachHang: 'tatc', duAn: 'xga', loai: 'khac', sharepoint: 'Customer/TATC/XGA', repo: null, haTang: [] };
+const PROJECT = { khachHang: 'kha', duAn: 'da1', loai: 'khac', sharepoint: 'Customer/KHA/DA1', repo: null, haTang: [] };
 
 function repo({ project = PROJECT, files = {} } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mssync-'));
@@ -31,7 +31,7 @@ function fakeGraph(opts = {}) {
   g.upload = async (local, remote, { size, resume, onSession }) => {
     g.uploads.push(remote);
     g.resumes.push(resume);
-    if (opts.forbidden) throw new ForbiddenError('Du-an');
+    if (opts.forbidden) throw new ForbiddenError('Projects');
     if (opts.notLoggedIn) throw new NotLoggedInError();
     if (!resume && onSession) await onSession({ uploadUrl: `https://up/${remote}`, expirationDateTime: 'E' });
     if (g.failAt && remote.endsWith(g.failAt)) { g.failAt = null; throw new Error('mang rot'); }
@@ -55,17 +55,17 @@ test('push: hai file moi duoc tai, media.md co hai dong, state ghi sha1, session
   const r = await push(root, deps(root, g));
   assert.deepEqual(r.uploaded, ['media/a.txt', 'trao-doi/b.txt']);
   assert.deepEqual(r.failed, []);
-  assert.deepEqual(g.uploads, ['Customer/TATC/XGA/media/a.txt', 'Customer/TATC/XGA/trao-doi/b.txt']);
-  assert.deepEqual([...new Set(g.folders)].sort(), ['Customer/TATC/XGA', 'Customer/TATC/XGA/media', 'Customer/TATC/XGA/trao-doi']);
+  assert.deepEqual(g.uploads, ['Customer/KHA/DA1/media/a.txt', 'Customer/KHA/DA1/trao-doi/b.txt']);
+  assert.deepEqual([...new Set(g.folders)].sort(), ['Customer/KHA/DA1', 'Customer/KHA/DA1/media', 'Customer/KHA/DA1/trao-doi']);
   const st = loadState(statePath(root));
   assert.match(st['media/a.txt'].sha1, /^[0-9a-f]{40}$/);
   assert.equal(st['media/a.txt'].uploadedBy, 'An');
   assert.equal(st['media/a.txt'].uploadedAt, '2026-12-20T08:00:00.000Z');
-  assert.equal(st['media/a.txt'].webUrl, 'https://sp/Customer/TATC/XGA/media/a.txt');
+  assert.equal(st['media/a.txt'].webUrl, 'https://sp/Customer/KHA/DA1/media/a.txt');
   assert.equal('session' in st['media/a.txt'], false);
   const md = fs.readFileSync(path.join(root, 'docs', 'media.md'), 'utf8');
   assert.equal(md.split('\n').filter((l) => /^\| (media|trao-doi)\//.test(l)).length, 2);
-  assert.match(md, /\]\(https:\/\/sp\/Customer\/TATC\/XGA\)/);
+  assert.match(md, /\]\(https:\/\/sp\/Customer\/KHA\/DA1\)/);
   assert.deepEqual((await status(root, deps(root))).pending, []);
 });
 
@@ -78,11 +78,11 @@ test('push: mang rot giua chung thi con session, lan sau truyen resume va xong; 
   assert.equal(r1.failed[0].path, 'media/a.txt');
   assert.match(r1.failed[0].error, /mang rot/);
   const st = loadState(statePath(root));
-  assert.equal(st['media/a.txt'].session.uploadUrl, 'https://up/Customer/TATC/XGA/media/a.txt');
+  assert.equal(st['media/a.txt'].session.uploadUrl, 'https://up/Customer/KHA/DA1/media/a.txt');
   const g2 = fakeGraph();
   const r2 = await push(root, deps(root, g2));
   assert.deepEqual(r2.uploaded, ['media/a.txt']);
-  assert.equal(g2.resumes[0].uploadUrl, 'https://up/Customer/TATC/XGA/media/a.txt');
+  assert.equal(g2.resumes[0].uploadUrl, 'https://up/Customer/KHA/DA1/media/a.txt');
   assert.equal('session' in loadState(statePath(root))['media/a.txt'], false);
   const md = fs.readFileSync(path.join(root, 'docs', 'media.md'), 'utf8');
   assert.equal(md.split('\n').filter((l) => /^\| media\//.test(l)).length, 2);
@@ -218,19 +218,19 @@ test('snapshot: Product/<sp>/<thu muc> sao chep sang Product/<sp>/<version>', as
 });
 
 test('ls: in thu muc con sap xep, bo qua file', async () => {
-  const g = fakeGraph({ children: [{ name: 'TATC', folder: true }, { name: 'ABC', folder: true }, { name: 'a.txt', folder: false }] });
+  const g = fakeGraph({ children: [{ name: 'KHA', folder: true }, { name: 'ABC', folder: true }, { name: 'a.txt', folder: false }] });
   const o = io();
   assert.equal(await COMMANDS.ls(['Customer'], { graph: g, ...o }), 0);
-  assert.deepEqual(o.out, ['ABC', 'TATC']);
+  assert.deepEqual(o.out, ['ABC', 'KHA']);
   assert.equal(await COMMANDS.ls([], { graph: g, ...io() }), 2);
 });
 
 test('mkdir: tao thu muc du an va nam thu muc con, in webUrl', async () => {
   const g = fakeGraph();
   const o = io();
-  assert.equal(await COMMANDS.mkdir(['Customer/TATC/XGA'], { graph: g, ...o }), 0);
-  assert.deepEqual(g.folders, ['Customer/TATC/XGA', 'Customer/TATC/XGA/docs', 'Customer/TATC/XGA/trao-doi', 'Customer/TATC/XGA/infra', 'Customer/TATC/XGA/media', 'Customer/TATC/XGA/mau']);
-  assert.ok(o.out.join('\n').includes('https://sp/Customer/TATC/XGA'));
+  assert.equal(await COMMANDS.mkdir(['Customer/KHA/DA1'], { graph: g, ...o }), 0);
+  assert.deepEqual(g.folders, ['Customer/KHA/DA1', 'Customer/KHA/DA1/docs', 'Customer/KHA/DA1/trao-doi', 'Customer/KHA/DA1/infra', 'Customer/KHA/DA1/media', 'Customer/KHA/DA1/mau']);
+  assert.ok(o.out.join('\n').includes('https://sp/Customer/KHA/DA1'));
 });
 
 test('login: mac dinh theo cau hinh, --browser ep trinh duyet', async () => {

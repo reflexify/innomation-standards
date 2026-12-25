@@ -31,14 +31,14 @@ function setup(handler, extra = {}) {
   };
   const g = createGraph({
     fetch, getToken: async () => 'TOK', siteUrl: 'https://contoso.sharepoint.com/sites/DuAn/',
-    libraryName: 'Du-an', sleep: async (ms) => { sleeps.push(ms); }, ...extra,
+    libraryName: 'Projects', sleep: async (ms) => { sleeps.push(ms); }, ...extra,
   });
   return { g, calls, sleeps };
 }
 
 function base(c) {
   if (c.url === `${B}/sites/contoso.sharepoint.com:/sites/DuAn`) return R(200, { id: 'SITE' });
-  if (c.url === `${B}/sites/SITE/drives`) return R(200, { value: [{ id: 'X', name: 'Khac' }, { id: 'D', name: 'Du-an' }] });
+  if (c.url === `${B}/sites/SITE/drives`) return R(200, { value: [{ id: 'X', name: 'Khac' }, { id: 'D', name: 'Projects' }] });
   return null;
 }
 
@@ -159,16 +159,16 @@ test('upload resume: dang start-end cung duoc; phien het han (404) thi tao phien
 test('ensureFolder: 409 coi nhu da co, tra ve id va webUrl cua tang sau cung', async () => {
   const { g, calls } = setup((c) => {
     if (c.method === 'POST') return R(409, { error: { code: 'nameAlreadyExists' } });
-    if (c.url === `${B}/drives/D/root:/Customer/TATC/XGA/docs`) return R(200, { id: 'F', webUrl: 'https://w/docs' });
+    if (c.url === `${B}/drives/D/root:/Customer/KHA/DA1/docs`) return R(200, { id: 'F', webUrl: 'https://w/docs' });
     return R(500, {});
   });
-  const r = await g.ensureFolder('Customer/TATC/XGA/docs');
+  const r = await g.ensureFolder('Customer/KHA/DA1/docs');
   assert.deepEqual(r, { id: 'F', webUrl: 'https://w/docs' });
   const posts = calls.filter((c) => c.method === 'POST');
   assert.equal(posts.length, 4);
   assert.equal(posts[0].url, `${B}/drives/D/root/children`);
   assert.equal(posts[1].url, `${B}/drives/D/root:/Customer:/children`);
-  assert.equal(posts[3].url, `${B}/drives/D/root:/Customer/TATC/XGA:/children`);
+  assert.equal(posts[3].url, `${B}/drives/D/root:/Customer/KHA/DA1:/children`);
   assert.deepEqual(JSON.parse(posts[0].body), { name: 'Customer', folder: {}, '@microsoft.graph.conflictBehavior': 'fail' });
 });
 
@@ -197,7 +197,7 @@ test('403 nem ForbiddenError voi loi tieng Viet', async () => {
   const { g } = setup(() => R(403, { error: { code: 'accessDenied' } }));
   await assert.rejects(g.listChildren('x'), (e) => {
     assert.ok(e instanceof ForbiddenError);
-    assert.equal(e.message, 'Bạn chưa có quyền ghi vào thư viện Du-an. Nhờ PM cấp quyền.');
+    assert.equal(e.message, 'Bạn chưa có quyền ghi vào thư viện Projects. Nhờ PM cấp quyền.');
     return true;
   });
 });
@@ -234,13 +234,13 @@ test('Retry-After lon hon 60 giay bi cat con 60 giay', async () => {
 test('copyFolder: 202 + Location, poll khong gui Authorization den khi completed', async () => {
   let polls = 0;
   const { g, calls, sleeps } = setup((c) => {
-    if (c.url === `${B}/drives/D/root:/Customer/TATC/XGA/docs`) return R(200, { id: 'SRC' });
-    if (c.url === `${B}/drives/D/root:/Customer/TATC/XGA/snap`) return R(200, { id: 'PAR' });
+    if (c.url === `${B}/drives/D/root:/Customer/KHA/DA1/docs`) return R(200, { id: 'SRC' });
+    if (c.url === `${B}/drives/D/root:/Customer/KHA/DA1/snap`) return R(200, { id: 'PAR' });
     if (c.method === 'POST' && c.url === `${B}/drives/D/items/SRC/copy`) return R(202, undefined, { Location: MON });
     if (c.url === MON) { polls += 1; return polls < 3 ? R(202, { status: 'inProgress' }) : R(200, { status: 'completed' }); }
     return R(500, {});
   });
-  await g.copyFolder('Customer/TATC/XGA/docs', 'Customer/TATC/XGA/snap', 'v1');
+  await g.copyFolder('Customer/KHA/DA1/docs', 'Customer/KHA/DA1/snap', 'v1');
   const post = calls.find((c) => c.method === 'POST');
   assert.deepEqual(JSON.parse(post.body), { parentReference: { driveId: 'D', id: 'PAR' }, name: 'v1' });
   const mon = calls.filter((c) => c.url === MON);

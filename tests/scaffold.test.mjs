@@ -9,7 +9,7 @@ import { run } from '../plugins/innomation-dev/lib/run.mjs';
 import { loadStandard } from '../plugins/innomation-dev/lib/config.mjs';
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'scaf-'));
-const answers = { khachHang: 'tatc', duAn: 'xga', loai: 'agentflow', sharepoint: 'Customer/TATC/XGA', haTang: ['alice', 'bob'] };
+const answers = { khachHang: 'kha', duAn: 'da1', loai: 'agentflow', sharepoint: 'Customer/KHA/DA1', haTang: ['alice', 'bob'] };
 
 test('scaffold tao du file va goi git init, bd init', () => {
   const root = tmp();
@@ -22,12 +22,12 @@ test('scaffold tao du file va goi git init, bd init', () => {
     }
     for (const d of ['docs', 'trao-doi', 'infra', 'media', 'mau']) assert.ok(fs.statSync(path.join(root, d)).isDirectory());
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, '.innomation.json'), 'utf8')),
-      { khachHang: 'tatc', duAn: 'xga', loai: 'agentflow', sharepoint: 'Customer/TATC/XGA', repo: null, haTang: ['alice', 'bob'] });
+      { khachHang: 'kha', duAn: 'da1', loai: 'agentflow', sharepoint: 'Customer/KHA/DA1', repo: null, haTang: ['alice', 'bob'] });
     assert.ok(fs.readFileSync(path.join(root, '.github/CODEOWNERS'), 'utf8').includes('/infra/ @alice @bob'));
     assert.ok(fs.readFileSync(path.join(root, 'docs/phien-ban.md'), 'utf8').match(/\| 1 \| \d{4}-\d{2}-\d{2} \|/));
-    assert.ok(fs.readFileSync(path.join(root, 'README.md'), 'utf8').includes('# xga'));
+    assert.ok(fs.readFileSync(path.join(root, 'README.md'), 'utf8').includes('# da1'));
     assert.ok(calls.some((c) => c.cmd === 'git' && c.args[0] === 'init'));
-    assert.ok(calls.some((c) => c.cmd === 'bd' && c.args.join(' ') === 'init --non-interactive --skip-agents --skip-hooks -p xga'));
+    assert.ok(calls.some((c) => c.cmd === 'bd' && c.args.join(' ') === 'init --non-interactive --skip-agents --skip-hooks -p da1'));
     assert.ok(fs.existsSync(path.join(root, '.git/hooks/pre-commit')));
     assert.ok(fs.readFileSync(path.join(root, '.gitignore'), 'utf8').includes('*.docx'));
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
@@ -93,12 +93,12 @@ test('scaffold khong ghi de README da co, them phan chuan vao cuoi mot lan', asy
   fsx.writeFileSync(px.join(dir, 'README.md'), '# App cua SDK\n\nNoi dung goc.\n');
   fsx.writeFileSync(px.join(dir, 'CLAUDE.md'), '# SDK\n');
   const runner = () => ({ code: 0, stdout: '', stderr: '' });
-  const answers = { khachHang: 'skhcn', duAn: 'bcvt', loai: 'agentflow', sharepoint: 'Customer/SKHCN/BCVT', haTang: ['a'] };
+  const answers = { khachHang: 'khb', duAn: 'da3', loai: 'agentflow', sharepoint: 'Customer/KHB/DA3', haTang: ['a'] };
   scaffold(dir, answers, { runner });
   scaffold(dir, answers, { runner });
   const r = fsx.readFileSync(px.join(dir, 'README.md'), 'utf8');
   assert.ok(r.startsWith('# App cua SDK'));
   assert.match(r, /Noi dung goc\./);
   assert.equal(r.split('## Theo chuẩn Innomation').length, 2);
-  assert.match(r, /Customer\/SKHCN\/BCVT/);
+  assert.match(r, /Customer\/KHB\/DA3/);
 });

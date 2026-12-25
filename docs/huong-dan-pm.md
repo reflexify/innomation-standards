@@ -1,7 +1,7 @@
 # Hướng dẫn cho PM
 
 Tài liệu này dành cho PM của Innomation. Phần 1 là việc làm một lần: đăng ký ứng dụng Microsoft Entra để công cụ
-`media-sync` đăng nhập và đẩy tài liệu lên SharePoint. Phần 2 tạo thư viện "Du-an", phần 3 và 4 cấp quyền, phần 5
+`media-sync` đăng nhập và đẩy tài liệu lên SharePoint. Phần 2 tạo thư viện "Projects", phần 3 và 4 cấp quyền, phần 5
 đưa bộ chuẩn lên GitHub để dev cài plugin.
 
 ## Phần 1: Đăng ký ứng dụng Entra cho media-sync
@@ -36,7 +36,7 @@ Chạy lại không tạo trùng. Muốn làm tay trên giao diện thì theo c�
 3. Bấm **Grant admin consent for <tên tenant>** và xác nhận. Cột **Status** của hai quyền phải hiện dấu tích xanh.
 
 Quyền là loại delegated: công cụ chỉ ghi được những nơi mà chính dev đăng nhập có quyền. Vì vậy hãy cấp cho mỗi dev
-quyền **Contribute** trên thư viện `Du-an` (cách làm ở phần 3.1). Nếu thiếu, `media-sync push` báo "Bạn chưa có quyền ghi vào
+quyền **Contribute** trên thư viện `Projects` (cách làm ở phần 3.1). Nếu thiếu, `media-sync push` báo "Bạn chưa có quyền ghi vào
 thư viện, nhờ PM cấp".
 
 ### 1.4. Điền cấu hình vào repo
@@ -48,7 +48,7 @@ Mở `plugins/innomation-dev/config/chuan.json`, mục `sharepoint`, điền:
 | `tenantId` | Directory (tenant) ID ở bước 1.1 |
 | `clientId` | Application (client) ID ở bước 1.1 |
 | `siteUrl` | Địa chỉ site SharePoint, ví dụ `https://<tenant>.sharepoint.com/sites/<ten-site>` |
-| `thuVien` | Tên thư viện tài liệu, mặc định `Du-an` |
+| `thuVien` | Tên thư viện tài liệu, mặc định `Projects` |
 | `dangNhapMacDinh` | `device-code` hoặc `browser`, chọn theo bước 1.5 |
 
 Ba giá trị trên (tenant ID, client ID, địa chỉ site) không phải bí mật, được phép commit. Không bao giờ ghi token hay
@@ -95,7 +95,7 @@ thiết bị có chạy được không) vào phần này để cả nhóm biế
   đẩy tiếp. Cả ba lên đủ, nội dung khớp từng byte (so mã quickXorHash của SharePoint), `docs/media.md` có link mở được và
   ghi đúng tên người đẩy.
 
-## Phần 2: Tạo thư viện "Du-an" trên SharePoint
+## Phần 2: Tạo thư viện "Projects" trên SharePoint
 
 Giao diện SharePoint Online thay đổi theo thời gian, tên nút dưới đây theo giao diện hiện đại (modern experience). Nếu
 nút nào có nhãn hơi khác, tìm nút cùng chức năng ở cùng vị trí.
@@ -105,23 +105,22 @@ nút nào có nhãn hơi khác, tìm nút cùng chức năng ở cùng vị trí
 1. Mở site SharePoint đã dùng ở `siteUrl` (phần 1.4). Bạn cần là Owner của site.
 2. Trên trang chủ site, bấm **+ New** > **Document library**.
 3. Chọn **Blank library**.
-4. **Name**: `Du-an` (đúng chữ hoa, có dấu gạch ngang, không dấu tiếng Việt, vì `thuVien` trong `chuan.json` mặc định là
-   `Du-an`). Bỏ chọn **Show in site navigation** nếu không muốn hiện trên thanh bên. Bấm **Create**.
+4. **Name**: `Projects` (đúng chữ hoa chữ thường, vì `thuVien` trong `chuan.json` là `Projects`). Bỏ chọn **Show in site navigation** nếu không muốn hiện trên thanh bên. Bấm **Create**.
 
 Tên thư viện trong `chuan.json` phải khớp với tên bạn đặt. Nếu đặt tên khác, sửa `thuVien` cho khớp.
 
 ### 2.2. Tạo cây thư mục
 
-Mở thư viện `Du-an`, dùng **+ New** > **Folder** để tạo từng thư mục. Cây cần có (theo spec mục 7.1):
+Mở thư viện `Projects`, dùng **+ New** > **Folder** để tạo từng thư mục. Cây cần có (theo spec mục 7.1):
 
 ```
-Du-an/
+Projects/
   Customer/
-    TATC/
-      XGA/
-      TTHC/
-    SKHCN/
-    LOF/
+    KHA/
+      DA1/
+      DA2/
+    KHB/
+    KHC/
     TERABOX/
     INNOMATION/
   Product/
@@ -132,7 +131,7 @@ Du-an/
 Các bước:
 
 1. Tạo hai thư mục ở gốc: `Customer` và `Product`.
-2. Vào `Customer`, tạo `TATC`, `SKHCN`, `LOF`, `TERABOX`, `INNOMATION`. Vào `TATC`, tạo `XGA` và `TTHC`.
+2. Vào `Customer`, tạo `KHA`, `KHB`, `KHC`, `TERABOX`, `INNOMATION`. Vào `KHA`, tạo `DA1` và `DA2`.
 3. Vào `Product`, tạo `Agentflow` và `RPA`. Thư mục phiên bản (ví dụ `Agentflow/v3.0`) không tạo tay: `media-sync snapshot <phiên bản>` tạo khi phát hành.
 
 Tên thư mục viết hoa, ngắn, không dấu (trừ `Agentflow` viết đúng như trên).
@@ -141,7 +140,7 @@ Năm thư mục con của từng dự án (`docs`, `trao-doi`, `infra`, `media`,
 có thể chạy:
 
 ```
-node plugins/innomation-dev/bin/media-sync.mjs mkdir Customer/TATC/XGA
+node plugins/innomation-dev/bin/media-sync.mjs mkdir Customer/KHA/DA1
 ```
 
 Lệnh này tạo thư mục dự án cùng năm thư mục con (`docs`, `trao-doi`, `infra`, `media`, `mau`) bằng tài khoản đang đăng nhập. Lệnh
@@ -149,14 +148,14 @@ không đụng tới quyền: bước dừng kế thừa quyền của `infra/` 
 `media-sync` cũng tự tạo thư mục còn thiếu khi đẩy file. Nên tạo thư mục bằng `mkdir` trước, rồi cấp quyền cho `infra/`,
 để file hạ tầng không bao giờ nằm ở thư mục chưa tách quyền.
 
-Muốn kiểm tra, chạy `media-sync ls Customer/TATC/XGA` để liệt kê nội dung thư mục.
+Muốn kiểm tra, chạy `media-sync ls Customer/KHA/DA1` để liệt kê nội dung thư mục.
 
 ### 2.3. Bật lịch sử phiên bản
 
 Thư viện tài liệu mới thường đã bật sẵn, nhưng hãy kiểm tra:
 
-1. Trong thư viện `Du-an`, bấm biểu tượng bánh răng **Settings** (góc trên bên phải) > **Library settings**. Nếu không
-   thấy, bấm **Settings** > **Site contents**, bấm dấu ba chấm cạnh `Du-an`, chọn **Settings**.
+1. Trong thư viện `Projects`, bấm biểu tượng bánh răng **Settings** (góc trên bên phải) > **Library settings**. Nếu không
+   thấy, bấm **Settings** > **Site contents**, bấm dấu ba chấm cạnh `Projects`, chọn **Settings**.
 2. Bấm **Versioning settings**.
 3. **Create a version each time you edit a file in this library**: chọn **Create major versions**.
 4. **Require content approval** để **No**. **Require Check Out** để **No** (nếu bật, `media-sync` không tải lên được).
@@ -178,7 +177,7 @@ Nên dùng nhóm (group) thay vì cấp quyền cho từng người, để thêm
    Ở phần **Give Group Permission to this Site**, bỏ chọn mọi quyền (hoặc chỉ chọn **Read** nếu giao diện bắt buộc phải chọn).
    Không cấp Contribute trên cả site, vì quyền Contribute chỉ cấp ở cấp thư viện ở bước 3 bên dưới. Bấm **Create**. Rồi thêm các dev vào nhóm bằng
    **New** > **Add Users to this Group**.
-3. Để cấp quyền riêng cho thư viện `Du-an`: mở thư viện, bấm **Settings** > **Library settings** > **Permissions for this
+3. Để cấp quyền riêng cho thư viện `Projects`: mở thư viện, bấm **Settings** > **Library settings** > **Permissions for this
    document library**. Nếu thư viện đang kế thừa quyền của site, bấm **Stop Inheriting Permissions**. Bấm **Grant
    Permissions**, nhập `Dev Innomation`, mở **Show options**, chọn **Contribute**, bỏ chọn gửi email nếu không cần,
    bấm **Share**.
@@ -187,7 +186,7 @@ Quyền Contribute gồm cả xoá. Công cụ `media-sync` không bao giờ g�
 an toàn.
 
 Người trong nhóm dự án hay nhóm hạ tầng (phần 3.3) cũng phải nằm trong nhóm `Dev Innomation`, hoặc được cấp ít nhất **Read**
-trên thư viện `Du-an`. Nếu không, họ không đi qua được các thư mục cha (`Customer`, `TATC`...) và `media-sync` tra đường dẫn
+trên thư viện `Projects`. Nếu không, họ không đi qua được các thư mục cha (`Customer`, `KHA`...) và `media-sync` tra đường dẫn
 sẽ lỗi.
 
 Quyền này phải khớp với phần 1.3: mỗi dev cần quyền ghi trên thư viện thì `media-sync push` mới chạy được.
@@ -202,18 +201,18 @@ Quyền này phải khớp với phần 1.3: mỗi dev cần quyền ghi trên t
 ### 3.3. Tách quyền cho thư mục `infra/` của từng dự án
 
 Làm một lần cho mỗi dự án, bằng tài khoản PM, sau khi thư mục `infra/` đã có. Chuẩn bị trước một **nhóm dự án** (ví dụ
-`Du an TATC-XGA`) gồm những dev làm dự án đó. Tạo nhóm giống bước 3.1, cũng không cấp quyền trên site; quyền Contribute
+`Du an KHA-DA1`) gồm những dev làm dự án đó. Tạo nhóm giống bước 3.1, cũng không cấp quyền trên site; quyền Contribute
 chỉ cấp trên `infra/` ở bước 5 dưới đây.
 
-Ví dụ với `Customer/TATC/XGA/infra`:
+Ví dụ với `Customer/KHA/DA1/infra`:
 
-1. Trong thư viện `Du-an`, đi tới thư mục `Customer/TATC/XGA`. Bấm dấu ba chấm cạnh thư mục `infra` > **Manage
+1. Trong thư viện `Projects`, đi tới thư mục `Customer/KHA/DA1`. Bấm dấu ba chấm cạnh thư mục `infra` > **Manage
    access**.
 2. Trong ngăn **Manage access**, bấm dấu ba chấm (**...**) ở góc trên > **Advanced**. Trang **Permissions** mở ra.
 3. Bấm **Stop Inheriting Permissions** > **OK**. Từ lúc này thư mục có quyền riêng, bản sao của quyền cũ.
 4. Chọn các nhóm không cần có (ví dụ `Dev Innomation`, nhóm thành viên site, `Visitors`), bấm **Remove User Permissions**
    > **OK**. Giữ lại chủ sở hữu site và bạn để khỏi tự khoá mình.
-5. Bấm **Grant Permissions**, thêm nhóm dự án (`Du an TATC-XGA`) và nhóm hạ tầng (`Ha tang Innomation`) với quyền
+5. Bấm **Grant Permissions**, thêm nhóm dự án (`Du an KHA-DA1`) và nhóm hạ tầng (`Ha tang Innomation`) với quyền
    **Contribute**, rồi **Share**.
 6. Kiểm tra bằng **Check Permissions**: nhập tên một dev ngoài nhóm dự án, kết quả phải là **None**.
 
@@ -223,33 +222,33 @@ Lặp lại cho từng dự án. Người đang đứng trong nhóm `Dev Innomat
 Lưu ý: nếu mở trang **Permissions** mà không có nút **Stop Inheriting Permissions**, thư mục đã có quyền riêng. Một dev
 không thuộc nhóm dự án gặp lỗi 403 khi `media-sync push` file trong `infra/` là hành vi đúng, không phải lỗi.
 
-## Phần 4: Người ngoài nhóm dev (Tuấn, Linh trên Customer/LOF)
+## Phần 4: Người ngoài nhóm dev (ví dụ đối tác của khách hàng KHC)
 
 Những người này chỉ đọc, và gửi file vào qua một link riêng, không cần Contribute.
 
 ### 4.1. Quyền Read trên thư mục khách hàng
 
-Nếu Tuấn và Linh không có tài khoản trong tenant, họ phải được mời làm khách (guest). Việc này cần tenant cho phép chia sẻ
+Nếu người ngoài không có tài khoản trong tenant, họ phải được mời làm khách (guest). Việc này cần tenant cho phép chia sẻ
 với khách bên ngoài (SharePoint admin center > **Policies** > **Sharing**, mức **New and existing guests** trở lên, và site
 cũng không chặn). Đây là điều kiện khác với link Anyone ở phần 4.2. Nếu họ đã có tài khoản trong tenant thì không cần mời.
 
-1. Trong thư viện `Du-an`, vào `Customer`. Bấm dấu ba chấm cạnh thư mục `LOF` > **Manage access**.
+1. Trong thư viện `Projects`, vào `Customer`. Bấm dấu ba chấm cạnh thư mục `KHC` > **Manage access**.
 2. Bấm dấu ba chấm (**...**) > **Advanced** > **Stop Inheriting Permissions** > **OK**, giống bước 3.3. Giữ nhóm `Dev
-   Innomation` (dev vẫn cần ghi vào LOF) và xoá các nhóm khác không cần, như **Visitors**.
-3. Bấm **Grant Permissions**, nhập tên hoặc email của Tuấn và Linh, mở **Show options**, chọn **Read**, bấm **Share**.
-4. Kiểm tra bằng **Check Permissions**: Tuấn và Linh chỉ có **Read** trên `LOF`, và không thấy các khách hàng khác.
+   Innomation` (dev vẫn cần ghi vào KHC) và xoá các nhóm khác không cần, như **Visitors**.
+3. Bấm **Grant Permissions**, nhập tên hoặc email của từng người, mở **Show options**, chọn **Read**, bấm **Share**.
+4. Kiểm tra bằng **Check Permissions**: họ chỉ có **Read** trên `KHC`, và không thấy các khách hàng khác.
 
-Tách quyền để hai người này không thừa hưởng quyền rộng hơn từ cấp trên (ví dụ nếu họ nằm trong nhóm **Visitors** của site,
+Tách quyền để người ngoài không thừa hưởng quyền rộng hơn từ cấp trên (ví dụ nếu họ nằm trong nhóm **Visitors** của site,
 họ sẽ đọc được cả thư viện).
 
 ### 4.2. Link "Request files"
 
 Link này cho phép gửi file vào mà không xem hay sửa được file đã có.
 
-1. Chọn thư mục nhận file, nên dùng `trao-doi/` của dự án (ví dụ `Customer/LOF/<du-an>/trao-doi`) vì đã có trong cây chuẩn.
+1. Chọn thư mục nhận file, nên dùng `trao-doi/` của dự án (ví dụ `Customer/KHC/<du-an>/trao-doi`) vì đã có trong cây chuẩn.
    Chọn thư mục đó, bấm **Request files** trên thanh lệnh (hoặc dấu ba chấm **...** > **Request files**). Tên nút có thể khác
    một chút theo phiên bản.
-2. Đặt tên cho yêu cầu, bấm **Next**, rồi nhập email Tuấn và Linh, hoặc bấm **Copy link** để gửi cho họ.
+2. Đặt tên cho yêu cầu, bấm **Next**, rồi nhập email của họ, hoặc bấm **Copy link** để gửi cho họ.
 3. Bấm **Send**.
 
 Điều kiện: **link Request files là link dạng Anyone**, nên chỉ làm được khi quản trị SharePoint cho phép chia sẻ
@@ -266,10 +265,10 @@ quản trị viên bật, hoặc dùng cách thay thế dưới đây.
 **Cách thay thế: thư mục nhận file riêng.** Cách này **thêm một thư mục ngoài cây chuẩn ở spec 7.1**, nên chỉ dùng khi
 không có Request files:
 
-1. Tạo thư mục `nhan-file` trong thư mục dự án (ví dụ `Customer/LOF/<du-an>/nhan-file`).
+1. Tạo thư mục `nhan-file` trong thư mục dự án (ví dụ `Customer/KHC/<du-an>/nhan-file`).
 2. Mở **Manage access** > **...** > **Advanced** > **Stop Inheriting Permissions** > **OK** (thư mục đang kế thừa quyền Read
-   từ `LOF`).
-3. **Grant Permissions** cho Tuấn và Linh với quyền **Contribute**, bấm **Share**.
+   từ `KHC`).
+3. **Grant Permissions** cho người ngoài với quyền **Contribute**, bấm **Share**.
 
 Rủi ro: Contribute cho phép sửa và xoá cả file đã có trong thư mục đó, khác với Request files (không sửa được file có sẵn).
 Vì vậy chỉ để thư mục này nhận file mới, không để file khác vào, và chuyển file đã nhận sang `trao-doi/` sau khi nhận. Lịch sử phiên bản

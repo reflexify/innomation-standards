@@ -127,11 +127,11 @@ C:\Projects\<khach-hang>\<du-an>\        (macOS/Linux: ~/Projects/<khach-hang>/<
   ngắn, protocol, port, domain, gọi vào từ đâu, gọi ra đâu, phụ thuộc; phần giải thích dài để ở mục chi tiết bên dưới.
   File trong `infra/` không chứa mật khẩu hay khoá.
 - **Tên trên máy:** viết thường, không dấu, nối bằng `-`, theo mã khách hàng và mã dự án trên SharePoint, ví dụ
-  `C:\Projects\tatc\xga\`. Nhánh Customer và Product chỉ có trên SharePoint (PM chọn, mục 7.1).
+  `C:\Projects\kha\da1\`. Nhánh Customer và Product chỉ có trên SharePoint (PM chọn, mục 7.1).
 - **Repo mới:** tên `<khach-hang>-<du-an>`, private, gắn topic `kh-<khach-hang>` và `innomation-du-an`. Đặt trong
   `reflexify` nếu là app AgentFlow, còn lại ở org PM chọn (cấu hình của plugin liệt kê các org dùng được).
 - **Mã khách hàng:** lệnh tạo dự án gợi ý từ các thư mục đã có dưới `Customer/` trên SharePoint. Mã mới chỉ được thêm sau khi
-  Claude cho xem các mã gần giống, để tránh `SKHCN` và `SO-KHCN` cùng tồn tại. Không cần ai giữ danh sách riêng.
+  Claude cho xem các mã gần giống, để tránh `KHB` và `KH-B` cùng tồn tại. Không cần ai giữ danh sách riêng.
 - **Repo cũ:** giữ tên để không gãy link; chỉ thêm topic và bổ sung phần còn thiếu của mẫu.
 - **`.gitignore` chuẩn** chặn `trao-doi/`, `media/` và theo đuôi file: `*.mp4 *.mov *.avi *.mkv *.png *.jpg *.jpeg *.gif
   *.webp *.heic *.docx *.doc *.xlsx *.xls *.pptx *.ppt *.pdf *.zip *.rar *.7z`. Dự án cần commit một file thuộc loại này (ví dụ
@@ -208,18 +208,18 @@ nhãn trên GitHub.
 
 ### 7.1 Cấu trúc trên SharePoint
 
-Một thư viện tài liệu **"Du-an"** trên site có sẵn, chia hai nhánh Customer và Product (anh Thịnh; trước mắt chỉ hai nhánh
+Một thư viện tài liệu **"Projects"** trên site có sẵn, chia hai nhánh Customer và Product (anh Thịnh; trước mắt chỉ hai nhánh
 này). Cây do PM đưa ra:
 
 ```
-Du-an/
+Projects/
   Customer/
-    TATC/                  Toà án
-      XGA/                 agentflow-xga
+    KHA/
+      DA1/                 agentflow-da1
         docs/ trao-doi/ infra/ media/
-      TTHC/
-    SKHCN/
-    LOF/                   agentflow-procurement; Tuấn và Linh: chỉ đọc, gửi file qua link "Request files"
+      DA2/
+    KHB/
+    KHC/                   agentflow-procurement; người ngoài: chỉ đọc, gửi file qua link "Request files"
     TERABOX/               agentflow-hrm, agentflow-pl
   Product/
     Agentflow/
@@ -227,11 +227,11 @@ Du-an/
     RPA/
 ```
 
-- Mã khách hàng, dự án và sản phẩm trên SharePoint viết hoa, ngắn, không dấu (`TATC`, `XGA`, `Agentflow`), đúng như PM đặt.
+- Mã khách hàng, dự án và sản phẩm trên SharePoint viết hoa, ngắn, không dấu (`KHA`, `DA1`, `Agentflow`), đúng như PM đặt.
 - Bên trong thư mục dự án giữ nguyên đường dẫn tương đối của file trong repo (ví dụ `media/demo/buoi-1.mp4`,
   `trao-doi/bao-gia-v7.docx`).
 - **Chỉ SharePoint có hai nhánh này (PM chọn).** Trên máy vẫn là `C:\Projects\<khach-hang>\<du-an>\`. Mỗi repo ghi đường dẫn
-  đích trong một file cấu hình nhỏ ở gốc repo (ví dụ `Customer/TATC/XGA`), do `/new-project` hoặc `/adopt-standard` hỏi và ghi một
+  đích trong một file cấu hình nhỏ ở gốc repo (ví dụ `Customer/KHA/DA1`), do `/new-project` hoặc `/adopt-standard` hỏi và ghi một
   lần.
 - **Dự án nội bộ (PM chốt):** để ở `Customer/INNOMATION/<du-an>/` hoặc `Customer/TERABOX/<du-an>/`, theo công ty nội bộ sở hữu
   dự án. Chỉ những thứ công ty bán như một sản phẩm mới nằm ở `Product/`.
@@ -268,19 +268,19 @@ Du-an/
   báo rõ và gợi ý `--browser`. Hướng dẫn cài đặt có bước để PM kiểm tra Conditional Access trong Entra và ghi lại cách nào
   dùng được, rồi đặt cách đó làm mặc định trong cấu hình của plugin.
 - **Quyền trên thư viện (PM chọn):**
-  - Mọi dev có quyền ghi (Contribute) trên **cả thư viện "Du-an"**. Quyền này gồm cả xoá; lưới an toàn là thùng rác của
+  - Mọi dev có quyền ghi (Contribute) trên **cả thư viện "Projects"**. Quyền này gồm cả xoá; lưới an toàn là thùng rác của
     SharePoint (93 ngày) và lịch sử phiên bản. `media-sync` không bao giờ gọi lệnh xoá.
   - Riêng thư mục **`infra/`** của mỗi dự án bị tách quyền: chỉ nhóm dự án đó và nhóm hạ tầng mở được. Dev chỉ có quyền
     Contribute nên không tách quyền được; việc này do `/create-repo` làm bằng tài khoản PM (tạo sẵn thư mục dự án và `infra/`
     trên SharePoint, rồi tách quyền).
-  - **Người ngoài nhóm dev** (ví dụ Tuấn và Linh trên `Customer/LOF`, PM chọn): quyền **chỉ đọc** (Read) trên thư mục khách
+  - **Người ngoài nhóm dev** (ví dụ trên `Customer/KHC`, PM chọn): quyền **chỉ đọc** (Read) trên thư mục khách
     hàng đó, cộng một link "Request files" của SharePoint để gửi file vào mà không sửa được file có sẵn. PM làm tay, mỗi thư mục
     một lần; hướng dẫn cài đặt có các bước.
 - Thông tin cấu hình (tenant id, client id, địa chỉ site, tên thư viện) **không phải bí mật**, nằm trong cấu hình của plugin.
 - Lần đầu dev chạy, `media-sync` in một mã ngắn. Dev mở trình duyệt, đăng nhập tài khoản công ty, rồi token được lưu ở thư
   mục người dùng (ngoài repo) và tự làm mới.
 - Ai đẩy file nào ghi đúng tên người đó. Ai không có quyền trên site thì lệnh báo rõ cần nhờ PM cấp.
-- Thiết kế phải kèm hướng dẫn từng bước để PM đăng ký ứng dụng và tạo thư viện "Du-an".
+- Thiết kế phải kèm hướng dẫn từng bước để PM đăng ký ứng dụng và tạo thư viện "Projects".
 
 ### 7.4 Phiên bản tài liệu
 
@@ -346,7 +346,7 @@ Một plugin Claude Code (tên tạm `innomation-dev`), dev cài một lần, c�
      (`trao-doi/`, `infra/`, `media/`), `docs/media.md` và `docs/phien-ban.md` (bắt đầu từ phiên bản 1);
    - plan cũ giữ lại; plan đã làm xong thì ghi dòng "Đã xong" lên đầu (PM chọn);
    - biên bản hay đề xuất đã lỡ nằm trong git thì để nguyên, không viết lại lịch sử; file mới loại này theo quy tắc chỉ lên SharePoint;
-   - gộp `.gitignore`; file nhị phân đã nằm trong git (HRM có 1, XGA 3, PL 14, Procurement 77, không file nào trên 10 MB) được
+   - gộp `.gitignore`; file nhị phân đã nằm trong git (HRM có 1, DA1 3, PL 14, Procurement 77, không file nào trên 10 MB) được
      giữ lại kèm ngoại lệ có lý do, vì demo và test đọc trực tiếp chúng; chỉ file thêm mới từ nay theo quy tắc SharePoint;
    - không đụng `config/`, `package/`, `src/`, `e2e/`;
    - cài git hook.
@@ -372,14 +372,14 @@ Một plugin Claude Code (tên tạm `innomation-dev`), dev cài một lần, c�
 
 ## 10. Triển khai
 
-1. Làm xong plugin, `core.md`, `media-sync`, mẫu và sổ tay. PM đăng ký ứng dụng, tạo thư viện SharePoint "Du-an" với hai
+1. Làm xong plugin, `core.md`, `media-sync`, mẫu và sổ tay. PM đăng ký ứng dụng, tạo thư viện SharePoint "Projects" với hai
    nhánh Customer và Product, cấp quyền Contribute cho nhóm dev, tạo nhóm hạ tầng, và kiểm tra Conditional Access theo
    hướng dẫn.
 2. **Thí điểm** trên một repo AgentFlow do PM chọn. Việc đầu tiên là kiểm `bd github sync --push-only --dry-run` trên một repo
    thử: loại, ưu tiên, trạng thái, epic và việc con hiện trên GitHub ra sao (mục 6.1), và hai dev đồng bộ beads có trơn tru
    không. Sau đó chạy `/adopt-standard`, làm một plan thật (epic, việc con), đẩy vài video
    demo. PM xem trên GitHub và SharePoint rồi góp ý.
-3. Chuyển 3 repo AgentFlow còn lại. Đích SharePoint (PM đã chốt): HRM và PL ở `Customer/TERABOX/`, Procurement ở `Customer/LOF/`, XGA ở `Customer/TATC/XGA/`.
+3. Chuyển 3 repo AgentFlow còn lại. Đích SharePoint (PM đã chốt): HRM và PL ở `Customer/TERABOX/`, Procurement ở `Customer/KHC/`, DA1 ở `Customer/KHA/DA1/`.
 4. Phổ biến cho cả team: các dự án mới tạo bằng `/new-project`, dự án khác chuyển dần.
 
 ## 11. Để người xây quyết

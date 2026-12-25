@@ -10,7 +10,7 @@ Yêu cầu máy: Git từ 2.56.1 trở lên (nếu không beads không đồng b
 
 ## Các bước
 
-1. **Hỏi khách hàng.** Chạy `node "${CLAUDE_PLUGIN_ROOT}/bin/media-sync.mjs" ls Customer` để lấy các mã đã có trên SharePoint. Nếu chưa đăng nhập thì báo dev chạy `media-sync login` rồi làm tiếp. Cho dev xem các mã gần giống với tên họ nhập (tránh `SKHCN` và `SO-KHCN` cùng tồn tại); chỉ thêm mã mới khi dev đã xem và xác nhận.
+1. **Hỏi khách hàng.** Chạy `node "${CLAUDE_PLUGIN_ROOT}/bin/media-sync.mjs" ls Customer` để lấy các mã đã có trên SharePoint. Nếu chưa đăng nhập thì báo dev chạy `media-sync login` rồi làm tiếp. Cho dev xem các mã gần giống với tên họ nhập (tránh `KHB` và `KH-B` cùng tồn tại); chỉ thêm mã mới khi dev đã xem và xác nhận.
 2. **Hỏi dự án và loại:** tên dự án (mã ngắn, viết hoa, không dấu) và loại `agentflow` hay `khac`.
 3. **Hỏi nhánh SharePoint:** `Customer/<MA_KH>/<MA_DU_AN>`, hoặc `Product/<san-pham>/<phien-ban>` nếu là thứ công ty bán như sản phẩm. Dự án nội bộ để ở `Customer/INNOMATION/<du-an>` hoặc `Customer/TERABOX/<du-an>`.
 4. **Hỏi hai người xử lý hạ tầng** (tên đăng nhập GitHub).

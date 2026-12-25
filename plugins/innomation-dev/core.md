@@ -39,15 +39,15 @@ C:\Projects\<khach-hang>\<du-an>\        (macOS/Linux: ~/Projects/<khach-hang>/<
 
 ## 2. Đặt tên
 
-- **Trên máy:** viết thường, không dấu, nối bằng `-`, theo mã khách hàng và mã dự án, ví dụ `C:\Projects\tatc\xga\`.
-- **Trên SharePoint:** thư viện `Du-an`, hai nhánh `Customer/<MA_KH>/<MA_DU_AN>/` và `Product/<san-pham>/<phien-ban>/`. Mã khách
-  hàng, dự án, sản phẩm viết hoa, ngắn, không dấu (`TATC`, `XGA`, `Agentflow`). Bên trong thư mục dự án giữ nguyên đường dẫn
+- **Trên máy:** viết thường, không dấu, nối bằng `-`, theo mã khách hàng và mã dự án, ví dụ `C:\Projects\kha\da1\`.
+- **Trên SharePoint:** thư viện `Projects`, hai nhánh `Customer/<MA_KH>/<MA_DU_AN>/` và `Product/<san-pham>/<phien-ban>/`. Mã khách
+  hàng, dự án, sản phẩm viết hoa, ngắn, không dấu (`KHA`, `DA1`, `Agentflow`). Bên trong thư mục dự án giữ nguyên đường dẫn
   tương đối của file trong repo (ví dụ `media/demo/buoi-1.mp4`, `trao-doi/bao-gia-v7.docx`). Dự án nội bộ để ở
   `Customer/INNOMATION/<du-an>/` hoặc `Customer/TERABOX/<du-an>/`; chỉ thứ công ty bán như sản phẩm mới nằm ở `Product/`.
 - **Repo mới:** tên `<khach-hang>-<du-an>`, private, gắn topic `kh-<khach-hang>` và `innomation-du-an`. Đặt trong `reflexify`
   nếu là app AgentFlow, còn lại ở org do cấu hình plugin liệt kê. Repo cũ giữ tên.
 - **Mã khách hàng:** gợi ý từ các thư mục đã có dưới `Customer/`. Mã mới chỉ thêm sau khi cho xem các mã gần giống (tránh
-  `SKHCN` và `SO-KHCN` cùng tồn tại).
+  `KHB` và `KH-B` cùng tồn tại).
 - **File gửi khách** ghi số phiên bản trong tên, ví dụ `trao-doi/bao-gia-v7.docx`.
 - **`.innomation.json`** ở gốc repo (lên git) ghi mã khách hàng, dự án, loại, đường dẫn SharePoint, repo và người xử lý hạ tầng.
 
