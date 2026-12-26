@@ -1,25 +1,25 @@
 # Chuẩn làm việc cho dev: thư mục, task trên GitHub Issues, tài liệu lên SharePoint
 
-Ngày 16/12/2026, cập nhật 18/12/2026 theo buổi làm việc với anh Thịnh (senior) và anh Nha, và quyết định dùng beads. Trạng thái: chờ duyệt.
+Ngày 16/12/2026, cập nhật 18/12/2026 theo buổi làm việc với senior và anh Nha, và quyết định dùng beads. Trạng thái: chờ duyệt.
 
 ## 1. Vì sao làm lại
 
 Cuộc họp daily ngày 16/12 chốt hướng chuẩn hoá cách làm việc. Các anh senior góp ý như sau.
 
-- **Chuẩn hoá trước, tổng hợp sau** (anh Thịnh): "mỗi người phải chuẩn đã rồi thì cái tổng hợp mới chuẩn". Mọi dự án theo
+- **Chuẩn hoá trước, tổng hợp sau** (senior): "mỗi người phải chuẩn đã rồi thì cái tổng hợp mới chuẩn". Mọi dự án theo
   cùng một cấu trúc thư mục **khách hàng → dự án**, chứa code, tài liệu, nháp và video.
 - **Task, bug, backlog nằm trên GitHub Issues** (anh Tiến):
   - Khi Claude lập plan ra N task thì tạo N issue.
   - Claude làm tới đâu cập nhật tới đó, phát hiện bug thì báo luôn.
   - PM chỉ cần xem GitHub, không thêm công cụ thứ hai hay thứ ba.
-- **Backlog phải thành thói quen** (anh Thịnh): có ý tưởng thì bảo Claude ghi lên GitHub Issues, để ý tưởng không trôi mất sau
+- **Backlog phải thành thói quen** (senior): có ý tưởng thì bảo Claude ghi lên GitHub Issues, để ý tưởng không trôi mất sau
   mỗi buổi trao đổi.
 - **Git cho code và chữ, SharePoint cho video, hình và tài liệu nặng.** Mỗi lần push, Claude làm hai việc: push lên git và đẩy
   các file đó lên SharePoint. Hai nơi gộp lại thì có đủ thông tin dự án.
 - **Về sau:** gom nhiều dự án theo từng khách hàng (ví dụ Sở KHCN TP.HCM có 4–5 dự án) để tóm tắt và viết đề xuất. Việc này
   chỉ làm được khi các dự án đã theo chuẩn.
 
-Buổi làm việc tiếp theo với anh Thịnh và anh Nha chốt thêm:
+Buổi làm việc tiếp theo với senior và anh Nha chốt thêm:
 
 - **Giai đoạn 1** là quản lý dự án và lưu thông tin quan trọng, để người có quyền tự xem tiến độ, trạng thái và lịch sử mà
   không phải hỏi ai. Khách hàng, proposal và thị trường để giai đoạn sau.
@@ -49,7 +49,7 @@ Buổi làm việc tiếp theo với anh Thịnh và anh Nha chốt thêm:
 - Hệ thống quản lý tri thức của công ty (anh Hiếu và anh Phát đang làm).
 - Đồng bộ hai chiều với GitHub: beads chỉ đẩy một chiều lên GitHub, người khác không sửa issue trên web.
 - Bắt buộc một công cụ chạy Claude: Orca, terminal hay tab Code của Claude Desktop đều được.
-- Các việc hạ tầng bàn trong cùng buổi, do anh Nha và anh Thịnh làm riêng: chuẩn prompt vẽ sơ đồ hạ tầng và vẽ lại định kỳ;
+- Các việc hạ tầng bàn trong cùng buổi, do anh Nha và senior làm riêng: chuẩn prompt vẽ sơ đồ hạ tầng và vẽ lại định kỳ;
   giám sát dịch vụ (Uptime Kuma, thống kê lượt gọi và thời gian phản hồi qua API gateway hoặc Grafana); bố trí ít nhất hai
   người xử lý hạ tầng cho mỗi dự án. Chuẩn này chỉ chừa chỗ cho kết quả của các việc đó (thư mục `infra/`, mục 5).
 - Lưu và chia sẻ tài khoản staging và production của khách hàng. Chưa chốt cách làm; trong lúc chờ, tài khoản và mật khẩu
@@ -85,8 +85,8 @@ Buổi làm việc tiếp theo với anh Thịnh và anh Nha chốt thêm:
 | **Beads (`bd`) làm sổ task, `bd github sync --push-only` lên Issues (PM chọn ngày 18/12)** | Làm riêng cho agent: `bd ready` ra việc làm được ngay, `bd prime` nạp bối cảnh đầu phiên; chạy được khi không có mạng và **trước khi có repo chính thức**; epic và việc con có sẵn (`--parent`), phụ thuộc giữa các việc (`blocks`, `discovered-from`) | Thêm một công cụ phải cài; dữ liệu nằm trong cơ sở dữ liệu Dolt, các dev phải `bd dolt pull/push` để dùng chung; tài liệu không nói nhãn, epic, trạng thái hiện trên GitHub ra sao (phải kiểm khi thí điểm); hai người có thể nhận cùng một việc nếu chưa đồng bộ; công cụ đổi nhanh (bản 1.4.0 đổi định dạng dữ liệu một chiều) |
 | Claude ghi thẳng lên GitHub Issues bằng `gh` | Không cài thêm gì; một nơi lưu duy nhất nên không lệch | Cần mạng; trước khi có repo chính thức thì không có chỗ ghi task; "việc làm được ngay" phải tự lọc |
 
-Bản thiết kế trước chọn `gh`. PM đổi sang beads sau buổi làm việc với anh Thịnh: dev ghi task ngay trên máy kể cả khi chưa có
-repo hay mất mạng, GitHub Issues vẫn là nơi PM xem. Điểm yếu khi 2–3 người cùng làm một dự án (anh Thịnh đã nêu) được xử lý
+Bản thiết kế trước chọn `gh`. PM đổi sang beads sau buổi làm việc với senior: dev ghi task ngay trên máy kể cả khi chưa có
+repo hay mất mạng, GitHub Issues vẫn là nơi PM xem. Điểm yếu khi 2–3 người cùng làm một dự án (senior đã nêu) được xử lý
 bằng quy tắc đồng bộ ở mục 6.3.
 
 **Đẩy file lên SharePoint**
@@ -118,11 +118,11 @@ C:\Projects\<khach-hang>\<du-an>\        (macOS/Linux: ~/Projects/<khach-hang>/<
 - **`docs/` không bắt thư mục con.** Superpowers ghi spec và plan vào `docs/superpowers/specs/` và `docs/superpowers/plans/`
   như mặc định; tài liệu kỹ thuật khác đặt tự do trong `docs/`. Hai file sổ do Claude tự ghi, dev không phải đụng:
   `docs/phien-ban.md` (mục 7.4) và `docs/media.md` (danh mục file trên SharePoint, mục 7.2).
-- **Git chỉ chứa code, thiết kế và spec** (anh Thịnh). `trao-doi/` và `media/` bị `.gitignore` chặn và chỉ nằm trên
+- **Git chỉ chứa code, thiết kế và spec** (senior). `trao-doi/` và `media/` bị `.gitignore` chặn và chỉ nằm trên
   SharePoint.
 - **Plan giữ lại sau khi xong** (PM chọn): khi mọi việc con của epic đã đóng, Claude ghi dòng "Đã xong ngày …, epic #…" lên đầu
   file plan. Không xoá plan.
-- **`infra/`** (anh Thịnh và anh Nha): người phụ trách hạ tầng chép các thư mục triển khai hiện có vào đây, đặt tự do bên trong.
+- **`infra/`** (senior và anh Nha): người phụ trách hạ tầng chép các thư mục triển khai hiện có vào đây, đặt tự do bên trong.
   Bắt buộc có `infra/dich-vu.md`: mỗi service một mục gồm tên nói rõ service đó là gì (không dùng tên chung chung), mô tả
   ngắn, protocol, port, domain, gọi vào từ đâu, gọi ra đâu, phụ thuộc; phần giải thích dài để ở mục chi tiết bên dưới.
   File trong `infra/` không chứa mật khẩu hay khoá.
@@ -208,7 +208,7 @@ nhãn trên GitHub.
 
 ### 7.1 Cấu trúc trên SharePoint
 
-Một thư viện tài liệu **"Projects"** trên site có sẵn, chia hai nhánh Customer và Product (anh Thịnh; trước mắt chỉ hai nhánh
+Một thư viện tài liệu **"Projects"** trên site có sẵn, chia hai nhánh Customer và Product (senior; trước mắt chỉ hai nhánh
 này). Cây do PM đưa ra:
 
 ```
@@ -250,9 +250,9 @@ Projects/
 - Sau mỗi lần chạy, cập nhật `docs/media.md`: mỗi file một dòng gồm đường dẫn, kích thước, ngày, người đẩy, link SharePoint.
   File này lên git, nên đọc repo là biết dự án có những tài liệu gì và mở ở đâu.
 - Lệnh: `media-sync push` (đẩy), `media-sync status` (liệt kê file chưa đẩy hay đã đổi, không tải gì), `media-sync login`.
-- **Khi nào đẩy (PM chọn: chỉ khi push).** Anh Thịnh đề nghị đồng bộ ít nhất 2 lần mỗi ngày (giữa ngày và cuối ngày). PM chọn
+- **Khi nào đẩy (PM chọn: chỉ khi push).** Senior đề nghị đồng bộ ít nhất 2 lần mỗi ngày (giữa ngày và cuối ngày). PM chọn
   đẩy khi push để không phải cài lịch chạy trên từng máy. Ngày nào dev không push thì SharePoint chưa có thay đổi của ngày đó.
-  Cần báo lại anh Thịnh điểm này. Nếu sau này cần lịch cố định, chỉ việc thêm một tác vụ Windows Task Scheduler gọi cùng lệnh.
+  Cần báo lại senior điểm này. Nếu sau này cần lịch cố định, chỉ việc thêm một tác vụ Windows Task Scheduler gọi cùng lệnh.
 - Chạy ở hai chỗ:
   - Skill dặn Claude chạy `media-sync push` trước mỗi lần push.
   - Git hook `pre-push` (do lệnh khởi tạo cài) chạy `media-sync status` và nhắc khi còn file chưa đẩy. Hook **không chặn
@@ -284,7 +284,7 @@ Projects/
 
 ### 7.4 Phiên bản tài liệu
 
-Anh Thịnh muốn biết bộ tài liệu, sơ đồ và nội dung gửi khách nào khớp với production. Anh đề nghị tối đa hai cấp số, hoặc đơn
+Senior muốn biết bộ tài liệu, sơ đồ và nội dung gửi khách nào khớp với production. Anh đề nghị tối đa hai cấp số, hoặc đơn
 giản hơn là tăng một số. Thiết kế chọn **một số tăng dần cho cả dự án** (quyết định của người viết):
 
 - `docs/phien-ban.md` là sổ phiên bản: mỗi phiên bản một dòng gồm số, ngày, các file đổi, mô tả ngắn, và đánh dấu phiên bản
@@ -316,7 +316,7 @@ Một plugin Claude Code (tên tạm `innomation-dev`), dev cài một lần, c�
 | Skill `task-tracking` | Quy tắc ở mục 6.2 và 6.3: plan thành epic và việc con trong beads, cập nhật trạng thái, bug, ý tưởng, chọn việc tiếp theo, đồng bộ beads và đẩy lên GitHub |
 | Hook đầu phiên | Chạy `bd dolt pull` và `bd prime` để Claude có bối cảnh task ngay khi mở phiên (thay cho `bd setup claude`, để mọi máy cài giống nhau) |
 | Skill `project-docs` | Quy tắc ở mục 5 và 7: file nào để đâu, cái gì lên git và cái gì chỉ lên SharePoint, khi nào chạy `media-sync`, cập nhật `docs/media.md`, tăng phiên bản tài liệu |
-| `core.md` | Quy tắc cấu trúc (anh Thịnh đề xuất): cây thư mục, cái gì để đâu, đặt tên, nhãn. Mọi lệnh và skill đọc file này thay vì mỗi nơi tự ghi một bản, nên đổi chuẩn chỉ phải sửa một chỗ |
+| `core.md` | Quy tắc cấu trúc (senior đề xuất): cây thư mục, cái gì để đâu, đặt tên, nhãn. Mọi lệnh và skill đọc file này thay vì mỗi nơi tự ghi một bản, nên đổi chuẩn chỉ phải sửa một chỗ |
 | Công cụ `media-sync` | Mục 7 |
 | `CLAUDE.md` chuẩn | Đoạn ngắn đặt đầu `CLAUDE.md` mỗi repo, nhắc dùng hai skill trên. Phần riêng của dự án nằm bên dưới; `/adopt-standard` cập nhật phần chuẩn mà không đụng phần riêng |
 
